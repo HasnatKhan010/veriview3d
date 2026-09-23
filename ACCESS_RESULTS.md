@@ -21,6 +21,8 @@ not needed to review the result:
 - `results/lego_object_trial_v2/camera_estimates.json`: exported VGGT input cameras.
 - `results/visual_hull_vggt_fixed_grid/report.json`: controlled estimated-camera score.
 - `results/visual_hull_vggt_gt_focal/report.json`: oracle focal-length ablation.
+- `results/point_splat_baseline/report.json`: eight-view point-rendering metrics.
+- `results/point_splat_baseline/r_50.png`: example unseen-view point render.
 
 For an interactive rotation, run `python -m http.server 8000`, open
 `http://localhost:8000/viewer/`, and choose the local PLY file above.

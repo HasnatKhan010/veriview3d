@@ -73,3 +73,17 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 - `viewer/` now reads ASCII PLY locally, rotates and zooms the 7,923-point Lego output without a framework or upload. A headless Chrome check loaded the sample and rendered it; the screenshot stays in ignored `results/`.
 - `src/veriview3d/view_guidance.py` proposes a next camera direction from current camera centers, requiring at least 20° novelty and no more than 70° to the nearest existing view by default. It is a deterministic geometry baseline, not a validated coverage or feature-overlap estimator.
 - The view policy still needs object-center estimation, orientation mapping to a phone user interface, capture testing, and a fixed-versus-guided benchmark before any improvement claim.
+
+## 23 September 2026 — calibration module smoke test
+
+- Added a checkerboard calibration and undistortion workflow for a future phone-photo pilot. It rejects unreadable/mismatched calibration frames, reports per-view reprojection error, refuses aspect-ratio changes when scaling intrinsics, and preserves an effective camera matrix per undistorted image.
+- A physically consistent synthetic 9×6 inner-corner checkerboard rendered from a 950 px focal camera at varied poses yielded 12/12 detected views, 0.0628 px calibration reprojection RMS, and estimated focal lengths of 950.95/950.97 px. This verifies the script mechanics on ideal images, **not** accuracy on a real phone.
+- The next validation must use the team's actual phone, varied checkerboard poses, held-out checkerboard frames and real object photos. The current VGGT adapter has not yet consumed the calibrated matrix end to end.
+
+## 23 September 2026 — colored-point novel-view baseline
+
+- Reprojected the 7,923 VGGT colored foreground points from four inputs into the same eight unseen synthetic Lego camera views. The fixed renderer draws 3-pixel-radius points with depth ordering and transparent background, then evaluates against the reserved RGBA references on white.
+- The point cloud was similarity-aligned using the **known ground-truth centers of the four input cameras**, an oracle benchmark aid. This is not an end-to-end real-photo workflow.
+- Mean full-frame PSNR **10.038 dB**, mean foreground PSNR **6.217 dB**, mean full-frame SSIM **0.583**, and mean silhouette IoU **0.405**. Full-frame SSIM can look generous because much of the image is white background; foreground PSNR and the rendered PNGs show obvious gaps and color errors.
+- Reproducible command: `python scripts/evaluate_point_splat.py`. Local report: `results/point_splat_baseline/report.json`.
+- Decision: the VGGT point cloud is a useful initializer and camera diagnostic, but a separate appearance optimization or surface model is mandatory for the realistic rotatable preview. A private `gsplat` GPU compatibility probe is the next feasibility check. No Gaussian-splatting quality is claimed yet.

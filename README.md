@@ -29,6 +29,10 @@ If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./
 
 The follow-up camera experiment found a large gap between known and estimated cameras on one synthetic object. The controlled 518-pixel comparison scored 0.905 silhouette IoU with known cameras, 0.674 with VGGT cameras, and 0.813 when only the predicted focal length was replaced with the known focal length. See the experiment log for the exact controls and limits. Camera calibration is now an early engineering priority.
 
+A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 0.405 silhouette IoU on the same eight Lego views. Its visible gaps confirm that the point cloud alone is not the intended final asset. The next engine test is Gaussian splatting, with separate pose and appearance evaluation.
+
+For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
+
 To rotate the downloaded point cloud in a browser, serve this folder locally:
 
 ```powershell
