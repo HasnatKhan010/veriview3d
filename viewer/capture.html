@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriView3D · capture check</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #111820; color: #eaf1f6; }
+    header { padding: 22px clamp(18px, 4vw, 48px); background: #1d2a34; border-bottom: 1px solid #344653; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    h2 { font-size: 1.1rem; margin: 0 0 12px; }
+    p { color: #b5c7d2; line-height: 1.45; }
+    main { max-width: 960px; padding: 24px; margin: auto; }
+    .card { background: #1b2a35; border: 1px solid #395365; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    button, .link { border: 1px solid #5d879d; border-radius: 8px; background: #265774; color: white; padding: 10px 15px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+    button:hover, .link:hover { background: #326d91; }
+    button.danger { background: #763b3d; border-color: #a46668; }
+    button:disabled { opacity: .45; cursor: default; }
+    input[type=file] { display: block; margin: 16px 0; max-width: 100%; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .status { min-height: 1.5em; color: #bce2c1; }
+    .error { color: #ffb5a9; }
+    ul { padding-left: 20px; }
+    li { margin: 7px 0; }
+    code { color: #d6e7ef; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VeriView3D · capture check</h1>
+    <p>Photograph one stationary object from four or five different angles. Keep it in the same place with steady light.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>1 · Start a private session</h2>
+      <div class="row"><button id="new" type="button">New session</button><span id="session"></span></div>
+      <p>Photos stay on this computer. Delete the session when finished.</p>
+    </section>
+    <section class="card">
+      <h2>2 · Add four or five photos</h2>
+      <input id="files" type="file" accept="image/jpeg,image/png" multiple disabled>
+      <button id="upload" type="button" disabled>Check selected photos</button>
+      <p id="status" class="status">Create a session to begin.</p>
+    </section>
+    <section class="card">
+      <h2>Capture report</h2>
+      <p id="summary">No photos yet.</p>
+      <ul id="photos"></ul>
+      <p>This early check detects blur, exposure, low resolution and near-duplicates. It does not yet verify that every photo shows the same object or that the angles cover the full surface.</p>
+    </section>
+    <div class="row"><button id="delete" class="danger" type="button" disabled>Delete session and photos</button><a class="link" href="/viewer/">Open 3D viewer</a></div>
+  </main>
+  <script>
+    const sessionLabel = document.querySelector("#session");
+    const fileInput = document.querySelector("#files");
+    const upload = document.querySelector("#upload");
+    const status = document.querySelector("#status");
+    const summary = document.querySelector("#summary");
+    const photoList = document.querySelector("#photos");
+    const remove = document.querySelector("#delete");
+    let sessionId = null;
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, options);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+      return body;
+    }
+    function message(text, isError = false) {
+      status.textContent = text;
+      status.classList.toggle("error", isError);
+    }
+    function render(report) {
+      summary.textContent = `${report.photo_count}/5 photos · ${report.status.replaceAll("_", " ")}`;
+      photoList.replaceChildren();
+      for (const [index, photo] of report.photos.entries()) {
+        const item = document.createElement("li");
+        const warning = photo.warnings.length ? photo.warnings.join(", ").replaceAll("_", " ") : "no basic warning";
+        item.textContent = `Photo ${index + 1}: ${photo.width}×${photo.height} · ${warning}`;
+        photoList.append(item);
+      }
+      upload.disabled = report.photo_count >= 5;
+    }
+    document.querySelector("#new").addEventListener("click", async () => {
+      try {
+        if (sessionId) throw new Error("Delete the current session before starting another.");
+        const body = await api("/api/sessions", { method: "POST" });
+        sessionId = body.session_id;
+        sessionLabel.textContent = `Session ${sessionId}`;
+        fileInput.disabled = false;
+        upload.disabled = false;
+        remove.disabled = false;
+        render(await api(`/api/sessions/${sessionId}`));
+        message("Session ready. Choose JPG or PNG photos.");
+      } catch (error) { message(error.message, true); }
+    });
+    upload.addEventListener("click", async () => {
+      if (!sessionId || !fileInput.files.length) return message("Choose photos first.", true);
+      upload.disabled = true;
+      try {
+        for (const file of fileInput.files) {
+          if (file.size > 15 * 1024 * 1024) throw new Error(`${file.name} exceeds 15 MB.`);
+          const body = await api(`/api/sessions/${sessionId}/photos`, {
+            method: "POST", headers: { "Content-Type": file.type }, body: file,
+          });
+          render(body.quality);
+        }
+        fileInput.value = "";
+        message("Photos checked. Review the warnings below.");
+      } catch (error) {
+        message(error.message, true);
+        render(await api(`/api/sessions/${sessionId}`));
+      }
+    });
+    remove.addEventListener("click", async () => {
+      if (!sessionId) return;
+      try {
+        await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
+        sessionId = null;
+        sessionLabel.textContent = "";
+        fileInput.value = "";
+        fileInput.disabled = true;
+        upload.disabled = true;
+        remove.disabled = true;
+        summary.textContent = "No photos yet.";
+        photoList.replaceChildren();
+        message("Session and photos deleted.");
+      } catch (error) { message(error.message, true); }
+    });
+  </script>
+</body>
+</html>

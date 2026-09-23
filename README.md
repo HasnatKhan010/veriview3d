@@ -17,6 +17,8 @@ python scripts/probe_compute.py
 python scripts/check_capture.py path/to/photo1.jpg path/to/photo2.jpg path/to/photo3.jpg path/to/photo4.jpg
 ```
 
+A private local capture session can be created with `python scripts/capture_session.py create`; then add photos with `python scripts/capture_session.py add SESSION_ID photo.jpg`, review after four or five photos with `python scripts/capture_session.py report SESSION_ID`, and remove all stored photos with `python scripts/capture_session.py delete SESSION_ID`. This is the storage/quality prototype behind the planned browser upload flow.
+
 The capture checker is an early quality gate, not a complete 3D reconstruction system. Its thresholds are provisional and must be calibrated on the pilot dataset. It needs `numpy` and `opencv-python`.
 
 For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_compute_probe.ipynb) to Colab or Kaggle, enable a GPU, run the single code cell, and keep the JSON output with the experiment record.
@@ -36,7 +38,7 @@ For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md
 To rotate the downloaded point cloud in a browser, serve this folder locally:
 
 ```powershell
-python -m http.server 8000
+python scripts/run_local_app.py
 ```
 
-Open `http://localhost:8000/viewer/`, click **Load local Lego trial**, and drag to rotate. You can also choose any ASCII PLY file. The viewer reads the file in your browser and does not upload it. Its gaps and point sampling are visible by design; it does not turn the points into a mesh.
+Open `http://127.0.0.1:8000/` for the local photo-capture check and `http://127.0.0.1:8000/viewer/` for the point-cloud viewer. In the viewer, click **Load local Lego trial** and drag to rotate. You can also choose any ASCII PLY file. The viewer reads the file in your browser and does not upload it. Its gaps and point sampling are visible by design; it does not turn the points into a mesh.

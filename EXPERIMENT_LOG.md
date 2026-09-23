@@ -87,3 +87,14 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 - Mean full-frame PSNR **10.038 dB**, mean foreground PSNR **6.217 dB**, mean full-frame SSIM **0.583**, and mean silhouette IoU **0.405**. Full-frame SSIM can look generous because much of the image is white background; foreground PSNR and the rendered PNGs show obvious gaps and color errors.
 - Reproducible command: `python scripts/evaluate_point_splat.py`. Local report: `results/point_splat_baseline/report.json`.
 - Decision: the VGGT point cloud is a useful initializer and camera diagnostic, but a separate appearance optimization or surface model is mandatory for the realistic rotatable preview. A private `gsplat` GPU compatibility probe is the next feasibility check. No Gaussian-splatting quality is claimed yet.
+
+## 23 September 2026 — private local capture prototype
+
+- Added a localhost-only browser page for creating an object session, uploading one to five images, reviewing provisional blur/exposure/duplicate warnings, and deleting the session with its stored photos. The server exposes only explicitly listed viewer files and a sample PLY; it does not serve the private `data/` directory.
+- Inputs are capped at 15 MB and 36 million decoded pixels, stored under random IDs and numbered names, and re-encoded as PNG to avoid trusting uploaded filenames or metadata. API routes check local Host and Origin values. The session can report `awaiting_more_photos` before the fourth image.
+- A local API smoke test created a session, uploaded one Lego image, returned its report, and deleted the session. Headless Chrome rendered both capture and viewer pages. These checks establish prototype operation, not a security audit or a full reconstruction upload flow.
+
+## Pending — Gaussian-splatting appearance feasibility
+
+- `kaggle/gsplat_probe/` tests whether `gsplat==1.3.0` can render and backpropagate on the available Kaggle T4 environment. It has been submitted privately; no success claim is made while it is running.
+- `kaggle/gsplat_lego_trial/` is a prepared 500-step, four-view Gaussian-fitting trial using ground-truth synthetic cameras and masks. It has **not** been executed or scored yet. Its purpose is to test appearance optimization separately from the known camera-estimation limitation.

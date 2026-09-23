@@ -52,9 +52,9 @@ def _hamming(left: int, right: int) -> int:
     return (left ^ right).bit_count()
 
 
-def assess_photos(paths: list[Path]) -> dict:
-    """Return a JSON-ready report. A session needs four or five readable photos."""
-    if not 4 <= len(paths) <= 5:
+def assess_photos(paths: list[Path], *, allow_partial: bool = False) -> dict:
+    """Return a JSON-ready report; final submission needs four or five photos."""
+    if not 0 <= len(paths) <= 5 or (not allow_partial and len(paths) < 4):
         raise ValueError("Provide exactly four or five photos of one subject")
 
     reports: list[PhotoReport] = []
@@ -118,7 +118,10 @@ def assess_photos(paths: list[Path]) -> dict:
         hashes.append(photo_hash)
 
     return {
-        "status": "review" if any(photo.warnings for photo in reports) else "provisionally_accepted",
+        "status": (
+            "awaiting_more_photos" if len(reports) < 4 else
+            "review" if any(photo.warnings for photo in reports) else "provisionally_accepted"
+        ),
         "photo_count": len(reports),
         "photos": [photo.to_dict() for photo in reports],
         "limitations": [

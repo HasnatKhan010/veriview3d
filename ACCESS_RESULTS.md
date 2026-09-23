@@ -24,8 +24,8 @@ not needed to review the result:
 - `results/point_splat_baseline/report.json`: eight-view point-rendering metrics.
 - `results/point_splat_baseline/r_50.png`: example unseen-view point render.
 
-For an interactive rotation, run `python -m http.server 8000`, open
-`http://localhost:8000/viewer/`, and choose the local PLY file above.
+For an interactive rotation, run `python scripts/run_local_app.py`, open
+`http://127.0.0.1:8000/viewer/`, and click **Load local Lego trial**.
 
 The `results/` and `data/` folders are deliberately ignored by Git. Do not
 publish the source dataset images or the notebook publicly until source-data

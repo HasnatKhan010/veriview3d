@@ -130,7 +130,8 @@
     });
     document.querySelector("#sample").addEventListener("click", async () => {
       try {
-        const response = await fetch("/results/lego_object_trial/lego_four_view_points.ply");
+        let response = await fetch("/sample/lego.ply");
+        if (!response.ok) response = await fetch("/results/lego_object_trial/lego_four_view_points.ply");
         if (!response.ok) throw new Error("Local trial file is missing. Choose a PLY file instead.");
         loadCloud(await response.text(), "local Lego trial");
       } catch (error) {
