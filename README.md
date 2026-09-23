@@ -33,6 +33,10 @@ The follow-up camera experiment found a large gap between known and estimated ca
 
 A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 0.405 silhouette IoU on the same eight Lego views. Its visible gaps confirm that the point cloud alone is not the intended final asset. The next engine test is Gaussian splatting, with separate pose and appearance evaluation.
 
+The first frozen three-scene view-selection check did **not** establish that our guidance improves quality: with five images, a fixed orbit averaged 0.789 silhouette IoU, versus 0.770 for angular guidance and 0.774 for hull-coverage guidance. These are synthetic, known-camera policy tests. The full per-scene results, rejected unfair initial comparison, and limitations are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+A first oracle-assisted Gaussian trial scored 18.57 dB PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. These experiments are recorded with their camera and data assumptions in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
 For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
 
 To rotate the downloaded point cloud in a browser, serve this folder locally:

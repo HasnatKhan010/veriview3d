@@ -100,10 +100,10 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 - On the 7,923-point Lego cloud, 99.684% of sampled points have support from at least one input view and 98.549% from at least two. This is **not a quality result**: VGGT constructed these points from these same photos, and the count omits missing surfaces entirely. It tests the projection/display mechanism. The planned validation must compare predicted coverage against known geometry and held-out error on multiple objects.
 - A synthetic occlusion/mask test verifies that points behind the z-buffer or outside a foreground mask do not count as observed.
 
-## Pending — Gaussian-splatting appearance feasibility
+## 23 September 2026 — Gaussian-splatting compatibility probe
 
-- `kaggle/gsplat_probe/` tests whether `gsplat==1.3.0` can render and backpropagate on the available Kaggle T4 environment. Version 1 failed during a 19-job CUDA compilation when a compiler process was killed (exit 137), consistent with host RAM exhaustion. Version 2 limits compilation to one job and T4 compute capability 7.5 and has been submitted privately. No rendering success claim is made while it is running.
-- `kaggle/gsplat_lego_trial/` is a prepared 500-step, four-view Gaussian-fitting trial using ground-truth synthetic cameras and masks. It has **not** been executed or scored yet. Its purpose is to test appearance optimization separately from the known camera-estimation limitation.
+- `kaggle/gsplat_probe/` tests whether `gsplat==1.3.0` can render and backpropagate on the available Kaggle T4 environment. Version 1 failed during a 19-job CUDA compilation when a compiler process was killed (exit 137), consistent with host RAM exhaustion. Version 2 limited compilation to one job and T4 compute capability 7.5. It **completed** a 256×256 render and backward pass on a Tesla T4, with finite mean and color gradient norms 0.02232 and 0.00467. Total elapsed time was **1327.52 s**, almost all from first-run compilation. Its 0.002 GB allocated VRAM is for only two test Gaussians and is not a full-training memory estimate. The JSON report is at ignored `results/gsplat_probe/gsplat_probe.json`.
+- The completed 500-step appearance experiment and its held-out metrics are reported below.
 
 ## 23 September 2026 — development scenes for viewpoint policy
 
@@ -120,3 +120,33 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 
 - Metric: mean silhouette IoU over each scene's eight unseen views, using **known input and held-out cameras**. These are not texture, realism, mesh or real-photo scores. The three scene means are too few for statistical claims. Here, a simple fixed orbit outperforms both tested guidance rules on average. The proposed guidance benefit is **unproven**; do not present the policy as an improvement.
 - The exact current policy and hyperparameters are frozen for an untouched evaluation set: drums, ficus and ship. Record all results, including failures, before any further tuning. Source meshes carry different original attributions; no dataset images are committed or redistributed.
+
+## 23 September 2026 — frozen viewpoint-policy evaluation scenes
+
+- The script and hyperparameters above were committed as `0a65d75` **before** scoring the reserved drums, ficus and ship scenes. The same eight held-out frame IDs and three policy definitions were used. All six scene-policy combinations completed for both four and five inputs; no failure was dropped.
+
+| Untouched evaluation scene | Fixed 4 | Angular 4 | Coverage 4 | Fixed 5 | Angular 5 | Coverage 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Drums | 0.71268 | 0.69758 | 0.70061 | 0.74332 | 0.70774 | 0.71291 |
+| Ficus | 0.63321 | 0.66204 | 0.63736 | 0.66653 | 0.66065 | 0.65958 |
+| Ship | 0.94725 | 0.92858 | 0.94393 | 0.95811 | 0.94265 | 0.94935 |
+| Mean of three scenes | **0.76438** | 0.76273 | 0.76063 | **0.78932** | 0.77035 | 0.77395 |
+
+- Paired four-view difference against fixed: angular −0.01510, +0.02883, −0.01867; coverage −0.01207, +0.00415, −0.00332 for drums, ficus, ship. At five views, both policies scored below fixed on all three scenes. This is a negative result for the current policy, **not proof that all active view selection fails**.
+- With only three evaluation scenes and silhouette IoU as the sole metric, do not claim statistical significance, novel-view appearance gains, user retake reductions, or real-phone performance. The likely mechanism is that a fixed orbit covers the full azimuth range while the angular policy's overlap constraint restricts spread; the coverage policy can chase errors in its partial visual hull. Those are hypotheses for follow-up ablations, not measured causal explanations.
+
+## 23 September 2026 — Gaussian appearance feasibility on Lego
+
+- Private Kaggle run `veriview3d-gsplat-lego-four-view`, version 1, completed on a Tesla T4. It fit 20,000 Gaussians for 500 Adam steps using **ground-truth synthetic poses, alpha masks and a ground-truth-camera visual hull** from four Lego views. Training images were 256×256; eight held-out outputs were rendered at 800×800. This is an oracle-assisted appearance ceiling, not the deployable four-phone-photo pipeline.
+- A first-use `gsplat==1.3.0` CUDA compile occupied roughly 20 minutes of the 1228 s job. The actual 500-step optimization after compilation took only a few seconds. The recorded 0.044 GB peak is PyTorch allocated tensor memory, not total GPU usage; no full-process VRAM claim is made.
+- With the same eight held-out view IDs as the earlier point renderer, the Gaussian trial scored mean **18.572 dB full-frame PSNR, 14.706 dB foreground PSNR, 0.779 SSIM and 0.926 silhouette IoU**. The earlier colored-point baseline scored 10.038 dB, 6.217 dB, 0.583 and 0.405, respectively. The Gaussian trial also uses oracle cameras, masks and a different initialization, so the numerical gap is not a controlled model-only ablation.
+- Visual review of held-out frames confirms the object is recognizable and its silhouette is much better, but studs, edges and texture are substantially blurred. This is **not yet a photorealistic final preview**. Candidate improvements are higher training resolution, more optimization steps, smaller initial splats and densification, to be tested against the same frozen held-out views.
+- Local ignored artifacts: `results/gsplat_lego_trial/gsplat_report.json`, `evaluation.json` and eight `r_*.png` renders. Reproduce metrics with `python scripts/evaluate_renderings.py data/nerf_lego/heldout results/gsplat_lego_trial --output results/gsplat_lego_trial/evaluation.json`.
+
+## 23 September 2026 — first real photographs
+
+- Four real JPEG frames (40, 80, 120, 160) of one CO3D apple sequence were downloaded from an **unofficial mirror**, pinned at commit `fff2fa3a993cfe93d4534df44a0e85aaa477bae3`. The associated sequence camera annotations were used only to diagnose the four input camera centers. Source data and derived point clouds remain private/ignored; official CO3D usage terms must govern publication.
+- Private Kaggle VGGT run completed in 40.75 s from model load with 7.871 GB peak allocated VRAM. A provisional red-pixel filter plus confidence threshold exported 6,958 points. The four predicted camera centers had **0.04556 normalized RMS after Sim(3) fitted to those same four annotated input centers**. This is an in-sample oracle alignment, not held-out pose accuracy.
+- A three-angle preview reveals an apple-like partial shell with many holes. The background was not masked for model inference, the red-pixel filter is heuristic, and no realistic rendering, mesh, physical dimensions or hidden surface recovery is claimed. Local artifacts: `results/co3d_apple_trial/apple_red_points.ply`, `apple_preview.png`, and `co3d_apple_report.json`.
+- A second controlled real-photo pilot uses the [THU-MVS Dog dataset](https://www.aoki.ecei.tohoku.ac.jp/mvs/). Its RGB archive has 72 images. A private CPU Kaggle job retrieved the 173 MB archive, selected 12 spread-out frames and exported 1024-pixel copies to ignored `results/thu_mvs_dog_small/`. The RGB ZIP contains no camera metadata; a separate ground-truth scan is offered by the source but has not been retrieved or aligned yet.
+- Private Kaggle `veriview3d-thu-mvs-dog-four-view` version 1 ran VGGT on real frames 1, 14, 27 and 40. It exported 6,744 points after a provisional blue-background and confidence filter, using 7.509 GB peak PyTorch allocated VRAM and 40.4 s from model load. Frames 7, 20, 33, 46, 59 and 72 remain reserved for future evaluation. A three-angle inspection shows a sparse, distorted partial surface, **not a usable complete Dog model**. These resource measurements establish that inference runs on a second real object; there is still no validated mask, held-out render, aligned ground-truth mesh or geometry score. Local ignored artifacts are `results/thu_mvs_dog_vggt/thu_mvs_dog_report.json`, `dog_foreground_points.ply` and `dog_preview.png`.

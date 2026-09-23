@@ -1,0 +1,15 @@
+{
+  "id": "hasnatkhan010/veriview3d-thu-mvs-dog-pilot-data",
+  "id_no": 135552682,
+  "title": "VeriView3D THU MVS Dog Pilot Data",
+  "code_file": "veriview3d-thu-mvs-dog-pilot-data.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
