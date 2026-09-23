@@ -10,7 +10,7 @@ Version 0.1 — 23 September 2026. This is a working design, not a claim of comp
 
 **Research question.** Under a fixed budget of four or five input images, does guided view selection improve held-out-view quality, surface coverage, and completion rate over a fixed capture sequence, and can a coverage display help users recognize unsupported regions?
 
-**Current evidence.** An early three-scene synthetic pilot with known cameras and masks found that the first angular and hull-coverage guidance rules did not beat a fixed orbit on average. The improvement hypothesis remains open. This negative result is logged, and a separate three-scene evaluation set is frozen before further policy changes.
+**Current evidence.** A frozen three-scene synthetic evaluation with known cameras and masks found that the first angular and hull-coverage guidance rules did not beat a fixed orbit on average. The improvement hypothesis remains open. A four-view Gaussian trial made a recognizable synthetic Lego preview but failed the photorealistic goal; two real-photo trials produced incomplete point clouds. These negative and partial results are logged rather than treated as final success.
 
 **Recommended scope.** One rigid tabletop object at a time: toys, shoes, small tools, crafts, or similar opaque items. A phone camera, stationary object, stable light, and an orbit of camera positions. Textured or fiducial background may be used as a controlled capture aid, but the photographed object must remain the target of the reconstruction. Exclude transparent, mirrored, moving, extremely thin, and heavily occluded objects from primary success claims. Evaluate these separately as stress cases.
 
@@ -84,7 +84,7 @@ Architecture rule: keep the reconstruction engine behind an adapter. The team ca
 
 **Compute decision after checking official documentation on 23 September 2026.** Start with Colab/Kaggle for experimental notebooks, but save checkpoints and run manifests because availability and quotas change. Kaggle's documentation describes a weekly GPU quota and P100/T4 class hardware; Colab does not guarantee a particular GPU or fixed limits. SAM 3D Objects' official setup calls for **at least 32 GB VRAM on Linux**, so it is a comparison only if a suitable paid or institutional GPU is available; it cannot be the required primary path on a typical free notebook. The full GaussianObject pipeline also includes per-object optimization and diffusion LoRA repair, so it is a research baseline rather than the quickest MVP. The first pilot compares a feasible pose/depth method such as VGGT with a classical baseline and selects the rendering/export approach from measurements. Do not pay for compute until the free-tier probe identifies the exact bottleneck.
 
-Do not pin software versions or purchase compute until the two-week spike establishes a working combination. The current workspace has Python 3.14 and no detected `nvidia-smi`; many 3D research repositories specify older Python and CUDA stacks. Use a separate compatible environment or a GPU machine, not the system Python.
+Pin versions for executed experiments and record the hardware, while avoiding a premature production-stack commitment or paid compute purchase. The current workspace has Python 3.14 and no detected local `nvidia-smi`; many 3D research repositories specify older Python and CUDA stacks. Use a separate compatible environment or a GPU machine, not the system Python.
 
 ## 5. Scientific evaluation
 
