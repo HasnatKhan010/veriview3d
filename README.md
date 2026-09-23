@@ -6,6 +6,8 @@
 
 Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
+Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
+
 The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
 
 The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support. University-specific submission documents must be adapted to the student's own department and supervisor.
