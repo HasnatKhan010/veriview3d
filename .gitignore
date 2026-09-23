@@ -1,0 +1,25 @@
+# Generated data and potentially private photographs
+data/
+uploads/
+outputs/
+results/
+checkpoints/
+*.ckpt
+*.safetensors
+*.pth
+*.pt
+
+# Notebook credentials and local configuration
+.env
+.env.*
+!*.env.example
+*.token
+
+# Python and editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.idea/
+.vscode/

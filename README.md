@@ -1,2 +1,38 @@
-# veriview3d-fyp
-Evidence-aware sparse-view 3D reconstruction BSCS FYP
+# VeriView3D — BSCS final year project
+
+**Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
+
+**Status:** proposal plus early feasibility trials (23 September 2026). No final reconstruction-quality claim is made yet.
+
+Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
+
+The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
+
+The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support. University-specific submission documents must be adapted to the student's own department and supervisor.
+
+Initial runnable tools:
+
+```powershell
+python scripts/probe_compute.py
+python scripts/check_capture.py path/to/photo1.jpg path/to/photo2.jpg path/to/photo3.jpg path/to/photo4.jpg
+```
+
+The capture checker is an early quality gate, not a complete 3D reconstruction system. Its thresholds are provisional and must be calibrated on the pilot dataset. It needs `numpy` and `opencv-python`.
+
+For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_compute_probe.ipynb) to Colab or Kaggle, enable a GPU, run the single code cell, and keep the JSON output with the experiment record.
+
+Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
+
+If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./ACCESS_RESULTS.md) to open the downloaded local outputs. The first held-out, known-camera silhouette baseline is also recorded there and in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+The follow-up camera experiment found a large gap between known and estimated cameras on one synthetic object. The controlled 518-pixel comparison scored 0.905 silhouette IoU with known cameras, 0.674 with VGGT cameras, and 0.813 when only the predicted focal length was replaced with the known focal length. See the experiment log for the exact controls and limits. Camera calibration is now an early engineering priority.
+
+To rotate the downloaded point cloud in a browser, serve this folder locally:
+
+```powershell
+python -m http.server 8000
+```
+
+Open `http://localhost:8000/viewer/`, click **Load local Lego trial**, and drag to rotate. You can also choose any ASCII PLY file. The viewer reads the file in your browser and does not upload it. Its gaps and point sampling are visible by design; it does not turn the points into a mesh.

@@ -1,0 +1,41 @@
+# Open the current results
+
+The Kaggle experiments are **private** under the account `hasnatkhan010`. A direct
+Kaggle URL may show “page not found” when the browser is signed out or using a
+different account. The Kaggle CLI can see all three runs under this account.
+
+To inspect them on Kaggle, sign in as `hasnatkhan010`, open **Code → Your Work**,
+and search for `VeriView3D Lego Four View Trial`. The private URL is:
+
+https://www.kaggle.com/code/hasnatkhan010/veriview3d-lego-four-view-trial
+
+The same outputs are already downloaded in this workspace, so Kaggle's page is
+not needed to review the result:
+
+- `results/lego_object_trial/preview.png`: three views of the VGGT point cloud.
+- `results/lego_object_trial/lego_report.json`: timing, VRAM, pose consistency.
+- `results/lego_object_trial/lego_four_view_points.ply`: raw point cloud.
+- `results/visual_hull_baseline/report.json`: held-out silhouette baseline.
+- `results/visual_hull_baseline/r_50_overlay.png`: example agreement/error map;
+  green is agreement, red is extra reconstructed silhouette, blue is missed object.
+- `results/lego_object_trial_v2/camera_estimates.json`: exported VGGT input cameras.
+- `results/visual_hull_vggt_fixed_grid/report.json`: controlled estimated-camera score.
+- `results/visual_hull_vggt_gt_focal/report.json`: oracle focal-length ablation.
+
+For an interactive rotation, run `python -m http.server 8000`, open
+`http://localhost:8000/viewer/`, and choose the local PLY file above.
+
+The `results/` and `data/` folders are deliberately ignored by Git. Do not
+publish the source dataset images or the notebook publicly until source-data
+redistribution rights and the intended sharing scope are verified.
+
+For a fresh local benchmark run, download the same pinned public Lego frames and
+run the baseline:
+
+```powershell
+python scripts/fetch_lego_benchmark.py
+python scripts/evaluate_visual_hull.py
+```
+
+This is a silhouette baseline with known synthetic cameras. It does not measure
+the quality of a VGGT mesh or a realistic novel-view render.

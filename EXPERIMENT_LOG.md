@@ -1,0 +1,75 @@
+# Experiment log
+
+All runs are feasibility checks until the object list, input views, metrics and baselines are frozen. Artifacts and downloaded images are in ignored `data/` and `results/` folders. The notebooks submitted to Kaggle are private.
+
+## 23 September 2026 — cloud access and hardware
+
+- Kaggle CLI authenticated successfully after using the Windows certificate store in the project virtual environment.
+- Private kernel: https://www.kaggle.com/code/hasnatkhan010/veriview3d-compute-probe
+- Runtime: Python 3.12.13; PyTorch 2.10.0+cu128; two Tesla T4 GPUs, each 14.56 GB VRAM; 19.5 GB free disk at probe time.
+- Consequence: a single unmodified model must fit one 14.56 GB device. The two memory pools do not add together automatically.
+- Machine-readable result: `results/compute_probe/compute_probe.json` (ignored from Git).
+
+## 23 September 2026 — VGGT four-view pipeline smoke test
+
+- Private kernel: https://www.kaggle.com/code/hasnatkhan010/veriview3d-vggt-four-view-smoke
+- Source: VGGT commit `a288dd0f14786c93483e45524328726ab7b1b4ce`, public LLFF flower example frames 0, 6, 12, 18.
+- Result: completed on one T4; 7.509 GB peak allocated VRAM; 44.86 seconds from model load to export; four camera poses; 6,370 exported points after subsampling and confidence filtering.
+- Interpretation: the cloud pipeline and VGGT inference work. This is **not** an object accuracy or mesh result. The sparse preview shows visible point-cloud fragments, which is expected from point subsampling and not evidence of a complete surface.
+- Local artifacts: `results/vggt_smoke/smoke_report.json`, `four_view_points.ply`, `preview.png` (ignored from Git).
+
+## 23 September 2026 — synthetic Lego object trial
+
+- Private kernel: https://www.kaggle.com/code/hasnatkhan010/veriview3d-lego-four-view-trial
+- Source: original NeRF synthetic Lego scene mirrored at https://huggingface.co/datasets/phuckstnk63/nerf-synthetic ; mirror commit `68ab61d46f109b192f9a519c4bc5a646e1669db0`. Redistribution license needs verification before publishing images.
+- Input view IDs: 0, 89, 32, 17 from the training sequence. These were chosen by farthest-camera-center sampling **using known ground-truth poses for this controlled feasibility test**; the eventual phone guidance cannot use ground-truth poses.
+- Eight other train views (10, 20, 30, 40, 50, 60, 70, 80) were downloaded locally but have not yet been used for quality evaluation.
+- Planned measurements: foreground point count, one-GPU VRAM, elapsed time, and predicted camera-center RMS after similarity alignment to synthetic ground truth.
+- Result: completed; 7.871 GB peak allocated VRAM on one T4; 174.92 seconds from model load to output; 7,923 filtered foreground points.
+- Predicted camera-center RMS after Sim(3) alignment: 0.0423 times the ground-truth camera-rig radius on these **four input views**. This is an in-sample pose consistency check, not held-out view or surface accuracy.
+- Qualitative inspection: the Lego object and its base are recognizable in the point cloud, but the sample is sparse and has gaps. This is a point-cloud initializer, not the final realistic preview or an editable mesh.
+- Local artifacts: `results/lego_object_trial/lego_report.json`, `lego_four_view_points.ply`, `preview.png` (ignored from Git).
+
+## 23 September 2026 — capture quality edge case
+
+- Running the first quality checker on the four RGBA Lego frames flagged the transparent background as severe darkness.
+- The checker now excludes transparent pixels from exposure scoring, and composites a neutral gray background for blur and duplicate-image checks. The same four frames are provisionally accepted, with no warning.
+- This is still a basic capture gate: same-subject validation, viewpoint overlap and surface coverage are not implemented yet.
+
+## 23 September 2026 — held-out visual-hull baseline
+
+- Four input Lego alpha silhouettes: 0, 89, 32, 17. Eight held-out train views: 10, 20, 30, 40, 50, 60, 70, 80.
+- This baseline deliberately uses the dataset's **ground-truth camera poses** for both carving and evaluation. It does not use the VGGT camera estimates and cannot be cited as the end-to-end phone-photo result.
+- A 128³ voxel grid over [-1.5, 1.5]³ is carved with four silhouettes. The surviving 114,660 voxels are projected into held-out views with a fixed 5×5 pixel splat.
+- Mean held-out binary silhouette IoU: **0.90459**; range **0.86504–0.92788** over eight views. This is a single synthetic object with favorable masks and camera geometry; it does not establish general performance or true 3D surface accuracy.
+- Reproducible script: `scripts/evaluate_visual_hull.py`. Local outputs: `results/visual_hull_baseline/report.json` and per-view error overlays. Green means silhouette agreement, red extra hull, blue missed object.
+- Next comparison must hold the input views and output metric fixed while replacing the oracle cameras with estimated poses, then test novel-view rendering and additional objects.
+
+## 23 September 2026 — estimated-camera and focal-length ablations
+
+- Kaggle private kernel version 2 re-ran VGGT on the same four input views and exported OpenCV camera-from-world matrices and 518-pixel camera intrinsics to `results/lego_object_trial_v2/camera_estimates.json`. The kernel's own predicted-camera visual hull used a point-derived bounding box and scored **0.66970** mean held-out silhouette IoU. Its bounds differ from the earlier oracle run, so it is not the controlled comparison.
+- The local controlled comparison used the **same 128³ voxel grid over [-1.5, 1.5]³, four alpha masks at 518-pixel resolution, eight held-out views, 5×5 splat, and ground-truth held-out cameras**. Predicted world coordinates were aligned to the synthetic ground-truth frame by a similarity transform fitted to the four input camera centers. This alignment itself uses ground truth and is only for benchmarking.
+
+| Input cameras | Input focal length | Mean held-out silhouette IoU | Surviving voxels |
+|---|---|---:|---:|
+| Ground truth | Ground truth | 0.90529 | 114,792 |
+| VGGT estimate | VGGT estimate | 0.67421 | 183,250 |
+| VGGT estimate | Ground-truth focal (oracle ablation) | 0.81299 | 113,907 |
+
+- VGGT estimated input focal lengths around 599–613 pixels versus the synthetic ground-truth focal length of 719.44 pixels at the same 518-pixel size. Changing only focal length increased IoU by **0.13878** on this object. A **0.09230** gap remains against known cameras, which includes pose and alignment effects.
+- These are silhouette scores only. They do not measure texture, realistic novel-view rendering, mesh quality, or real-phone generalization. One favorable synthetic object cannot establish average performance.
+- Reproducible commands:
+
+```powershell
+python scripts/evaluate_visual_hull.py --input-resolution 518
+python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-cameras results/lego_object_trial_v2/camera_estimates.json
+python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-cameras results/lego_object_trial_v2/camera_estimates.json --use-gt-focal
+```
+
+- Decision: camera intrinsics calibration and a phone-photo pilot become early gates. For real captures, test calibrated focal length or reliable metadata before spending effort on surface polishing. Keep the ground-truth focal experiment labeled as an oracle diagnostic.
+
+## 23 September 2026 — local point-cloud viewer and guidance baseline
+
+- `viewer/` now reads ASCII PLY locally, rotates and zooms the 7,923-point Lego output without a framework or upload. A headless Chrome check loaded the sample and rendered it; the screenshot stays in ignored `results/`.
+- `src/veriview3d/view_guidance.py` proposes a next camera direction from current camera centers, requiring at least 20° novelty and no more than 70° to the nearest existing view by default. It is a deterministic geometry baseline, not a validated coverage or feature-overlap estimator.
+- The view policy still needs object-center estimation, orientation mapping to a phone user interface, capture testing, and a fixed-versus-guided benchmark before any improvement claim.
