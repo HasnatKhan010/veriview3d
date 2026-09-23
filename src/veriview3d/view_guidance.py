@@ -35,6 +35,7 @@ def recommend_next_view(
     max_overlap_gap_deg: float = 70.0,
     azimuth_step_deg: int = 15,
     elevations_deg: tuple[int, ...] = (-30, -15, 0, 15, 30),
+    candidate_centers: np.ndarray | None = None,
 ) -> dict:
     """Select a candidate that is new but near at least one existing view.
 
@@ -62,32 +63,51 @@ def recommend_next_view(
     latest_azimuth = math.degrees(math.atan2(latest[1], latest[0])) % 360
     latest_elevation = math.degrees(math.asin(np.clip(latest[2], -1, 1)))
 
+    choices = []
+    if candidate_centers is None:
+        for elevation in elevations_deg:
+            if not (-89 < elevation < 89):
+                raise ValueError("Candidate elevations must lie between -89 and 89 degrees")
+            for azimuth in range(0, 360, azimuth_step_deg):
+                choices.append((None, float(azimuth), float(elevation), _direction(azimuth, elevation)))
+    else:
+        available = np.asarray(candidate_centers, dtype=np.float64)
+        if available.ndim != 2 or available.shape[1] != 3 or not np.isfinite(available).all():
+            raise ValueError("candidate_centers must be a finite Mx3 array")
+        for index, center in enumerate(available):
+            ray = center - target
+            length = np.linalg.norm(ray)
+            if length < 1e-8:
+                raise ValueError("A candidate camera coincides with the object center")
+            ray = ray / length
+            azimuth = math.degrees(math.atan2(ray[1], ray[0])) % 360
+            elevation = math.degrees(math.asin(np.clip(ray[2], -1, 1)))
+            choices.append((index, azimuth, elevation, ray))
+
     best = None
-    for elevation in elevations_deg:
-        if not (-89 < elevation < 89):
-            raise ValueError("Candidate elevations must lie between -89 and 89 degrees")
-        for azimuth in range(0, 360, azimuth_step_deg):
-            candidate = _direction(azimuth, elevation)
-            angles = np.degrees(np.arccos(np.clip(observed @ candidate, -1.0, 1.0)))
-            nearest = float(np.min(angles))
-            if nearest < min_novelty_deg or nearest > max_overlap_gap_deg:
-                continue
-            relative_turn = _wrap_signed(azimuth - latest_azimuth)
-            elevation_change = elevation - latest_elevation
-            # Favor geometric novelty, then a practical, nearly level move.
-            score = nearest - 0.12 * abs(elevation) - 0.015 * abs(relative_turn)
-            choice = {
-                "status": "ok",
-                "azimuth_deg": float(azimuth),
-                "elevation_deg": float(elevation),
-                "turn_from_latest_deg": round(relative_turn, 1),
-                "elevation_change_from_latest_deg": round(elevation_change, 1),
-                "nearest_existing_view_deg": round(nearest, 1),
-                "score": round(score, 3),
-                "basis": "angular novelty with a nearest-view overlap constraint",
-            }
-            if best is None or score > best[0]:
-                best = (score, choice)
+    for index, azimuth, elevation, candidate in choices:
+        angles = np.degrees(np.arccos(np.clip(observed @ candidate, -1.0, 1.0)))
+        nearest = float(np.min(angles))
+        if nearest < min_novelty_deg or nearest > max_overlap_gap_deg:
+            continue
+        relative_turn = _wrap_signed(azimuth - latest_azimuth)
+        elevation_change = elevation - latest_elevation
+        # Favor geometric novelty, then a practical, nearly level move.
+        score = nearest - 0.12 * abs(elevation) - 0.015 * abs(relative_turn)
+        choice = {
+            "status": "ok",
+            "azimuth_deg": float(azimuth),
+            "elevation_deg": float(elevation),
+            "turn_from_latest_deg": round(relative_turn, 1),
+            "elevation_change_from_latest_deg": round(elevation_change, 1),
+            "nearest_existing_view_deg": round(nearest, 1),
+            "score": round(score, 3),
+            "basis": "angular novelty with a nearest-view overlap constraint",
+        }
+        if index is not None:
+            choice["candidate_index"] = index
+        if best is None or score > best[0]:
+            best = (score, choice)
 
     if best is None:
         return {

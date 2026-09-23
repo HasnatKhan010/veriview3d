@@ -104,3 +104,19 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 
 - `kaggle/gsplat_probe/` tests whether `gsplat==1.3.0` can render and backpropagate on the available Kaggle T4 environment. Version 1 failed during a 19-job CUDA compilation when a compiler process was killed (exit 137), consistent with host RAM exhaustion. Version 2 limits compilation to one job and T4 compute capability 7.5 and has been submitted privately. No rendering success claim is made while it is running.
 - `kaggle/gsplat_lego_trial/` is a prepared 500-step, four-view Gaussian-fitting trial using ground-truth synthetic cameras and masks. It has **not** been executed or scored yet. Its purpose is to test appearance optimization separately from the known camera-estimation limitation.
+
+## 23 September 2026 — development scenes for viewpoint policy
+
+- A separate NeRF Synthetic mirror, pinned at dataset commit `ba2938ee53ed123b179e1fc1b1adad58ae83c97e`, supplied chair, hotdog and microphone as **development scenes**. Only images needed for selected views and eight reserved held-out views were downloaded into ignored `data/`. The script is `scripts/benchmark_view_guidance.py`.
+- The first attempt used train frame 0 as the shared start. That frame was nearly overhead on hotdog (79° elevation), so a fixed orbit at the same elevation performed poorly for an artificial reason. Those initial scores were discarded. The corrected protocol chooses each scene's available starting frame nearest azimuth 0°/elevation 20°, then compares a fixed 90° orbit, the angular-novelty policy, and a new partial-visual-hull coverage policy. All methods use the same start, image budget, 96³ grid, 400 px input masks, 800 px held-out rendering, and eight held-out IDs (10, 20, ..., 80).
+- The coverage policy chooses its second photo from the fixed orbit, then uses only masks from already selected photos and the dataset's candidate camera poses to pick views exposing the most currently unobserved hull samples. It does not inspect a candidate's image or mask before choosing it. Its 20–100° novelty/overlap window and 10% support-overlap floor are fixed in code. The known candidate poses and true masks are oracle aids; this is a policy-isolation simulation, not a phone-camera result.
+
+| Development scene | Fixed 4 | Angular 4 | Coverage 4 | Fixed 5 | Angular 5 | Coverage 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Chair | 0.86892 | 0.85192 | 0.87194 | 0.87435 | 0.88790 | 0.88250 |
+| Hotdog | 0.96340 | 0.94780 | 0.90743 | 0.96371 | 0.96033 | 0.96391 |
+| Microphone | 0.81669 | 0.78911 | 0.77204 | 0.83720 | 0.79997 | 0.82471 |
+| Mean of three scenes | **0.88300** | 0.86294 | 0.85047 | **0.89175** | 0.88273 | 0.89037 |
+
+- Metric: mean silhouette IoU over each scene's eight unseen views, using **known input and held-out cameras**. These are not texture, realism, mesh or real-photo scores. The three scene means are too few for statistical claims. Here, a simple fixed orbit outperforms both tested guidance rules on average. The proposed guidance benefit is **unproven**; do not present the policy as an improvement.
+- The exact current policy and hyperparameters are frozen for an untouched evaluation set: drums, ficus and ship. Record all results, including failures, before any further tuning. Source meshes carry different original attributions; no dataset images are committed or redistributed.
