@@ -1,16 +1,22 @@
 """Test whether gsplat rendering and gradients work on the available T4."""
 
 import json
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+os.environ["MAX_JOBS"] = "1"
+os.environ["TORCH_CUDA_ARCH_LIST"] = "7.5"
 
 start = time.perf_counter()
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gsplat==1.3.0"], check=True)
 
 import torch  # noqa: E402
 from gsplat import rasterization  # noqa: E402
+
+print("gsplat installed; compiling the T4 rasterizer with one job", flush=True)
 
 assert torch.cuda.is_available()
 device = "cuda:0"

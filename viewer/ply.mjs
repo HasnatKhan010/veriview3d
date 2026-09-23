@@ -25,10 +25,12 @@ export function parseAsciiPly(source) {
   const columns = ["x", "y", "z"].map((name) => properties.indexOf(name));
   if (columns.some((index) => index < 0)) throw new Error("PLY needs x, y and z vertices.");
   const colors = ["red", "green", "blue"].map((name) => properties.indexOf(name));
+  const supportColumn = properties.indexOf("support_count");
   const rows = source.slice(marker.lastIndex).split(/\r?\n/);
   if (rows.length < count) throw new Error("PLY ends before its declared vertices.");
   const xyz = new Float32Array(count * 3);
   const rgb = new Uint8Array(count * 3);
+  const support = supportColumn >= 0 ? new Uint8Array(count) : null;
   for (let row = 0; row < count; row++) {
     const values = rows[row].trim().split(/\s+/).map(Number);
     if (values.length < properties.length || !columns.every((col) => Number.isFinite(values[col]))) {
@@ -39,6 +41,10 @@ export function parseAsciiPly(source) {
       rgb[row * 3 + channel] = colors[channel] >= 0
         ? Math.max(0, Math.min(255, values[colors[channel]])) : 210;
     }
+    if (support && (!Number.isInteger(values[supportColumn]) || values[supportColumn] < 0 || values[supportColumn] > 255)) {
+      throw new Error(`Invalid support count at row ${row + 1}.`);
+    }
+    if (support) support[row] = values[supportColumn];
   }
-  return { xyz, rgb, count };
+  return { xyz, rgb, support, count };
 }

@@ -34,12 +34,13 @@
       <input id="file" type="file" accept=".ply">
       <button id="sample" type="button">Load local Lego trial</button>
       <button id="reset" type="button">Reset view</button>
+      <button id="evidence" type="button" disabled>Show photo support</button>
       <label for="size">Point size <input id="size" type="range" min="1" max="7" step="0.5" value="2.5"></label>
       <span id="count"></span>
     </div>
     <canvas id="stage" aria-label="Rotatable 3D point cloud"></canvas>
     <p id="status" class="status">Choose <code>results/lego_object_trial/lego_four_view_points.ply</code> to view the current trial.</p>
-    <p class="note">Drag to rotate · scroll to zoom · your file stays in this browser tab. Gaps represent missing sampled geometry; they must not be treated as measured solid surfaces.</p>
+    <p class="note">Drag to rotate · scroll to zoom · your file stays in this browser tab. Photo support counts visible input views on sampled predicted points; it does not measure shape accuracy or unseen surfaces. Red = 0, amber = 1, green = 2 or more.</p>
   </main>
   <script type="module">
     import { parseAsciiPly } from "./ply.mjs";
@@ -49,7 +50,9 @@
     const status = document.querySelector("#status");
     const count = document.querySelector("#count");
     const size = document.querySelector("#size");
+    const evidence = document.querySelector("#evidence");
     let cloud = null;
+    let showEvidence = false;
     let yaw = 0.35, pitch = -0.25, zoom = 1;
     let dragging = false, lastX = 0, lastY = 0;
 
@@ -86,7 +89,10 @@
       const radius = Number(size.value) * (window.devicePixelRatio || 1);
       for (const point of projected) {
         const at = point.index * 3;
-        context.fillStyle = `rgb(${cloud.rgb[at]},${cloud.rgb[at + 1]},${cloud.rgb[at + 2]})`;
+        const supportCount = cloud.support?.[point.index] ?? 0;
+        context.fillStyle = showEvidence
+          ? (supportCount === 0 ? "#f15d52" : supportCount === 1 ? "#f8be55" : "#5ed29a")
+          : `rgb(${cloud.rgb[at]},${cloud.rgb[at + 1]},${cloud.rgb[at + 2]})`;
         context.beginPath();
         context.arc(point.x, point.y, radius, 0, Math.PI * 2);
         context.fill();
@@ -109,6 +115,9 @@
           for (let axis = 0; axis < 3; axis++) xyz[i + axis] = (xyz[i + axis] - center[axis]) * 2 / extent;
         }
         cloud = parsed;
+        showEvidence = false;
+        evidence.disabled = !cloud.support;
+        evidence.textContent = "Show photo support";
         count.textContent = `${cloud.count.toLocaleString()} points`;
         status.textContent = `Loaded ${label}. Drag to inspect it.`;
         status.classList.remove("error");
@@ -130,8 +139,8 @@
     });
     document.querySelector("#sample").addEventListener("click", async () => {
       try {
-        let response = await fetch("/sample/lego.ply");
-        if (!response.ok) response = await fetch("/results/lego_object_trial/lego_four_view_points.ply");
+        let response = await fetch("/sample/lego-support.ply");
+        if (!response.ok) response = await fetch("/sample/lego.ply");
         if (!response.ok) throw new Error("Local trial file is missing. Choose a PLY file instead.");
         loadCloud(await response.text(), "local Lego trial");
       } catch (error) {
@@ -140,6 +149,12 @@
       }
     });
     document.querySelector("#reset").addEventListener("click", () => { yaw = 0.35; pitch = -0.25; zoom = 1; draw(); });
+    evidence.addEventListener("click", () => {
+      if (!cloud?.support) return;
+      showEvidence = !showEvidence;
+      evidence.textContent = showEvidence ? "Show original colors" : "Show photo support";
+      draw();
+    });
     size.addEventListener("input", draw);
     canvas.addEventListener("pointerdown", (event) => { dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
     canvas.addEventListener("pointermove", (event) => {

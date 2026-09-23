@@ -25,6 +25,10 @@ static_files = {
         ROOT / "results" / "lego_object_trial_v2" / "lego_four_view_points.ply",
         "application/octet-stream",
     ),
+    "/sample/lego-support.ply": (
+        ROOT / "results" / "evidence_map" / "lego_photo_support.ply",
+        "application/octet-stream",
+    ),
 }
 
 

@@ -7,11 +7,15 @@ four-phone-photo pipeline. Only the four designated input frames are trained.
 
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
 import time
 from urllib.request import urlretrieve
+
+os.environ["MAX_JOBS"] = "1"
+os.environ["TORCH_CUDA_ARCH_LIST"] = "7.5"
 
 import cv2
 import numpy as np
@@ -35,6 +39,8 @@ np.random.seed(SEED)
 assert torch.cuda.is_available(), "CUDA GPU required"
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gsplat==1.3.0"], check=True)
 from gsplat import rasterization  # noqa: E402
+
+print("gsplat installed; compiling the T4 rasterizer with one job", flush=True)
 
 base = (
     "https://huggingface.co/datasets/phuckstnk63/nerf-synthetic/resolve/"
