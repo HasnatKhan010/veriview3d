@@ -27,6 +27,8 @@ For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_com
 
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
+The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
+
 The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
 
 If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./ACCESS_RESULTS.md) to open the downloaded local outputs. The first held-out, known-camera silhouette baseline is also recorded there and in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
