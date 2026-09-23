@@ -35,7 +35,7 @@ If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./
 
 The follow-up camera experiment found a large gap between known and estimated cameras on one synthetic object. The controlled 518-pixel comparison scored 0.905 silhouette IoU with known cameras, 0.674 with VGGT cameras, and 0.813 when only the predicted focal length was replaced with the known focal length. See the experiment log for the exact controls and limits. Camera calibration is now an early engineering priority.
 
-A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 0.405 silhouette IoU on the same eight Lego views. Its visible gaps confirm that the point cloud alone is not the intended final asset. The next engine test is Gaussian splatting, with separate pose and appearance evaluation.
+A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 0.405 silhouette IoU on the same eight Lego views. Its visible gaps confirm that the point cloud alone is not the intended final asset. Subsequent Gaussian trials evaluate appearance separately from the known pose limitation.
 
 The first frozen three-scene view-selection check did **not** establish that our guidance improves quality: with five images, a fixed orbit averaged 0.789 silhouette IoU, versus 0.770 for angular guidance and 0.774 for hull-coverage guidance. These are synthetic, known-camera policy tests. The full per-scene results, rejected unfair initial comparison, and limitations are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
