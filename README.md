@@ -33,7 +33,7 @@ The next predeclared real-phone feasibility gate and two-person work split are i
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
 The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
-An exploratory four-input generative mesh baseline is specified in [MESH_BASELINE.md](./MESH_BASELINE.md). Its first output is an untextured shape in an unregistered coordinate frame and requires separate validation before any quality comparison.
+An exploratory four-input generative mesh baseline, its input-only alignment, held-out shape check and failed vertex-color pilot are recorded in [MESH_BASELINE.md](./MESH_BASELINE.md). The mesh is a sharper, untextured shape preview; it is not a faithful or watertight recovered object.
 
 The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
 
@@ -68,5 +68,9 @@ python scripts/run_local_app.py
 ```
 
 Open `http://127.0.0.1:8000/demo/rhino-oracle`. The equivalent estimated-camera route is `/demo/rhino-estimated` after exporting that checkpoint to `results/navi_rhino/estimated_gsplat_kaggle/rhino_estimated.splat`. Both splats are ignored local files served on loopback; they are renderable appearance assets, **not editable meshes**. The route uses a reserved annotated view to set a useful initial camera, not as a training input.
+
+For the **less blurry shape preview** produced from the same four source views, run `python scripts/fetch_mesh_viewer.py` and open `http://127.0.0.1:8000/demo/rhino-mesh` after the private `results/navi_rhino/mesh_kaggle/rhino_multiview_mesh.glb` has been downloaded. Drag to rotate. It has no photo texture and its frozen eight-view silhouette IoU is 0.665, so it is a clear exploratory shape rather than a verified reconstruction. The mesh uses a Tencent community/noncommercial model; source and asset terms are in [THIRD_PARTY.md](./THIRD_PARTY.md).
+
+To compare a **sharper but spikier Gaussian** variant, open `http://127.0.0.1:8000/demo/rhino-densified` after exporting the private density-trial checkpoint to `results/navi_rhino/densify_kaggle/rhino_densified.splat`. It improves foreground edge contrast but lowers held-out full-frame PSNR and SSIM. The estimated-camera view remains the crucial unsolved phone-workflow case; the crisp mesh does not validate those estimated cameras.
 
 To calculate and inspect photo support on the downloaded point cloud, run `python scripts/build_evidence_map.py` after the four-view trial data is present, then reload the viewer and select **Show photo support**. This colors predicted points by the number of input views where they project inside the object mask without another sampled point blocking them. Most current Lego points come from the same four photos, so high support is expected and is **not** proof of complete or accurate 3D geometry. The script and report live in `results/evidence_map/` locally and are not uploaded to GitHub.
