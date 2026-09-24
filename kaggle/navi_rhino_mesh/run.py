@@ -13,6 +13,7 @@ from urllib.request import urlretrieve
 import zipfile
 
 from PIL import Image
+import numpy as np
 import torch
 
 SOURCE_COMMIT = "f8db63096c8282cb27354314d896feba5ba6ff8a"
@@ -91,7 +92,7 @@ if not isinstance(mesh, trimesh.Trimesh) or len(mesh.vertices) == 0 or len(mesh.
     raise RuntimeError("Model did not return a nonempty triangular mesh")
 mesh.export(WORK / "rhino_multiview_mesh.glb")
 components = trimesh.graph.connected_components(
-    mesh.face_adjacency, nodes=range(len(mesh.faces)), min_len=1,
+    mesh.face_adjacency, nodes=np.arange(len(mesh.faces)), min_len=1,
 )
 report = {
     "dataset": manifest["dataset"],

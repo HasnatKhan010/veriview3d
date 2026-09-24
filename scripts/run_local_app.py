@@ -21,6 +21,15 @@ static_files = {
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
     "/viewer/ply.mjs": (ROOT / "viewer" / "ply.mjs", "text/javascript; charset=utf-8"),
+    "/viewer/mesh/": (ROOT / "viewer" / "mesh.html", "text/html; charset=utf-8"),
+    "/viewer/mesh/model-viewer.min.js": (
+        ROOT / "results" / "third_party" / "google_model_viewer" / "model-viewer.min.js",
+        "text/javascript; charset=utf-8",
+    ),
+    "/assets/rhino-generative.glb": (
+        ROOT / "results" / "navi_rhino" / "mesh_kaggle" / "rhino_multiview_mesh.glb",
+        "model/gltf-binary",
+    ),
     "/viewer/splat/": (
         ROOT / "results" / "third_party" / "antimatter15_splat" / "index.html",
         "text/html; charset=utf-8",
@@ -37,6 +46,10 @@ static_files = {
         ROOT / "results" / "navi_rhino" / "estimated_gsplat_kaggle" / "rhino_estimated.splat",
         "application/octet-stream",
     ),
+    "/assets/rhino-densified.splat": (
+        ROOT / "results" / "navi_rhino" / "densify_kaggle" / "rhino_densified.splat",
+        "application/octet-stream",
+    ),
     "/sample/lego.ply": (
         ROOT / "results" / "lego_object_trial_v2" / "lego_four_view_points.ply",
         "application/octet-stream",
@@ -50,7 +63,7 @@ static_files = {
 
 def navi_splat_demo_url(asset: str, host: str) -> str:
     """Use one reserved annotated view only to set the private demo camera."""
-    if asset not in {"oracle", "estimated"}:
+    if asset not in {"oracle", "estimated", "densified"}:
         raise ValueError("Unknown local demo asset")
     if host not in {"127.0.0.1:8000", "localhost:8000"}:
         raise ValueError("Unexpected local host")
@@ -109,7 +122,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
-        if route in {"/demo/rhino-oracle", "/demo/rhino-estimated"}:
+        if route == "/demo/rhino-mesh":
+            if not static_files["/assets/rhino-generative.glb"][0].is_file():
+                return self._json(404, {"error": "Mesh trial asset not available"})
+            if not static_files["/viewer/mesh/model-viewer.min.js"][0].is_file():
+                return self._json(404, {"error": "Run scripts/fetch_mesh_viewer.py first"})
+            self.send_response(302)
+            self.send_header("Location", "/viewer/mesh/")
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+        if route in {"/demo/rhino-oracle", "/demo/rhino-estimated", "/demo/rhino-densified"}:
             asset = route.removeprefix("/demo/rhino-")
             if not static_files[f"/assets/rhino-{asset}.splat"][0].is_file():
                 return self._json(404, {"error": "Demo asset not available"})

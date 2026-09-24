@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriView3D · exploratory mesh</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #101820; color: #e9f0f5; }
+    header { padding: 16px 28px; background: #1d2a34; border-bottom: 1px solid #3c5160; }
+    h1 { font-size: 1.25rem; margin: 0 0 6px; }
+    p { margin: 0; line-height: 1.4; color: #bfd0dc; }
+    a { color: #a9d8f4; }
+    model-viewer { display: block; width: 100vw; height: calc(100vh - 118px); background: #17232b; }
+    .note { padding: 10px 28px; font-size: .9rem; }
+  </style>
+  <script type="module" src="/viewer/mesh/model-viewer.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>VeriView3D · generative mesh pilot</h1>
+    <p>Drag to rotate; scroll to zoom. This untextured model is a pretrained guess from four views. Hidden surfaces and exact geometry remain unverified.</p>
+  </header>
+  <model-viewer src="/assets/rhino-generative.glb" alt="Experimental four-view rhino mesh" camera-controls auto-rotate shadow-intensity="1" exposure="0.35" touch-action="pan-y"></model-viewer>
+  <p class="note"><a href="/viewer/">Back to point viewer</a> · <a href="/demo/rhino-oracle">Compare Gaussian appearance</a></p>
+</body>
+</html>
