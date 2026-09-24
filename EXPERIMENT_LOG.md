@@ -186,3 +186,18 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 
 - All four metrics favor the original crop on this object; no radius, mask or view was tuned using the held-outs. The render still has conspicuous point gaps, missing detail, and projected shape errors. The white-composite failure means masking alone is not a reliable cure; it does **not** prove backgrounds generally improve VGGT. White-area dominance can inflate full-frame SSIM, so foreground PSNR and visible results matter. The fixed-radius point renderer is deliberately basic; its scores are not a ceiling for VGGT with a better surface model.
 - Private Kaggle kernel: `hasnatkhan010/veriview3d-navi-rhino-four-view-trial`, version 2. Ignored local artifacts: `results/navi_rhino/vggt_kaggle/navi_rhino_vggt_report.json`, two PLYs and previews; `results/navi_rhino/point_heldout/report.json` and eight renders per variant. Reproduce local scoring with `python scripts/evaluate_navi_points.py`. The known-camera Gaussian job is recorded separately when its held-out evaluation finishes.
+
+### Four-mask silhouette and camera diagnostic
+
+- Before this local evaluation, the 128³ grid bounds (±1.5 in each normalized object coordinate), eight frozen references, four source masks and fixed 5×5 projected-voxel dilation were taken from the existing Lego hull baseline. Every branch uses the same grid and oracle source masks; estimated-camera branches additionally use a similarity fit to **all four annotated input camera centers**. The eight held-out cameras/masks are used only for scoring.
+
+| Input camera branch | Surviving voxels | Mean eight-view silhouette IoU |
+|---|---:|---:|
+| Annotated poses and intrinsics | 12,949 | **0.78288** |
+| VGGT original background, predicted intrinsics | 12,390 | 0.60287 |
+| VGGT white background, predicted intrinsics | 21,775 | 0.28740 |
+| VGGT original poses, substituted annotated intrinsics | 5,144 | 0.25030 |
+| VGGT white poses, substituted annotated intrinsics | 689 | 0.07660 |
+
+- The annotation branch is a four-silhouette oracle baseline, **not ground-truth 3D geometry**: a visual hull can include unseen concavities and the rasterizer is approximate. Both VGGT camera branches score lower, showing substantial pose/intrinsic sensitivity on this scene despite oracle alignment. The intrinsics substitutions are not independent focal-length experiments: the cropped photos have strongly off-center annotated principal points (input horizontal centers about 149–405 px), while VGGT predicts centered principal points at 259 px in 518-pixel images. Its poses may compensate for that mismatch. Replacing the whole intrinsic matrices while keeping poses fixed can therefore break a jointly estimated solution; no claim that calibrated intrinsics inherently worsen reconstruction follows.
+- The overlays visibly show false-positive hull regions (red) and missed silhouette regions (blue), including substantial missing legs. This is a single-scene geometric diagnostic and does not prove superiority for real phone photos. Reproduce with `python scripts/evaluate_navi_hull.py --resolution 128`; full ignored report and overlays are in `results/navi_rhino/visual_hull_128/`.

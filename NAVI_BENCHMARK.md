@@ -27,6 +27,8 @@ Two GPU jobs use this frozen data:
 
 [`scripts/evaluate_navi_points.py`](scripts/evaluate_navi_points.py) renders both VGGT point variants from all eight reserved annotated cameras at the same fixed three-pixel radius as the earlier Lego point baseline, then calls the common evaluator. Its similarity alignment fits all four annotated input camera centers, so these are **oracle-aligned** held-out image scores.
 
+[`scripts/evaluate_navi_hull.py`](scripts/evaluate_navi_hull.py) builds a 128³ visual hull from the same four source masks. It compares annotated input cameras against each VGGT camera variant, with a frozen 5×5 projected-voxel dilation and all eight annotated held-out cameras. A separate **annotated-intrinsics substitution** leaves VGGT poses unchanged. Pose and intrinsics are coupled in the model: that substitution diagnoses compatibility, not the independent quality of either estimate. All branches use oracle input masks and four-center alignment, so these IoUs are not end-to-end capture scores.
+
 For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
 ## What remains to establish
