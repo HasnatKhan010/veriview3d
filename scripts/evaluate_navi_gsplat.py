@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import shutil
@@ -12,15 +13,19 @@ sys.path.insert(0, str(ROOT / "src"))
 from veriview3d.evaluation import evaluate_directory, json_safe_metrics  # noqa: E402
 
 DATA = ROOT / "data" / "navi_rhino" / "processed_v1"
-OUTPUT = ROOT / "results" / "navi_rhino" / "gsplat_kaggle"
+DEFAULT_OUTPUT = ROOT / "results" / "navi_rhino" / "gsplat_kaggle"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    output = args.output_dir
     manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
-    run = json.loads((OUTPUT / "navi_rhino_gsplat_report.json").read_text(encoding="utf-8"))
+    run = json.loads((output / "navi_rhino_gsplat_report.json").read_text(encoding="utf-8"))
     if manifest["input_ids"] != run["input_ids"] or manifest["heldout_ids"] != run["heldout_ids"]:
         raise ValueError("Gaussian job differs from the frozen NAVI split")
-    reference = OUTPUT / "reference"
+    reference = output / "reference"
     reference.mkdir(parents=True, exist_ok=True)
     for frame_id in manifest["heldout_ids"]:
         shutil.copyfile(DATA / "rgba" / f"{frame_id:03}.png", reference / f"r_{frame_id:03}.png")
@@ -29,13 +34,15 @@ def main() -> None:
         "input_ids": manifest["input_ids"],
         "heldout_ids": manifest["heldout_ids"],
         "method": "20,000 fixed-count Gaussians initialized from a four-mask visual hull",
-        "oracle_assumptions": "annotated input and held-out cameras and masks; held-out RGB/masks excluded from training",
+        "input_camera_source": run.get("input_camera_source", "annotated poses and intrinsics"),
+        "oracle_assumptions": run["oracle_inputs"],
+        "heldout_rgb_masks_used_for_training": False,
         "training_resolution": run["train_resolution"],
         "gpu": run["gpu"],
         "checkpoints": {},
     }
     for step in (500, 3000):
-        folder = OUTPUT / f"step_{step:04}"
+        folder = output / f"step_{step:04}"
         if str(step) not in run["checkpoints"]:
             raise ValueError(f"Missing recorded checkpoint {step}")
         metrics = json_safe_metrics(evaluate_directory(reference, folder))
@@ -43,7 +50,7 @@ def main() -> None:
             "training": run["checkpoints"][str(step)],
             "metrics": metrics,
         }
-    (OUTPUT / "evaluation.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    (output / "evaluation.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({step: entry["metrics"]["mean"] for step, entry in report["checkpoints"].items()}, indent=2))
 
 

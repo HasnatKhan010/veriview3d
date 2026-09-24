@@ -20,10 +20,13 @@ python scripts/package_navi_kaggle.py
 
 The fetcher streams only the first requested NAVI scene from the official archive; it does not download all ~16 GB. Generated photos and manifests stay under ignored `data/`. The private Kaggle dataset `hasnatkhan010/veriview3d-navi-rhino-v1` contains the twelve 512-pixel crops and camera metadata; do not make it public without confirming the dataset's redistribution terms.
 
-Two GPU jobs use this frozen data:
+Three GPU jobs use this frozen data:
 
 1. [`kaggle/navi_rhino_vggt/run.py`](kaggle/navi_rhino_vggt/run.py) compares VGGT input photos with original versus white-composited background. It reports predicted camera centers after an **in-sample similarity fit to all four annotated input centers** and exports filtered points. The masks are oracle. This does not measure held-out pose or usable mesh quality.
-2. [`kaggle/navi_rhino_gsplat/run.py`](kaggle/navi_rhino_gsplat/run.py) trains 20,000 Gaussians from a four-mask visual hull for 500 and 3,000 steps, with **annotated input and held-out cameras**. This is an appearance/geometry ceiling under oracle inputs, not the four-photo product pipeline. Neither job uses held-out RGB or masks while fitting.
+2. [`kaggle/navi_rhino_gsplat/run.py`](kaggle/navi_rhino_gsplat/run.py) trains 20,000 Gaussians from a four-mask visual hull for 500 and 3,000 steps, with **annotated input and held-out cameras**. This is an appearance/geometry ceiling under oracle inputs, not the four-photo product pipeline.
+3. [`kaggle/navi_rhino_estimated_gsplat/run.py`](kaggle/navi_rhino_estimated_gsplat/run.py) uses the **original-background VGGT estimates** for all four relative input poses and intrinsics. Its visual-hull bounds come from the 1st–99th percentile VGGT foreground point coordinates, expanded by 35%; the same four oracle input masks carve this hull. A similarity fit to the **four annotated input camera centers** fixes only the global coordinate gauge/scale for consistent optimizer units and held-out rendering. It keeps 20,000 Gaussians, 512-pixel targets, the same optimizer/loss and the preselected 500/3,000 steps. Because camera errors change the carved hull, the comparison with job 2 measures the **combined camera and initialization effect**, not a pure pose-only intervention. Annotated held-out cameras are used to render for scoring, never to train.
+
+The held-out RGB and masks are excluded from fitting in every job.
 
 [`scripts/evaluate_navi_points.py`](scripts/evaluate_navi_points.py) renders both VGGT point variants from all eight reserved annotated cameras at the same fixed three-pixel radius as the earlier Lego point baseline, then calls the common evaluator. Its similarity alignment fits all four annotated input camera centers, so these are **oracle-aligned** held-out image scores.
 
@@ -32,6 +35,7 @@ Two GPU jobs use this frozen data:
 For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
 After downloading the Gaussian Kaggle outputs under ignored `results/navi_rhino/gsplat_kaggle/`, run [`scripts/evaluate_navi_gsplat.py`](scripts/evaluate_navi_gsplat.py) to score **both** frozen checkpoints against the same eight reference crops and write `evaluation.json`.
+For the estimated-camera outputs, pass `--output-dir results/navi_rhino/estimated_gsplat_kaggle` to the same evaluator. Its VGGT camera report and point PLY are stored in a separate **private** Kaggle dataset prepared by `python scripts/package_navi_estimated_kaggle.py`; the local preflight `python scripts/probe_navi_estimated_hull.py --resolution 160` checks that the similarity transform preserves all source projections and records the mask-hull size before training.
 
 ## What remains to establish
 
