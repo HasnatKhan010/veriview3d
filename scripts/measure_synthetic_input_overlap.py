@@ -1,0 +1,54 @@
+"""Measure masked feature overlap on the three frozen four-view scene inputs."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+
+import cv2
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from diagnose_overlap import pair_report  # noqa: E402
+
+SPEC = ROOT / "benchmarks" / "synthetic_camera_transfer_v1.json"
+DATA = ROOT / "data" / "nerf_synthetic_policy"
+OUTPUT = ROOT / "results" / "synthetic_camera_transfer"
+
+
+def features(path: Path) -> tuple:
+    image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if image is None or image.shape != (800, 800, 4):
+        raise ValueError(f"Expected 800-pixel RGBA input: {path}")
+    mask = cv2.erode((image[:, :, 3] > 127).astype(np.uint8), np.ones((5, 5), np.uint8)) * 255
+    gray = cv2.cvtColor(image[:, :, :3], cv2.COLOR_BGR2GRAY)
+    return cv2.ORB_create(nfeatures=3000).detectAndCompute(gray, mask)
+
+
+def main() -> None:
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    report = {"input_ids": spec["scenes"], "heldout_images_used": False, "scenes": {},
+              "method": "masked ORB, 0.75 ratio test, fundamental-matrix RANSAC 2 px, no acceptance threshold"}
+    for scene, ids in spec["scenes"].items():
+        computed = [features(DATA / scene / "train" / f"r_{frame_id}.png") for frame_id in ids]
+        pairs = []
+        for i in range(4):
+            for j in range(i + 1, 4):
+                pairs.append({"a": ids[i], "b": ids[j], **pair_report(computed[i], computed[j])})
+        report["scenes"][scene] = {
+            "keypoints_per_input": [len(row[0]) for row in computed],
+            "pairwise": pairs,
+            "mean_fundamental_inliers": round(float(np.mean([row["fundamental_inliers"] for row in pairs])), 2),
+        }
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    (OUTPUT / "input_overlap.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({scene: {"keypoints": row["keypoints_per_input"],
+                              "pair_inliers": [pair["fundamental_inliers"] for pair in row["pairwise"]],
+                              "mean_pair_inliers": row["mean_fundamental_inliers"]}
+                      for scene, row in report["scenes"].items()}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
