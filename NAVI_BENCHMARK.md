@@ -31,6 +31,8 @@ Two GPU jobs use this frozen data:
 
 For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
+After downloading the Gaussian Kaggle outputs under ignored `results/navi_rhino/gsplat_kaggle/`, run [`scripts/evaluate_navi_gsplat.py`](scripts/evaluate_navi_gsplat.py) to score **both** frozen checkpoints against the same eight reference crops and write `evaluation.json`.
+
 ## What remains to establish
 
 The four-camera alignment uses answers unavailable for ordinary phone photos. The Gaussian run uses known cameras and masks. A final claim needs an end-to-end reconstruction with estimated/calibrated cameras, independent held-out views, more than one object category, real team-captured phone photos, and a geometry comparison if a registered scan is available. Missing back surfaces cannot be validated from four photos alone.
