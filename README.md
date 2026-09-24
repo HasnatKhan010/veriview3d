@@ -27,7 +27,7 @@ For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_com
 
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-A new three-category public-scene pilot on drums, ficus and ship is frozen in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Its input-only ORB/SIFT overlap diagnostics and four-input VGGT camera run are complete. Ficus had the weakest input-center pose fit of the three (normalized RMS 0.04963); the held-out reconstruction gate remains open. It makes no unmeasured reconstruction claim.
+A new three-category public-scene pilot on drums, ficus and ship is recorded in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Input-only ORB/SIFT overlap diagnostics, four-input VGGT cameras, and a frozen held-out visual-hull comparison are complete. With estimated input cameras, eight-view silhouette IoU was 0.702/0.430/0.937 versus 0.713/0.633/0.947 with annotated cameras. Ficus is a clear failure case for this mask-based shape proxy; photorealistic 3D and phone-photo validation remain open.
 
 [DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
 
