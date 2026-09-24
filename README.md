@@ -29,6 +29,8 @@ Direct private Kaggle trials and measured results are documented in [EXPERIMENT_
 
 A new three-category public-scene pilot on drums, ficus and ship is recorded in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Input-only ORB/SIFT overlap diagnostics, four-input VGGT cameras, and a frozen held-out visual-hull comparison are complete. With estimated input cameras, eight-view silhouette IoU was 0.702/0.430/0.937 versus 0.713/0.633/0.947 with annotated cameras. Ficus is a clear failure case for this mask-based shape proxy; photorealistic 3D and phone-photo validation remain open.
 
+A matched Gaussian appearance trial has now scored all eight reserved views of each scene. Annotated versus VGGT input cameras gave **17.61→16.75 dB** PSNR on drums, **19.76→14.48 dB** on ficus and **16.64→14.79 dB** on ship. All 24 paired held-out views declined in both PSNR and silhouette IoU. The annotated-camera previews also show blur and missing thin detail; these are research baselines, not finished assets. Source photos and all-view comparisons are kept in ignored local/private storage.
+
 [DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
 
 The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
