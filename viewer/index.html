@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriView3D · point-cloud viewer</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #111820; color: #eaf1f6; }
+    header { padding: 20px clamp(18px, 4vw, 48px); background: #1d2a34; border-bottom: 1px solid #344653; }
+    h1 { font-size: 1.3rem; margin: 0 0 5px; }
+    p { margin: 5px 0; line-height: 1.4; color: #aebfca; }
+    main { max-width: 1250px; margin: 0 auto; padding: 22px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .button, button { display: inline-block; border: 1px solid #577a90; border-radius: 8px; padding: 10px 14px; color: white; background: #265774; cursor: pointer; font: inherit; text-decoration: none; }
+    .button:hover, button:hover { background: #326d91; }
+    input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    input[type=range] { vertical-align: middle; }
+    #stage { width: 100%; height: min(68vh, 700px); background: radial-gradient(circle at 50% 50%, #213847, #0a131b 75%); border: 1px solid #40596b; border-radius: 12px; touch-action: none; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+    .note { font-size: .9rem; margin-top: 12px; }
+    .status { min-height: 1.5em; font-weight: 600; color: #c1e8c4; }
+    .status.error { color: #ffb5a9; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VeriView3D · point-cloud viewer</h1>
+    <p>Inspect a reconstruction by rotating its measured points. This preview is not a watertight or editable mesh.</p>
+  </header>
+  <main>
+    <div class="controls">
+      <label class="button" for="file">Choose ASCII PLY</label>
+      <input id="file" type="file" accept=".ply">
+      <button id="sample" type="button">Load local Lego trial</button>
+      <a class="button" href="/demo/rhino-oracle">NAVI rhino · known cameras</a>
+      <a class="button" href="/demo/rhino-densified">NAVI rhino · sharper splats</a>
+      <a class="button" href="/demo/rhino-estimated">NAVI rhino · VGGT cameras</a>
+      <a class="button" href="/demo/rhino-mesh">NAVI rhino · generated mesh</a>
+      <button id="reset" type="button">Reset view</button>
+      <button id="evidence" type="button" disabled>Show photo support</button>
+      <label for="size">Point size <input id="size" type="range" min="1" max="7" step="0.5" value="2.5"></label>
+      <span id="count"></span>
+    </div>
+    <canvas id="stage" aria-label="Rotatable 3D point cloud"></canvas>
+    <p id="status" class="status">Choose <code>results/lego_object_trial/lego_four_view_points.ply</code> to view the current trial.</p>
+    <p class="note">Drag to rotate · scroll to zoom · your file stays in this browser tab. Photo support counts visible input views on sampled predicted points; it does not measure shape accuracy or unseen surfaces. Red = 0, amber = 1, green = 2 or more.</p>
+    <p class="note">The NAVI links open private benchmark examples from four photos. The Gaussian assets preserve some photo appearance but look soft; the generated mesh has a clearer shape but no photo texture. None is a mesh generated from this capture session or proof of exact unseen geometry.</p>
+  </main>
+  <script type="module">
+    import { parseAsciiPly } from "./ply.mjs";
+
+    const canvas = document.querySelector("#stage");
+    const context = canvas.getContext("2d", { alpha: false });
+    const status = document.querySelector("#status");
+    const count = document.querySelector("#count");
+    const size = document.querySelector("#size");
+    const evidence = document.querySelector("#evidence");
+    let cloud = null;
+    let showEvidence = false;
+    let yaw = 0.35, pitch = -0.25, zoom = 1;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    function resize() {
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * scale);
+      canvas.height = Math.round(canvas.clientHeight * scale);
+      draw();
+    }
+    function draw() {
+      const width = canvas.width, height = canvas.height;
+      context.fillStyle = "#101b25";
+      context.fillRect(0, 0, width, height);
+      if (!cloud) return;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const focal = Math.min(width, height) * 0.95 * zoom;
+      const projected = [];
+      for (let i = 0; i < cloud.count; i++) {
+        const x = cloud.xyz[i * 3], y = cloud.xyz[i * 3 + 1], z = cloud.xyz[i * 3 + 2];
+        const rotatedX = x * cy + z * sy;
+        const rotatedZ = -x * sy + z * cy;
+        const rotatedY = y * cp - rotatedZ * sp;
+        const depth = 3.2 + y * sp + rotatedZ * cp;
+        if (depth <= 0.1) continue;
+        projected.push({
+          x: width / 2 + focal * rotatedX / depth,
+          y: height / 2 - focal * rotatedY / depth,
+          depth,
+          index: i,
+        });
+      }
+      projected.sort((a, b) => b.depth - a.depth);
+      const radius = Number(size.value) * (window.devicePixelRatio || 1);
+      for (const point of projected) {
+        const at = point.index * 3;
+        const supportCount = cloud.support?.[point.index] ?? 0;
+        context.fillStyle = showEvidence
+          ? (supportCount === 0 ? "#f15d52" : supportCount === 1 ? "#f8be55" : "#5ed29a")
+          : `rgb(${cloud.rgb[at]},${cloud.rgb[at + 1]},${cloud.rgb[at + 2]})`;
+        context.beginPath();
+        context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    function loadCloud(source, label) {
+      try {
+        const parsed = parseAsciiPly(source);
+        const xyz = parsed.xyz;
+        let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+        for (let i = 0; i < xyz.length; i += 3) {
+          for (let axis = 0; axis < 3; axis++) {
+            min[axis] = Math.min(min[axis], xyz[i + axis]);
+            max[axis] = Math.max(max[axis], xyz[i + axis]);
+          }
+        }
+        const center = min.map((low, axis) => (low + max[axis]) / 2);
+        const extent = Math.max(...min.map((low, axis) => max[axis] - low)) || 1;
+        for (let i = 0; i < xyz.length; i += 3) {
+          for (let axis = 0; axis < 3; axis++) xyz[i + axis] = (xyz[i + axis] - center[axis]) * 2 / extent;
+        }
+        cloud = parsed;
+        showEvidence = false;
+        evidence.disabled = !cloud.support;
+        evidence.textContent = "Show photo support";
+        count.textContent = `${cloud.count.toLocaleString()} points`;
+        status.textContent = `Loaded ${label}. Drag to inspect it.`;
+        status.classList.remove("error");
+        draw();
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      }
+    }
+    document.querySelector("#file").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 100_000_000) {
+        status.textContent = "PLY exceeds this viewer's 100 MB limit.";
+        status.classList.add("error");
+        return;
+      }
+      loadCloud(await file.text(), file.name);
+    });
+    document.querySelector("#sample").addEventListener("click", async () => {
+      try {
+        let response = await fetch("/sample/lego-support.ply");
+        if (!response.ok) response = await fetch("/sample/lego.ply");
+        if (!response.ok) throw new Error("Local trial file is missing. Choose a PLY file instead.");
+        loadCloud(await response.text(), "local Lego trial");
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      }
+    });
+    document.querySelector("#reset").addEventListener("click", () => { yaw = 0.35; pitch = -0.25; zoom = 1; draw(); });
+    evidence.addEventListener("click", () => {
+      if (!cloud?.support) return;
+      showEvidence = !showEvidence;
+      evidence.textContent = showEvidence ? "Show original colors" : "Show photo support";
+      draw();
+    });
+    size.addEventListener("input", draw);
+    canvas.addEventListener("pointerdown", (event) => { dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      yaw += (event.clientX - lastX) * 0.008;
+      pitch = Math.max(-1.5, Math.min(1.5, pitch + (event.clientY - lastY) * 0.008));
+      lastX = event.clientX; lastY = event.clientY;
+      draw();
+    });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("wheel", (event) => { event.preventDefault(); zoom = Math.max(0.35, Math.min(4, zoom * Math.exp(-event.deltaY * 0.001))); draw(); }, { passive: false });
+    window.addEventListener("resize", resize);
+    resize();
+    if (new URLSearchParams(location.search).has("demo")) {
+      document.querySelector("#sample").click();
+    }
+  </script>
+</body>
+</html>

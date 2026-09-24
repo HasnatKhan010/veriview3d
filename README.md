@@ -1,2 +1,76 @@
-# veriview3d-fyp
-Evidence-aware sparse-view 3D reconstruction BSCS FYP
+# VeriView3D — BSCS final year project
+
+**Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
+
+**Status:** proposal plus early feasibility trials (24 September 2026). No final reconstruction-quality claim is made yet.
+
+Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
+
+Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
+
+The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
+
+The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support. University-specific submission documents must be adapted to the student's own department and supervisor.
+
+Initial runnable tools:
+
+```powershell
+python scripts/probe_compute.py
+python scripts/check_capture.py path/to/photo1.jpg path/to/photo2.jpg path/to/photo3.jpg path/to/photo4.jpg
+```
+
+A private local capture session can be created with `python scripts/capture_session.py create`; then add photos with `python scripts/capture_session.py add SESSION_ID photo.jpg`, review after four or five photos with `python scripts/capture_session.py report SESSION_ID`, and remove all stored photos with `python scripts/capture_session.py delete SESSION_ID`. This is the storage/quality prototype behind the planned browser upload flow.
+
+The capture checker is an early quality gate, not a complete 3D reconstruction system. Its thresholds are provisional and must be calibrated on the pilot dataset. It needs `numpy` and `opencv-python`.
+
+For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_compute_probe.ipynb) to Colab or Kaggle, enable a GPU, run the single code cell, and keep the JSON output with the experiment record.
+
+Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
+
+The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
+The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
+The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
+The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
+An exploratory four-input generative mesh baseline, its input-only alignment, held-out shape check and failed vertex-color pilot are recorded in [MESH_BASELINE.md](./MESH_BASELINE.md). The mesh is a sharper, untextured shape preview; it is not a faithful or watertight recovered object.
+
+The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
+
+If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./ACCESS_RESULTS.md) to open the downloaded local outputs. The first held-out, known-camera silhouette baseline is also recorded there and in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+The follow-up camera experiment found a large gap between known and estimated cameras on one synthetic object. The controlled 518-pixel comparison scored 0.905 silhouette IoU with known cameras, 0.674 with VGGT cameras, and 0.813 when only the predicted focal length was replaced with the known focal length. See the experiment log for the exact controls and limits. Camera calibration is now an early engineering priority.
+
+A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 0.405 silhouette IoU on the same eight Lego views. Its visible gaps confirm that the point cloud alone is not the intended final asset. Subsequent Gaussian trials evaluate appearance separately from the known pose limitation.
+
+The first frozen three-scene view-selection check did **not** establish that our guidance improves quality: with five images, a fixed orbit averaged 0.789 silhouette IoU, versus 0.770 for angular guidance and 0.774 for hull-coverage guidance. These are synthetic, known-camera policy tests. The full per-scene results, rejected unfair initial comparison, and limitations are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+A first oracle-assisted Gaussian trial scored 18.57 dB PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. A 512-pixel, 3,000-step follow-up looked sharper yet produced spiky artifacts and lower held-out PSNR, so appearance quality remains an open gate. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. The full results and camera assumptions are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.18 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The matching VGGT-camera/hull run scored 13.80 dB and 0.616 IoU. Both are recognizable in one view but show soft or duplicated details. The comparison is a combined camera and initialization result with oracle masks and input-center alignment, not an end-to-end phone claim. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md).
+
+For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
+
+To rotate the downloaded point cloud in a browser, serve this folder locally:
+
+```powershell
+python scripts/run_local_app.py
+```
+
+Open `http://127.0.0.1:8000/` for the local photo-capture check and `http://127.0.0.1:8000/viewer/` for the point-cloud viewer. In the viewer, click **Load local Lego trial** and drag to rotate. You can also choose any ASCII PLY file. The viewer reads the file in your browser and does not upload it. Its gaps and point sampling are visible by design; it does not turn the points into a mesh.
+
+To rotate the **actual Gaussian appearance** from the NAVI rhino GPU trial, first fetch the pinned MIT WebGL renderer and export a downloaded checkpoint:
+
+```powershell
+python scripts/fetch_splat_viewer.py
+python scripts/export_gaussian_splat.py results/navi_rhino/gsplat_kaggle/navi_rhino_gsplat_checkpoint.pt results/navi_rhino/gsplat_kaggle/rhino_oracle.splat
+python scripts/run_local_app.py
+```
+
+Open `http://127.0.0.1:8000/demo/rhino-oracle`. The equivalent estimated-camera route is `/demo/rhino-estimated` after exporting that checkpoint to `results/navi_rhino/estimated_gsplat_kaggle/rhino_estimated.splat`. Both splats are ignored local files served on loopback; they are renderable appearance assets, **not editable meshes**. The route uses a reserved annotated view to set a useful initial camera, not as a training input.
+
+For the **less blurry shape preview** produced from the same four source views, run `python scripts/fetch_mesh_viewer.py` and open `http://127.0.0.1:8000/demo/rhino-mesh` after the private `results/navi_rhino/mesh_kaggle/rhino_multiview_mesh.glb` has been downloaded. Drag to rotate. It has no photo texture and its frozen eight-view silhouette IoU is 0.665, so it is a clear exploratory shape rather than a verified reconstruction. The mesh uses a Tencent community/noncommercial model; source and asset terms are in [THIRD_PARTY.md](./THIRD_PARTY.md).
+
+To compare a **sharper but spikier Gaussian** variant, open `http://127.0.0.1:8000/demo/rhino-densified` after exporting the private density-trial checkpoint to `results/navi_rhino/densify_kaggle/rhino_densified.splat`. It improves foreground edge contrast but lowers held-out full-frame PSNR and SSIM. The estimated-camera view remains the crucial unsolved phone-workflow case; the crisp mesh does not validate those estimated cameras.
+
+To calculate and inspect photo support on the downloaded point cloud, run `python scripts/build_evidence_map.py` after the four-view trial data is present, then reload the viewer and select **Show photo support**. This colors predicted points by the number of input views where they project inside the object mask without another sampled point blocking them. Most current Lego points come from the same four photos, so high support is expected and is **not** proof of complete or accurate 3D geometry. The script and report live in `results/evidence_map/` locally and are not uploaded to GitHub.

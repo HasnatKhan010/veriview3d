@@ -1,0 +1,19 @@
+{
+  "dataset": "NAVI v1.0",
+  "official_source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "archive_generation": "1707128860291425",
+  "object_id": "schleich_african_black_rhino",
+  "scene": "multiview-08-pixel_4xl",
+  "purpose": "real stationary object and moving-phone sparse-view feasibility",
+  "split_rule": "four train frames approximately spanning azimuth sectors from annotated camera centers; eight disjoint held-out frames spanning directions, including official val frames",
+  "input_ids": [6, 13, 14, 22],
+  "heldout_ids": [17, 18, 23, 25, 27, 28, 29, 30],
+  "crop": {
+    "method": "square around annotated object mask bounding box",
+    "side_scale": 1.5,
+    "output_size": 512,
+    "rgb_interpolation": "Lanczos",
+    "mask_interpolation": "nearest"
+  },
+  "evaluation_policy": "freeze these IDs before model inference; use masks and annotated cameras only for labeled oracle diagnostics; include every held-out frame"
+}
