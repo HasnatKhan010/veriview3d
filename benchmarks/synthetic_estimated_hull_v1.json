@@ -1,0 +1,22 @@
+{
+  "purpose": "Frozen held-out silhouette comparison of VGGT-estimated versus annotated input cameras on three synthetic objects",
+  "camera_report": "results/synthetic_camera_transfer/gpu_v1/synthetic_camera_transfer_report.json",
+  "camera_report_kernel": "hasnatkhan010/veriview3d-three-scene-camera-transfer",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {
+    "drums": [66, 14, 6, 19],
+    "ficus": [35, 17, 59, 36],
+    "ship": [93, 29, 0, 36]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "vggt_intrinsic_size": 518,
+  "primary_measure": "mean binary silhouette IoU across the eight held-out masks per scene",
+  "comparison": "same fixed-grid visual hull and input masks; annotated versus VGGT-estimated input extrinsics and focal/principal point; held-out cameras and masks annotated for evaluation",
+  "gauge": "Sim(3) fitted only to four annotated input camera centers per scene",
+  "caveat": "This isolates a combined estimated-pose-and-intrinsics effect on a mask-based shape proxy. It uses oracle input masks, input-center gauge and annotated held-out evaluation cameras. It is not an end-to-end phone or textured-mesh result."
+}
