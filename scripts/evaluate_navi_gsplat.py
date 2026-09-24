@@ -33,7 +33,7 @@ def main() -> None:
         "dataset": "NAVI v1.0 African black rhino multiview-08-pixel_4xl",
         "input_ids": manifest["input_ids"],
         "heldout_ids": manifest["heldout_ids"],
-        "method": "20,000 fixed-count Gaussians initialized from a four-mask visual hull",
+        "method": run.get("strategy", "20,000 fixed-count Gaussians initialized from a four-mask visual hull"),
         "input_camera_source": run.get("input_camera_source", "annotated poses and intrinsics"),
         "oracle_assumptions": run["oracle_inputs"],
         "heldout_rgb_masks_used_for_training": False,
