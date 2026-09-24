@@ -43,6 +43,8 @@ The first frozen three-scene view-selection check did **not** establish that our
 
 A first oracle-assisted Gaussian trial scored 18.57 dB PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. A 512-pixel, 3,000-step follow-up looked sharper yet produced spiky artifacts and lower held-out PSNR, so appearance quality remains an open gate. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. The full results and camera assumptions are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
+On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.18 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The rhino is recognizable but retains soft detail and spikes. The estimated-camera point baseline scored 14.06 dB and 0.606 IoU with an oracle alignment, so the next gate is a controlled estimated-camera Gaussian run. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for why neither result is an end-to-end phone claim.
+
 For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
 
 To rotate the downloaded point cloud in a browser, serve this folder locally:
