@@ -1,0 +1,32 @@
+# NAVI rhino real-photo benchmark
+
+The [official NAVI v1.0 dataset](https://github.com/google/navi) includes multiview scenes of a fixed object photographed while the camera moves, with pose and mask annotations. This is a better match to our planned moving-phone capture than the turntable Dog trial. The first pilot is one textured-plastic African black rhino object, `schleich_african_black_rhino/multiview-08-pixel_4xl`. A single object is a feasibility check, not a generalization claim.
+
+## Frozen protocol
+
+- Four input IDs: **6, 13, 14, 22**, selected from the scene's official training split for camera-direction spread.
+- Eight untouched reference IDs: **17, 18, 23, 25, 27, 28, 29, 30**, from both official training and validation labels. Our custom four/eight split is **not** an official NAVI leaderboard task. These references are excluded from inference, visual-hull construction, fitting, hyperparameter selection, and retakes.
+- Each image uses its binary source mask to define a square crop at 1.5 times the foreground bounding box, resized to 512×512. The intrinsic matrix is updated for crop and resize. This **uses oracle masks**: it isolates pose/appearance feasibility and does not measure automatic segmentation quality.
+- The exact split, source archive and processing parameters were committed in [`benchmarks/navi_rhino_v1.json`](benchmarks/navi_rhino_v1.json) before GPU model runs. Ignored local `processed_v1/manifest.json` records per-image SHA-256, crop, camera matrix, and adjusted intrinsic matrix.
+
+## Reproduction
+
+```powershell
+python scripts/fetch_navi_pilot.py
+python scripts/prepare_navi_rhino.py
+python scripts/probe_navi_hull.py --resolution 160
+python scripts/package_navi_kaggle.py
+```
+
+The fetcher streams only the first requested NAVI scene from the official archive; it does not download all ~16 GB. Generated photos and manifests stay under ignored `data/`. The private Kaggle dataset `hasnatkhan010/veriview3d-navi-rhino-v1` contains the twelve 512-pixel crops and camera metadata; do not make it public without confirming the dataset's redistribution terms.
+
+Two GPU jobs use this frozen data:
+
+1. [`kaggle/navi_rhino_vggt/run.py`](kaggle/navi_rhino_vggt/run.py) compares VGGT input photos with original versus white-composited background. It reports predicted camera centers after an **in-sample similarity fit to all four annotated input centers** and exports filtered points. The masks are oracle. This does not measure held-out pose or usable mesh quality.
+2. [`kaggle/navi_rhino_gsplat/run.py`](kaggle/navi_rhino_gsplat/run.py) trains 20,000 Gaussians from a four-mask visual hull for 500 and 3,000 steps, with **annotated input and held-out cameras**. This is an appearance/geometry ceiling under oracle inputs, not the four-photo product pipeline. Neither job uses held-out RGB or masks while fitting.
+
+For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
+
+## What remains to establish
+
+The four-camera alignment uses answers unavailable for ordinary phone photos. The Gaussian run uses known cameras and masks. A final claim needs an end-to-end reconstruction with estimated/calibrated cameras, independent held-out views, more than one object category, real team-captured phone photos, and a geometry comparison if a registered scan is available. Missing back surfaces cannot be validated from four photos alone.

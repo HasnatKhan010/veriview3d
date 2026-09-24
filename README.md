@@ -2,7 +2,7 @@
 
 **Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
 
-**Status:** proposal plus early feasibility trials (23 September 2026). No final reconstruction-quality claim is made yet.
+**Status:** proposal plus early feasibility trials (24 September 2026). No final reconstruction-quality claim is made yet.
 
 Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
@@ -26,6 +26,8 @@ The capture checker is an early quality gate, not a complete 3D reconstruction s
 For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_compute_probe.ipynb) to Colab or Kaggle, enable a GPU, run the single code cell, and keep the JSON output with the experiment record.
 
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+
+The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
 
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
 

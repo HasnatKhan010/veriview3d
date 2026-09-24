@@ -1,6 +1,6 @@
 # Third-party model and dataset register
 
-Checked 23 September 2026. This records the sources used in the private experiments and the practical checks required before sharing a final demo or dataset package.
+Checked 24 September 2026. This records the sources used in the private experiments and the practical checks required before sharing a final demo or dataset package.
 
 | Component | Use in this project | Source and terms | Project decision |
 |---|---|---|---|
@@ -9,5 +9,6 @@ Checked 23 September 2026. This records the sources used in the private experime
 | NeRF Synthetic Lego and other mirrored scenes | Controlled known-camera benchmarks | Images were fetched from a Hugging Face mirror pinned to dataset commits. Original object attributions and redistribution terms vary; a mirror alone does not settle rights. | Commit selection scripts and scores, not source images or rendered copies. Resolve per-scene attribution before public report figures. |
 | CO3D apple | Real-photo camera and partial-cloud pilot | [Official CO3D tooling and format](https://github.com/facebookresearch/co3d); images/annotations were fetched from an unofficial mirror pinned to a commit. Dataset rights need confirmation from the original distribution. | Keep photos, annotations and derived visual outputs in ignored local/private storage. Do not publish them as repo assets until source rights are verified. |
 | THU-MVS Dog | Real-photo and ground-truth-scan diagnostic | [Official THU-MVS page](https://www.aoki.ecei.tohoku.ac.jp/mvs/) describes the images and scan as freely available; it does not state a redistribution grant on that page. | Keep the 72 photos and scan out of Git. Attribute the dataset in the report and verify publication terms before sharing sample images or meshes. |
+| NAVI v1.0 African black rhino | Moving-camera, fixed-object real-photo benchmark with annotated poses and masks | [Official NAVI repository](https://github.com/google/navi) documents the v1.0 archive, multiview capture, annotations, masks and scans. The repository code is Apache 2.0; the dataset's separate redistribution terms are not established by that code license. | Keep original images, crops and derived media out of Git. The 12-frame pilot is in a private Kaggle dataset for experimentation only; verify data rights before publishing any images or trained appearance asset. Cite Jampani et al. (NeurIPS 2023). |
 
 The product demo should distinguish **student-owned code** (capture checks, policy, evidence map, evaluation and interface) from pretrained models and benchmark images. A private GitHub repository does not itself grant redistribution rights. Any human-photo demonstration needs the subject's permission and a deletion path; the current experiments use objects.
