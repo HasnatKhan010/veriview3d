@@ -50,7 +50,7 @@ def main() -> None:
         axis.view_init(elev=18, azim=angle)
         axis.set_title(f"View {index}")
         axis.set_axis_off()
-    fig.suptitle(f"Four-view VGGT point cloud · {len(points):,} points")
+    fig.suptitle(f"Colored-point diagnostic · {len(points):,} points")
     args.png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.png, dpi=150)
 
