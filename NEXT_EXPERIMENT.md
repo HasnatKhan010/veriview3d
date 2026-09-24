@@ -1,12 +1,12 @@
 # Next locked experiment: real phone-orbit feasibility
 
-Drafted 23 September 2026 from the completed feasibility trials. Freeze this sheet before collecting the first phone-photo set; report deviations with dates and reasons.
+Drafted 23 September 2026 from the completed feasibility trials; updated 24 September with the NAVI rhino benchmark. Freeze this sheet before collecting the first phone-photo set; report deviations with dates and reasons.
 
 ## Decision this experiment must answer
 
 Can the two-student team produce a **recognizable, freely rotatable object preview** from four or five real photos of one stationary rigid object, using available T4-class compute, while identifying missing surfaces and failed captures? This is a feasibility gate for the FYP scope. It does not promise an editable mesh or a full human body.
 
-The current evidence is insufficient: the synthetic Lego Gaussian model has a reasonable outline but blurred or spiky detail, the real apple and Dog point clouds are incomplete, camera intrinsics are a major error source, and two tested guidance policies did not beat a fixed orbit. See [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+The current evidence is insufficient: the synthetic Lego Gaussian model has a reasonable outline but blurred or spiky detail, the real apple and Dog point clouds are incomplete, and the new NAVI rhino point cloud is recognizable but hole-filled. On that one rhino scene, replacing the natural background with white worsened held-out point-rendering scores under oracle alignment. Camera intrinsics are a major error source, and two tested guidance policies did not beat a fixed orbit. See [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
 ## Capture protocol
 
@@ -21,7 +21,7 @@ The current evidence is insufficient: the synthetic Lego Gaussian model has a re
 | Question | Paired variants | Shared controls |
 |---|---|---|
 | Are cameras limiting quality? | Annotated/calibrated camera path where available versus VGGT-estimated camera path | Same object, four photos, mask, renderer, training budget and held-out views |
-| Do masks help? | Verified object masks versus unmasked images | Same four photos and all other processing; record mask failures |
+| Do masks help? | Original cropped images versus the same images composited on white with verified object masks | Same four photos and all other processing; keep the original-background arm because the NAVI rhino pilot favored it; record mask failures |
 | Does a fifth view help? | Four views versus five views | Same engine and hyperparameters; fifth view preselected before looking at output |
 | Can appearance improve without overfitting? | Current fixed-Gaussian baseline versus one densification/pruning candidate | Same images, poses, 20,000 initial samples, output size, compute cap and evaluation |
 
@@ -46,4 +46,4 @@ Do not tune view guidance on these three gate objects and then claim them as an 
 - Student B: reconstruction adapter, viewer/export, benchmark scripts, run manifests and resource logging.
 - Both: preregister scene splits, review each failure, verify held-out scores, write report and rehearse the defense. Swap code review so neither module is known by only one student.
 
-The next required external input is the team's **own** phone-orbit photo set and campus/supervisor rubric. Public CO3D/THU images remain useful diagnostics but do not substitute for the real phone gate; THU's turntable setup is especially different from the intended capture workflow.
+The next required external input is the team's **own** phone-orbit photo set and campus/supervisor rubric. Public CO3D, THU and NAVI images remain useful diagnostics but do not substitute for the real phone gate; THU's turntable setup is especially different from the intended capture workflow.
