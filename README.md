@@ -27,7 +27,7 @@ For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_com
 
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-A new three-category public-scene pilot on drums, ficus and ship is frozen in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Its input-only ORB and SIFT overlap diagnostics are complete; the cross-category VGGT GPU run remains pending because Kaggle returned HTTP 404 on 24 September 2026. It makes no unmeasured reconstruction claim.
+A new three-category public-scene pilot on drums, ficus and ship is frozen in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Its input-only ORB and SIFT overlap diagnostics are complete; Kaggle access recovered and the cross-category VGGT GPU run was submitted on 24 September 2026. It makes no unmeasured reconstruction claim.
 
 [DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
 

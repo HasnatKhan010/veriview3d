@@ -22,7 +22,7 @@ The frozen masked-ORB diagnostic completed without using any held-out images:
 
 An edge requires at least eight RANSAC inliers for this **exploratory** graph. On ficus, the fixed fifth view has no such connection; on ship it attaches to an already connected group but leaves another frame isolated. Thus a fifth photograph did not repair the measured connectivity here. This does **not** prove those images cannot support a neural 3D model: ORB may miss usable signals, the threshold is not calibrated, and these synthetic views were selected for angular coverage rather than feature overlap. The full six-pair and fifth-pair counts are in ignored `results/synthetic_camera_transfer/input_overlap.json` and reproduce with `python scripts/measure_synthetic_input_overlap.py`.
 
-On 24 September 2026, Kaggle CLI 2.2.4 returned HTTP 404 for both a new private dataset upload and the status of an earlier existing kernel. No VGGT result is claimed for these three scenes yet. The committed runner and private input-only package are ready to submit when the service works; the local overlap result stands independently.
+On 24 September 2026, Kaggle CLI 2.2.4 initially returned HTTP 404 for both a new private dataset upload and the status of an earlier existing kernel. Access later recovered. The private dataset `hasnatkhan010/veriview3d-synthetic-camera-transfer-v1` was created and verified `isPrivate: true`, with only 12 input PNGs and the manifest. Kernel `hasnatkhan010/veriview3d-three-scene-camera-transfer` version 1 was submitted; no VGGT result is claimed until its report is retrieved and checked. The local overlap result stands independently.
 
 ## Retrospective fifth-view upper bound (post hoc)
 

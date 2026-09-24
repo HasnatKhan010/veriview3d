@@ -1,6 +1,6 @@
 {
-  "id": "hasnatkhan010/veriview3d-synthetic-three-category-camera-transfer",
-  "title": "VeriView3D Synthetic Three Category Camera Transfer",
+  "id": "hasnatkhan010/veriview3d-three-scene-camera-transfer",
+  "title": "VeriView3D Three-Scene Camera Transfer",
   "code_file": "run.py",
   "language": "python",
   "kernel_type": "script",
