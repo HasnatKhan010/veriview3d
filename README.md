@@ -29,6 +29,8 @@ Direct private Kaggle trials and measured results are documented in [EXPERIMENT_
 
 A new three-category public-scene pilot on drums, ficus and ship is frozen in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Its input-only ORB and SIFT overlap diagnostics are complete; the cross-category VGGT GPU run remains pending because Kaggle returned HTTP 404 on 24 September 2026. It makes no unmeasured reconstruction claim.
 
+[DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
+
 The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
 
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
