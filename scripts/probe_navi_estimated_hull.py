@@ -69,6 +69,28 @@ def main() -> None:
             inside[first:last] = chunk_inside
         occupied &= inside
         per_view.append({"frame_id": frame_id, "mask_projected_voxels": int(inside.sum())})
+    hull_aligned = scale * (grid[occupied] - predicted_mean) @ rotation + target_mean
+    output = ROOT / "results" / "navi_rhino" / f"estimated_hull_preflight_{args.resolution}"
+    output.mkdir(parents=True, exist_ok=True)
+    heldout = []
+    for frame_id in manifest["heldout_ids"]:
+        viewmat = np.asarray(by_id[frame_id]["world_to_camera_opencv"], dtype=np.float64).copy()
+        viewmat[:3, 3] /= 100.0
+        k = np.asarray(by_id[frame_id]["intrinsic_px"], dtype=np.float64)
+        x, y, valid = project(hull_aligned, viewmat, k, 512)
+        projection = np.zeros((512, 512), dtype=np.uint8)
+        projection[y[valid], x[valid]] = 255
+        rendered = cv2.dilate(projection, np.ones((5, 5), dtype=np.uint8)) > 0
+        reference = cv2.imread(str(DATA / "mask" / f"{frame_id:03}.png"), cv2.IMREAD_GRAYSCALE) > 127
+        intersection = np.logical_and(reference, rendered).sum()
+        union = np.logical_or(reference, rendered).sum()
+        heldout.append({"frame_id": frame_id, "silhouette_iou": round(float(intersection / union) if union else 1.0, 5)})
+        cv2.imwrite(str(output / f"r_{frame_id:03}.png"), rendered.astype(np.uint8) * 255)
+        overlay = np.zeros((512, 512, 3), dtype=np.uint8)
+        overlay[np.logical_and(reference, rendered)] = (110, 190, 110)
+        overlay[np.logical_and(~reference, rendered)] = (40, 40, 230)
+        overlay[np.logical_and(reference, ~rendered)] = (230, 100, 40)
+        cv2.imwrite(str(output / f"r_{frame_id:03}_overlay.png"), overlay)
     result = {
         "source": "VGGT original-background point PLY and predicted cameras",
         "alignment_scale_from_four_annotated_input_centers": scale,
@@ -77,7 +99,10 @@ def main() -> None:
         "bounds": [lower.tolist(), upper.tolist()],
         "surviving_voxels": int(occupied.sum()),
         "per_view": per_view,
+        "mean_heldout_silhouette_iou": round(float(np.mean([item["silhouette_iou"] for item in heldout])), 5),
+        "heldout": heldout,
     }
+    (output / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
 
 

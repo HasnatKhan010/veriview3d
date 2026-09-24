@@ -36,6 +36,7 @@ For each held-out PNG, compare a predicted transparent render to the matching cr
 
 After downloading the Gaussian Kaggle outputs under ignored `results/navi_rhino/gsplat_kaggle/`, run [`scripts/evaluate_navi_gsplat.py`](scripts/evaluate_navi_gsplat.py) to score **both** frozen checkpoints against the same eight reference crops and write `evaluation.json`.
 For the estimated-camera outputs, pass `--output-dir results/navi_rhino/estimated_gsplat_kaggle` to the same evaluator. Its VGGT camera report and point PLY are stored in a separate **private** Kaggle dataset prepared by `python scripts/package_navi_estimated_kaggle.py`; the local preflight `python scripts/probe_navi_estimated_hull.py --resolution 160` checks that the similarity transform preserves all source projections and records the mask-hull size before training.
+The preflight also scores that exact hull against eight reserved silhouettes with the same fixed 5×5 projection used by the camera diagnostic; this is an initialization check, not an appearance score.
 
 ## What remains to establish
 
