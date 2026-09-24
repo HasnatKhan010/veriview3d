@@ -36,7 +36,7 @@ The known-camera branch is an **oracle upper bound** when annotations are unavai
 
 ## Gate and pivot
 
-The feasibility gate passes only if a four- or five-view **real phone** set yields a rotatable asset on at least two of the three preselected objects, with recognizable shape from the eight unseen directions and no severe floaters or missing main parts on more than two of those directions. The team scores the views against the original photos using a saved pass/fail rubric and publishes every case. This is a practical pilot rule, not a statistical claim. If it fails, narrow the FYP title to *guided capture and evidence-aware sparse reconstruction assessment* and keep realistic rendering as an experimental output, not a guaranteed feature.
+The feasibility gate passes only if a four- or five-view **real phone** set yields a rotatable asset on at least two of the three preselected objects, with recognizable shape from the eight unseen directions and no severe floaters or missing main parts on more than two of those directions. Both students independently score every view using the fixed anchors and pass rule in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md); retain both raw ratings and disagreements. This is a practical pilot rule, not a statistical claim. If it fails, narrow the FYP title to *guided capture and evidence-aware sparse reconstruction assessment* and keep realistic rendering as an experimental output, not a guaranteed feature.
 
 Do not tune view guidance on these three gate objects and then claim them as an untouched guidance test. The frozen three-scene synthetic evaluation already found no mean improvement; a new policy must be developed on separate objects and evaluated on a new, predeclared real set before claiming a benefit.
 
