@@ -25,6 +25,8 @@ Two GPU jobs use this frozen data:
 1. [`kaggle/navi_rhino_vggt/run.py`](kaggle/navi_rhino_vggt/run.py) compares VGGT input photos with original versus white-composited background. It reports predicted camera centers after an **in-sample similarity fit to all four annotated input centers** and exports filtered points. The masks are oracle. This does not measure held-out pose or usable mesh quality.
 2. [`kaggle/navi_rhino_gsplat/run.py`](kaggle/navi_rhino_gsplat/run.py) trains 20,000 Gaussians from a four-mask visual hull for 500 and 3,000 steps, with **annotated input and held-out cameras**. This is an appearance/geometry ceiling under oracle inputs, not the four-photo product pipeline. Neither job uses held-out RGB or masks while fitting.
 
+[`scripts/evaluate_navi_points.py`](scripts/evaluate_navi_points.py) renders both VGGT point variants from all eight reserved annotated cameras at the same fixed three-pixel radius as the earlier Lego point baseline, then calls the common evaluator. Its similarity alignment fits all four annotated input camera centers, so these are **oracle-aligned** held-out image scores.
+
 For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
 ## What remains to establish
