@@ -9,3 +9,17 @@ After this camera diagnostic, evaluate a separately frozen held-out silhouette o
 Before the GPU run, record a separate input-only overlap diagnostic: ORB features are detected inside an eroded alpha mask in each of the same four images; Lowe-ratio matches and fundamental-matrix RANSAC inliers are counted for all six pairs per scene. This is descriptive evidence about image overlap, not a quality threshold or pose error measure. No reserved images enter the calculation.
 
 The earlier fixed-five-view policy also selected a fifth frame per scene, frozen in the benchmark JSON. Apply the exact same overlap diagnostic to its four new pairs. Report whether that frame connects to at least one earlier view with eight or more inliers, while clearly labeling eight as an exploratory graph threshold rather than a validated capture decision rule.
+
+## Local input-overlap result
+
+The frozen masked-ORB diagnostic completed without using any held-out images:
+
+| Scene | Mean inliers across four-view pairs | Four-view graph components | Fifth frame | Inliers to the four earlier views | Five-view graph components |
+|---|---:|---:|---:|---|---:|
+| Drums | 9.50 | 1 | 3 | 7, 11, 7, 10 | 1 |
+| Ficus | 1.83 | 3 | 71 | 7, 7, 0, 0 | 4 |
+| Ship | 5.50 | 2 | 89 | 9, 7, 7, 8 | 2 |
+
+An edge requires at least eight RANSAC inliers for this **exploratory** graph. On ficus, the fixed fifth view has no such connection; on ship it attaches to an already connected group but leaves another frame isolated. Thus a fifth photograph did not repair the measured connectivity here. This does **not** prove those images cannot support a neural 3D model: ORB may miss usable signals, the threshold is not calibrated, and these synthetic views were selected for angular coverage rather than feature overlap. The full six-pair and fifth-pair counts are in ignored `results/synthetic_camera_transfer/input_overlap.json` and reproduce with `python scripts/measure_synthetic_input_overlap.py`.
+
+On 24 September 2026, Kaggle CLI 2.2.4 returned HTTP 404 for both a new private dataset upload and the status of an earlier existing kernel. No VGGT result is claimed for these three scenes yet. The committed runner and private input-only package are ready to submit when the service works; the local overlap result stands independently.

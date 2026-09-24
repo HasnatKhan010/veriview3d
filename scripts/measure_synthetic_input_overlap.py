@@ -18,6 +18,25 @@ DATA = ROOT / "data" / "nerf_synthetic_policy"
 OUTPUT = ROOT / "results" / "synthetic_camera_transfer"
 
 
+def component_count(ids: list[int], pairs: list[dict], minimum_inliers: int = 8) -> int:
+    adjacency = {frame_id: set() for frame_id in ids}
+    for row in pairs:
+        if row["fundamental_inliers"] >= minimum_inliers:
+            adjacency[row["a"]].add(row["b"])
+            adjacency[row["b"]].add(row["a"])
+    remaining = set(ids)
+    count = 0
+    while remaining:
+        count += 1
+        pending = [remaining.pop()]
+        while pending:
+            frame_id = pending.pop()
+            newly_seen = adjacency[frame_id] & remaining
+            remaining -= newly_seen
+            pending.extend(newly_seen)
+    return count
+
+
 def features(path: Path) -> tuple:
     image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if image is None or image.shape != (800, 800, 4):
@@ -51,6 +70,8 @@ def main() -> None:
             "fifth_view_keypoints": len(fifth[0]),
             "fifth_view_pairs": fifth_pairs,
             "fifth_connects_at_eight_inliers": any(row["fundamental_inliers"] >= 8 for row in fifth_pairs),
+            "four_view_components_at_eight_inliers": component_count(ids, pairs),
+            "five_view_components_at_eight_inliers": component_count(ids + [fifth_id], pairs + fifth_pairs),
         }
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "input_overlap.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -59,7 +80,9 @@ def main() -> None:
                               "mean_pair_inliers": row["mean_fundamental_inliers"],
                               "fifth_id": row["fifth_view_id"],
                               "fifth_pair_inliers": [pair["fundamental_inliers"] for pair in row["fifth_view_pairs"]],
-                              "fifth_connects_at_eight_inliers": row["fifth_connects_at_eight_inliers"]}
+                              "fifth_connects_at_eight_inliers": row["fifth_connects_at_eight_inliers"],
+                              "components_4": row["four_view_components_at_eight_inliers"],
+                              "components_5": row["five_view_components_at_eight_inliers"]}
                       for scene, row in report["scenes"].items()}, indent=2))
 
 
