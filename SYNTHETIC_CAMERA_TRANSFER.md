@@ -7,3 +7,5 @@ The selection IDs, source revision, model and input-only pose measures are fixed
 After this camera diagnostic, evaluate a separately frozen held-out silhouette or rendering method before claiming that camera transfer improves 3D reconstruction. The original NeRF Synthetic dataset, mirror terms and generated output rights must be verified before sharing images or assets. Keep media and model weights outside Git.
 
 Before the GPU run, record a separate input-only overlap diagnostic: ORB features are detected inside an eroded alpha mask in each of the same four images; Lowe-ratio matches and fundamental-matrix RANSAC inliers are counted for all six pairs per scene. This is descriptive evidence about image overlap, not a quality threshold or pose error measure. No reserved images enter the calculation.
+
+The earlier fixed-five-view policy also selected a fifth frame per scene, frozen in the benchmark JSON. Apply the exact same overlap diagnostic to its four new pairs. Report whether that frame connects to at least one earlier view with eight or more inliers, while clearly labeling eight as an exploratory graph threshold rather than a validated capture decision rule.

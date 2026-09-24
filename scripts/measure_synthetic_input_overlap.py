@@ -37,16 +37,29 @@ def main() -> None:
         for i in range(4):
             for j in range(i + 1, 4):
                 pairs.append({"a": ids[i], "b": ids[j], **pair_report(computed[i], computed[j])})
+        fifth_id = spec["fifth_view_ids_from_existing_fixed_5_selection"][scene]
+        if fifth_id in ids or fifth_id in spec["heldout_ids"]:
+            raise ValueError(f"Invalid frozen fifth view for {scene}")
+        fifth = features(DATA / scene / "train" / f"r_{fifth_id}.png")
+        fifth_pairs = [{"a": frame_id, "b": fifth_id, **pair_report(row, fifth)}
+                       for frame_id, row in zip(ids, computed)]
         report["scenes"][scene] = {
             "keypoints_per_input": [len(row[0]) for row in computed],
             "pairwise": pairs,
             "mean_fundamental_inliers": round(float(np.mean([row["fundamental_inliers"] for row in pairs])), 2),
+            "fifth_view_id": fifth_id,
+            "fifth_view_keypoints": len(fifth[0]),
+            "fifth_view_pairs": fifth_pairs,
+            "fifth_connects_at_eight_inliers": any(row["fundamental_inliers"] >= 8 for row in fifth_pairs),
         }
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "input_overlap.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({scene: {"keypoints": row["keypoints_per_input"],
                               "pair_inliers": [pair["fundamental_inliers"] for pair in row["pairwise"]],
-                              "mean_pair_inliers": row["mean_fundamental_inliers"]}
+                              "mean_pair_inliers": row["mean_fundamental_inliers"],
+                              "fifth_id": row["fifth_view_id"],
+                              "fifth_pair_inliers": [pair["fundamental_inliers"] for pair in row["fifth_view_pairs"]],
+                              "fifth_connects_at_eight_inliers": row["fifth_connects_at_eight_inliers"]}
                       for scene, row in report["scenes"].items()}, indent=2))
 
 
