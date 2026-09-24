@@ -2,7 +2,7 @@
 
 The Kaggle experiments are **private** under the account `hasnatkhan010`. A direct
 Kaggle URL may show “page not found” when the browser is signed out or using a
-different account. The Kaggle CLI can see all three runs under this account.
+different account. The Kaggle CLI is authenticated to this account in the current workspace.
 
 To inspect them on Kaggle, sign in as `hasnatkhan010`, open **Code → Your Work**,
 and search for `VeriView3D Lego Four View Trial`. The private URL is:
@@ -41,3 +41,14 @@ python scripts/evaluate_visual_hull.py
 
 This is a silhouette baseline with known synthetic cameras. It does not measure
 the quality of a VGGT mesh or a realistic novel-view render.
+
+## NAVI real-object rhino pilot
+
+The new private Kaggle jobs are [VGGT four-view trial](https://www.kaggle.com/code/hasnatkhan010/veriview3d-navi-rhino-four-view-trial) and [known-camera Gaussian trial](https://www.kaggle.com/code/hasnatkhan010/veriview3d-navi-rhino-oracle-gsplat). If either page says “not found,” use the ignored local outputs below while signed in to Kaggle separately. The GitHub PR includes only scripts and reports, never the source photographs or point clouds.
+
+- `results/navi_rhino/vggt_kaggle/rhino_original_preview.png` and `rhino_white_preview.png`: three angles of each real-object VGGT point cloud.
+- `results/navi_rhino/point_heldout/report.json`: eight unseen-view point-rendering metrics for both input-background variants.
+- `results/navi_rhino/visual_hull_128/report.json`: five controlled camera/intrinsics silhouette branches; `original_background_estimated_intrinsics/r_017_overlay.png` shows one unseen-view error map.
+- `results/navi_rhino/gsplat_kaggle/evaluation.json`: two-checkpoint Gaussian image metrics after the GPU output is downloaded and scored. Its oracle assumptions are documented in `NAVI_BENCHMARK.md`.
+
+For interactive rotation, run the local app and use the viewer's **Choose PLY file** control to open `results/navi_rhino/vggt_kaggle/rhino_original_background.ply`. This reads the file locally in your browser; it does not upload it.
