@@ -63,7 +63,22 @@ def main() -> None:
         scene_result["estimated_minus_annotated"] = {
             key: round(estimated[key] - known[key], 5) for key in keys
         }
+        known_views = scene_result["annotated_input_cameras"]["per_view"]
+        estimated_views = scene_result["vggt_input_cameras"]["per_view"]
+        if [row["frame_id"] for row in known_views] != [row["frame_id"] for row in estimated_views]:
+            raise ValueError(f"Held-out view order differs for {scene}")
+        scene_result["paired_heldout_differences"] = [
+            {"frame_id": baseline["frame_id"], **{
+                key: round(candidate[key] - baseline[key], 5) for key in keys
+            }}
+            for baseline, candidate in zip(known_views, estimated_views)
+        ]
         evaluation["scenes"][scene] = scene_result
+    evaluation["macro_scene_mean"] = {
+        variant: {key: round(float(np.mean([evaluation["scenes"][scene][variant]["mean"][key]
+                                               for scene in spec["scenes"]])), 5) for key in keys}
+        for variant in spec["variants"]
+    }
     evaluation = json_safe_metrics(evaluation)
     (args.gpu_dir / "evaluation.json").write_text(json.dumps(evaluation, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({scene: {variant: row[variant]["mean"] for variant in spec["variants"]}
