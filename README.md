@@ -32,6 +32,7 @@ The current real-photo benchmark uses a fixed rhino object from NAVI with four f
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
+The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
 
 The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
 

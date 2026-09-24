@@ -18,3 +18,9 @@ The current object-centered 512-pixel crops have annotated principal points at a
 The camera-centered crop can make the rhino smaller in the source frame, especially IDs 6 and 22. That may worsen VGGT despite a centered principal point. Record the foreground fraction, failures and any degraded score. Do not tune the margin or replace images after seeing this result.
 
 Scripts: `scripts/prepare_navi_principal_crop.py` prepares the private four-image dataset; `kaggle/navi_rhino_principal_vggt/run.py` runs the frozen inference. All source photos, derived crops and model outputs remain in ignored local or private Kaggle storage.
+
+## Result, 24 September 2026
+
+The private T4 job `hasnatkhan010/veriview3d-navi-rhino-principal-camera-trial` version 1 completed. The derived four-image dataset is private. The four-center in-sample Sim(3) RMS **worsened** from 0.05247 to **0.06968**. Mean aligned camera-forward error improved from **7.197°** to **2.750°**, so orientation and center diagnostics point in different directions. Foreground-filtered point count fell from 5,721 to 4,406.
+
+The predeclared 128³ fixed-grid, 5×5-rasterized, eight-view hull comparison gave **0.55115** mean silhouette IoU for the principal crop versus **0.60287** for the object-centered crop. The new crop lost about 0.052 IoU, so it did not pass the condition for a Gaussian follow-up. It is a useful negative preprocessing result, not evidence that principal-point centering is generally harmful. The rhino became especially small in input frames 6 and 22 (8.6% and 10.2% foreground area), which may offset any camera-model benefit; that explanation remains a hypothesis. No margin or image was changed after seeing the result.

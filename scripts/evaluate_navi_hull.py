@@ -94,6 +94,7 @@ def evaluate(hull: np.ndarray, heldout_ids: list[int], by_id: dict, destination:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resolution", type=int, default=128)
+    parser.add_argument("--include-principal", action="store_true", help="Evaluate the frozen camera-centered VGGT crop too")
     args = parser.parse_args()
     if not 32 <= args.resolution <= 192:
         parser.error("resolution must be between 32 and 192")
@@ -145,6 +146,33 @@ def main() -> None:
             else:
                 report["branches"][label] = evaluate(hull, manifest["heldout_ids"], by_id, output / label)
             print(f"{label}: {report['branches'][label].get('mean_silhouette_iou', 'empty hull')}", flush=True)
+    if args.include_principal:
+        principal_data = ROOT / "data" / "navi_rhino" / "principal_crop_upload"
+        principal_trial = ROOT / "results" / "navi_rhino" / "principal_vggt_kaggle"
+        principal_manifest = json.loads((principal_data / "camera_crop_manifest.json").read_text(encoding="utf-8"))
+        principal_report = json.loads((principal_trial / "navi_rhino_principal_vggt_report.json").read_text(encoding="utf-8"))
+        if (principal_manifest["input_ids"] != manifest["input_ids"]
+                or principal_manifest["reserved_heldout_ids"] != manifest["heldout_ids"]
+                or principal_report["input_ids"] != manifest["input_ids"]):
+            raise ValueError("Principal-crop result differs from frozen NAVI split")
+        predicted_cameras = np.asarray(principal_report["predicted_world_to_camera_opencv"], dtype=np.float64)
+        predicted_intrinsics = np.asarray(principal_report["predicted_intrinsics_px"], dtype=np.float64)
+        if predicted_cameras.shape != (4, 3, 4) or predicted_intrinsics.shape != (4, 3, 3):
+            raise ValueError("Unexpected principal-crop VGGT camera arrays")
+        alignment = fit_similarity(camera_centers(predicted_cameras), target_centers)
+        inputs = []
+        for index, frame_id in enumerate(manifest["input_ids"]):
+            rgba = cv2.imread(str(principal_data / f"principal_{frame_id:03}.png"), cv2.IMREAD_UNCHANGED)
+            if rgba is None or rgba.shape != (512, 512, 4):
+                raise ValueError(f"Missing principal crop for {frame_id}")
+            mask = cv2.resize((rgba[:, :, 3] > 127).astype(np.uint8), (518, 518), interpolation=cv2.INTER_NEAREST) > 0
+            inputs.append((predicted_cameras[index], predicted_intrinsics[index], mask))
+        hull = carve(grid, inputs, alignment)
+        label = "principal_crop_estimated_intrinsics"
+        report["branches"][label] = evaluate(hull, manifest["heldout_ids"], by_id, output / label) if len(hull) else {
+            "surviving_voxels": 0, "error": "empty hull",
+        }
+        print(f"{label}: {report['branches'][label].get('mean_silhouette_iou', 'empty hull')}", flush=True)
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
