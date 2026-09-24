@@ -1,0 +1,17 @@
+{
+  "purpose": "Cross-category four-view camera-estimation diagnostic; no held-out result used for fitting",
+  "source": "NeRF Synthetic scenes via rishitdagli/nerf-gs-datasets",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "selection_source": "results/view_guidance_policy/report.json fixed_4 IDs frozen before this trial",
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "scenes": {
+    "drums": [66, 14, 6, 19],
+    "ficus": [35, 17, 59, 36],
+    "ship": [93, 29, 0, 36]
+  },
+  "model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "primary_measure": "four-input-center normalized RMS after input-only similarity fit",
+  "secondary_measure": "mean four-input camera-forward angular error after the same fit",
+  "caveat": "Both measures use annotated INPUT cameras to fit the gauge; they are in-sample camera diagnostics, not held-out view or end-to-end reconstruction scores."
+}

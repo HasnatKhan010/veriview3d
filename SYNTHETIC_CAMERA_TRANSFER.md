@@ -1,0 +1,7 @@
+# Three-category camera transfer pilot
+
+This experiment reuses the previously frozen fixed four-view choices from the six-scene NeRF Synthetic viewpoint-policy study. It tests the camera stage on three visually different objects: drums, ficus and ship. They are synthetic and may not predict phone-photo performance. The 12 source images are packaged into a **private** Kaggle dataset; eight reserved views per scene are excluded from inference.
+
+The selection IDs, source revision, model and input-only pose measures are fixed in `benchmarks/synthetic_camera_transfer_v1.json` before GPU inference. The existing fixed-view selection study chose those IDs without seeing this camera-estimation result. VGGT takes the four original RGBA files converted to RGB, using the same source commit and pretrained model as the NAVI pilot. A Sim(3) fitted to each scene's **four annotated input camera centers** fixes gauge; report normalized center RMS and camera-forward angular error on those same four views. These measures are in-sample and cannot demonstrate held-out accuracy. Record runtime, GPU and allocated VRAM, and report every scene including errors. Do not select the best-looking object as the result.
+
+After this camera diagnostic, evaluate a separately frozen held-out silhouette or rendering method before claiming that camera transfer improves 3D reconstruction. The original NeRF Synthetic dataset, mirror terms and generated output rights must be verified before sharing images or assets. Keep media and model weights outside Git.
