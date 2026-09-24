@@ -1,6 +1,6 @@
 # VeriView3D: FYP blueprint and decision record
 
-Version 0.1 — 23 September 2026. This is a working design, not a claim of completed research.
+Version 0.2 — 24 September 2026. This is a working design, not a claim of completed research.
 
 ## 1. Decision in one page
 
@@ -10,7 +10,7 @@ Version 0.1 — 23 September 2026. This is a working design, not a claim of comp
 
 **Research question.** Under a fixed budget of four or five input images, does guided view selection improve held-out-view quality, surface coverage, and completion rate over a fixed capture sequence, and can a coverage display help users recognize unsupported regions?
 
-**Current evidence.** A frozen three-scene synthetic evaluation with known cameras and masks found that the first angular and hull-coverage guidance rules did not beat a fixed orbit on average. The improvement hypothesis remains open. A four-view Gaussian trial made a recognizable synthetic Lego preview but failed the photorealistic goal; two real-photo trials produced incomplete point clouds. These negative and partial results are logged rather than treated as final success.
+**Current evidence.** A frozen three-scene synthetic evaluation with known cameras and masks found that the first angular and hull-coverage guidance rules did not beat a fixed orbit on average. The improvement hypothesis remains open. The new moving-camera NAVI rhino benchmark yielded a recognizable eight-view Gaussian preview at 19.18 dB PSNR/0.878 silhouette IoU **with annotated cameras and masks**, but its estimated-camera point baseline scored 14.06 dB/0.606 IoU under oracle alignment. The real preview still has blurred detail and spikes. Thus known-camera appearance is feasible for one rigid object while camera estimation, generalization, and an end-to-end real-phone asset remain open. Full assumptions and failures are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
 **Recommended scope.** One rigid tabletop object at a time: toys, shoes, small tools, crafts, or similar opaque items. A phone camera, stationary object, stable light, and an orbit of camera positions. Textured or fiducial background may be used as a controlled capture aid, but the photographed object must remain the target of the reconstruction. Exclude transparent, mirrored, moving, extremely thin, and heavily occluded objects from primary success claims. Evaluate these separately as stress cases.
 
@@ -133,7 +133,7 @@ Pin versions for executed experiments and record the hardware, while avoiding a 
 | 6. Frozen benchmark and ablations | Weeks 9–10 | Reproducible results, failure analysis, cost table |
 | 7. Report, defense and polish | Weeks 11–12 | SRS, diagrams, poster, slides, demo video and defense Q&A |
 
-The 12-week plan is an aggressive path to a defensible core, not a guarantee. The remaining FYP calendar can strengthen data, user study, mesh quality, and robustness. If no GPU is available, stage 1 begins with a CPU-light geometry/quality prototype and a hosted or borrowed GPU decision. If the selected reconstruction model is too slow or unreliable, pivot early to a narrower capture-assessment and sparse-reconstruction benchmark rather than claiming arbitrary high-fidelity meshes.
+The 12-week plan is an aggressive path to a defensible core, not a guarantee. The remaining FYP calendar can strengthen data, user study, mesh quality, and robustness. A private Kaggle T4 has now run the foundation-model and Gaussian pilots, but the real-photo Gaussian success still used annotated cameras. Stage 1 closes only when the estimated-camera path is assessed and a freely rotatable real-object asset is demonstrated. If the selected reconstruction model is too slow or unreliable, pivot early to a narrower capture-assessment and sparse-reconstruction benchmark rather than claiming arbitrary high-fidelity meshes.
 
 ### Two-week stop/pivot rules
 
@@ -158,11 +158,10 @@ The 12-week plan is an aggressive path to a defensible core, not a guarantee. Th
 
 ## 10. Open decisions requiring student input
 
-1. Is the intended target a rigid object or a real human body? The recommended baseline assumes objects.
-2. Team size and each member's computer vision/web experience.
-3. NVIDIA GPU model/VRAM, access to a campus lab or cloud credits, and budget.
-4. Exact university/campus, supervisor, proposal deadline and required template.
-5. Whether a polygon GLB mesh is mandatory or a splat-based rotatable asset is acceptable.
+1. The first research benchmark is rigid objects; a human branch remains optional. Which object categories and physical props can the team collect for the three-object phone gate?
+2. The group has two students and access to a Kaggle T4. What phone model(s), camera settings, campus lab GPU/credits and paid-compute budget are actually available for the independent real-phone study?
+3. Exact university/campus, supervisor, proposal deadline and required template.
+4. Whether a polygon GLB mesh is mandatory or a splat-based rotatable asset is acceptable for the FYP assessment.
 
 ## 11. Primary references
 
@@ -173,6 +172,7 @@ The 12-week plan is an aggressive path to a defensible core, not a guarantee. Th
 - SAM 3D Body official implementation, for a separate human track: https://github.com/facebookresearch/sam-3d-body
 - OmniObject3D dataset: https://github.com/omniobject3d/OmniObject3D
 - CO3D dataset: https://ai.meta.com/datasets/CO3D-dataset/
+- NAVI dataset and official annotation format: https://github.com/google/navi
 - Google Scanned Objects: https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/
 - NUST SEECS FYP guide (published older guide; verify current local rules): https://seecs.nust.edu.pk/wp-content/uploads/2020/06/FYP_Guidelines_02_11_2017_v1.4.pdf
 - FAST FYP handbook and Lahore FYP page: https://nu.edu.pk/public/downloads/FYP-Handbook-2023.pdf and https://lhr.nu.edu.pk/fsc/fyp/
