@@ -1,4 +1,4 @@
-"""Run the private capture and point-cloud viewer on localhost."""
+"""Run private capture, point-cloud and Gaussian viewers on localhost."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 import traceback
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -21,6 +21,22 @@ static_files = {
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
     "/viewer/ply.mjs": (ROOT / "viewer" / "ply.mjs", "text/javascript; charset=utf-8"),
+    "/viewer/splat/": (
+        ROOT / "results" / "third_party" / "antimatter15_splat" / "index.html",
+        "text/html; charset=utf-8",
+    ),
+    "/viewer/splat/main.js": (
+        ROOT / "results" / "third_party" / "antimatter15_splat" / "main.js",
+        "text/javascript; charset=utf-8",
+    ),
+    "/assets/rhino-oracle.splat": (
+        ROOT / "results" / "navi_rhino" / "gsplat_kaggle" / "rhino_oracle.splat",
+        "application/octet-stream",
+    ),
+    "/assets/rhino-estimated.splat": (
+        ROOT / "results" / "navi_rhino" / "estimated_gsplat_kaggle" / "rhino_estimated.splat",
+        "application/octet-stream",
+    ),
     "/sample/lego.ply": (
         ROOT / "results" / "lego_object_trial_v2" / "lego_four_view_points.ply",
         "application/octet-stream",
@@ -30,6 +46,25 @@ static_files = {
         "application/octet-stream",
     ),
 }
+
+
+def navi_splat_demo_url(asset: str, host: str) -> str:
+    """Use one reserved annotated view only to set the private demo camera."""
+    if asset not in {"oracle", "estimated"}:
+        raise ValueError("Unknown local demo asset")
+    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+        raise ValueError("Unexpected local host")
+    path = ROOT / "data" / "navi_rhino" / "processed_v1" / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    frame = next(row for row in manifest["frames"] if row["frame_id"] == 29)
+    matrix = [list(row) for row in frame["world_to_camera_opencv"]]
+    for axis in range(3):
+        matrix[axis][3] *= 1.5 / 100.0  # Back away from the object for navigation.
+    column_major = [matrix[row][column] for column in range(4) for row in range(4)]
+    base = f"http://{host}"
+    splat_url = quote(f"{base}/assets/rhino-{asset}.splat", safe="")
+    view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
+    return f"/viewer/splat/?url={splat_url}#{view}"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -69,17 +104,39 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed_origin():
             return
         route = urlsplit(self.path).path
+        if route == "/favicon.ico":
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if route in {"/demo/rhino-oracle", "/demo/rhino-estimated"}:
+            asset = route.removeprefix("/demo/rhino-")
+            if not static_files[f"/assets/rhino-{asset}.splat"][0].is_file():
+                return self._json(404, {"error": "Demo asset not available"})
+            if not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Run scripts/fetch_splat_viewer.py first"})
+            try:
+                location = navi_splat_demo_url(asset, self.headers["Host"])
+            except (FileNotFoundError, StopIteration):
+                return self._json(404, {"error": "NAVI benchmark metadata not available"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if route in static_files:
             path, content_type = static_files[route]
             if not path.is_file():
                 return self._json(404, {"error": "File not available"})
-            body = path.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", content_type)
-            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Content-Length", str(path.stat().st_size))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(body)
+            with path.open("rb") as stream:
+                while chunk := stream.read(64 * 1024):
+                    self.wfile.write(chunk)
             return
         match = session_path.fullmatch(route)
         if match and not route.endswith("/photos"):
@@ -132,6 +189,7 @@ if __name__ == "__main__":
     server = LocalServer(("127.0.0.1", 8000), Handler)
     print("Open http://127.0.0.1:8000/ for private local capture")
     print("Open http://127.0.0.1:8000/viewer/ for point-cloud viewing")
+    print("Open http://127.0.0.1:8000/demo/rhino-oracle for the local Gaussian demo")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

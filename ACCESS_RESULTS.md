@@ -51,5 +51,15 @@ The new private Kaggle jobs are [VGGT four-view trial](https://www.kaggle.com/co
 - `results/navi_rhino/visual_hull_128/report.json`: five controlled camera/intrinsics silhouette branches; `original_background_estimated_intrinsics/r_017_overlay.png` shows one unseen-view error map.
 - `results/navi_rhino/gsplat_kaggle/evaluation.json`: two-checkpoint Gaussian image metrics after the GPU output is downloaded and scored. Its oracle assumptions are documented in `NAVI_BENCHMARK.md`.
 - `results/navi_rhino/gsplat_kaggle/rhino_gaussian_centers.ply`: opacity-filtered **Gaussian centers only**, for rotation in the local point viewer. It discards splat size/orientation/blending, so use the checkpoint renders to judge visual quality.
+- `results/navi_rhino/estimated_gsplat_kaggle/evaluation.json`: matching estimated-camera Gaussian scores and 16 unseen-view renders. The 3,000-step result is 13.804 dB PSNR and 0.616 IoU, versus 19.182 dB and 0.878 for the annotated-camera pipeline.
 
 For interactive rotation, run the local app and use the viewer's **Choose PLY file** control to open `results/navi_rhino/vggt_kaggle/rhino_original_background.ply`. This reads the file locally in your browser; it does not upload it.
+
+For the **Gaussian appearance** instead of point centers, run `python scripts/fetch_splat_viewer.py`, export each downloaded checkpoint, and start `python scripts/run_local_app.py`:
+
+```powershell
+python scripts/export_gaussian_splat.py results/navi_rhino/gsplat_kaggle/navi_rhino_gsplat_checkpoint.pt results/navi_rhino/gsplat_kaggle/rhino_oracle.splat
+python scripts/export_gaussian_splat.py results/navi_rhino/estimated_gsplat_kaggle/navi_rhino_gsplat_checkpoint.pt results/navi_rhino/estimated_gsplat_kaggle/rhino_estimated.splat
+```
+
+Open `http://127.0.0.1:8000/demo/rhino-oracle` or `http://127.0.0.1:8000/demo/rhino-estimated`. The initial angle is a reserved annotated view for navigation; it did not train either model. Drag to rotate. The renderable splats remain local and do not constitute editable meshes.

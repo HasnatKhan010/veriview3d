@@ -38,6 +38,19 @@ After downloading the Gaussian Kaggle outputs under ignored `results/navi_rhino/
 For the estimated-camera outputs, pass `--output-dir results/navi_rhino/estimated_gsplat_kaggle` to the same evaluator. Its VGGT camera report and point PLY are stored in a separate **private** Kaggle dataset prepared by `python scripts/package_navi_estimated_kaggle.py`; the local preflight `python scripts/probe_navi_estimated_hull.py --resolution 160` checks that the similarity transform preserves all source projections and records the mask-hull size before training.
 The preflight also scores that exact hull against eight reserved silhouettes with the same fixed 5×5 projection used by the camera diagnostic; this is an initialization check, not an appearance score.
 
+## Completed estimated-camera Gaussian trial
+
+Private Kaggle `hasnatkhan010/veriview3d-navi-rhino-vggt-camera-gsplat` version 1 stopped before training because the runner expected 4×4 VGGT camera matrices, while VGGT exported valid 3×4 matrices. Version 2 corrected the shape check and completed on a T4. The failed setup attempt is retained in the experiment log.
+
+| Input-camera pipeline | Steps | Full-frame PSNR | Foreground PSNR | SSIM | Silhouette IoU |
+|---|---:|---:|---:|---:|---:|
+| Annotated cameras and hull | 500 | 19.102 dB | 18.278 dB | 0.886 | 0.867 |
+| VGGT cameras and hull | 500 | 13.857 dB | 10.728 dB | 0.832 | 0.615 |
+| Annotated cameras and hull | 3,000 | **19.182 dB** | **18.261 dB** | **0.886** | **0.878** |
+| VGGT cameras and hull | 3,000 | 13.804 dB | 10.485 dB | 0.826 | 0.616 |
+
+At 3,000 steps the estimated-camera pipeline trails by **5.378 dB** full-frame PSNR and **0.262** silhouette IoU. Its last training-view loss fell from 0.018044 at step 500 to 0.009535 at step 3,000 while held-out PSNR fell by 0.054 dB and SSIM by 0.006. More fitting did not solve cross-view consistency on this object. Held-out frame 29 shows a recognizable rhino but duplicated lower head/leg regions, displaced silhouette and blur. The camera estimates also determine the starting hull, so this does not isolate pose error. Annotated input masks and four input camera centers still assist the pipeline; it is not an end-to-end casual-phone result. Both reports and renders are ignored locally under `results/navi_rhino/gsplat_kaggle/` and `results/navi_rhino/estimated_gsplat_kaggle/`.
+
 ## What remains to establish
 
 The four-camera alignment uses answers unavailable for ordinary phone photos. The Gaussian run uses known cameras and masks. A final claim needs an end-to-end reconstruction with estimated/calibrated cameras, independent held-out views, more than one object category, real team-captured phone photos, and a geometry comparison if a registered scan is available. Missing back surfaces cannot be validated from four photos alone.

@@ -44,7 +44,7 @@ The first frozen three-scene view-selection check did **not** establish that our
 
 A first oracle-assisted Gaussian trial scored 18.57 dB PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. A 512-pixel, 3,000-step follow-up looked sharper yet produced spiky artifacts and lower held-out PSNR, so appearance quality remains an open gate. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. The full results and camera assumptions are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.18 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The rhino is recognizable but retains soft detail and spikes. The estimated-camera point baseline scored 14.06 dB and 0.606 IoU with an oracle alignment, so the next gate is a controlled estimated-camera Gaussian run. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for why neither result is an end-to-end phone claim.
+On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.18 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The matching VGGT-camera/hull run scored 13.80 dB and 0.616 IoU. Both are recognizable in one view but show soft or duplicated details. The comparison is a combined camera and initialization result with oracle masks and input-center alignment, not an end-to-end phone claim. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md).
 
 For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
 
@@ -55,5 +55,15 @@ python scripts/run_local_app.py
 ```
 
 Open `http://127.0.0.1:8000/` for the local photo-capture check and `http://127.0.0.1:8000/viewer/` for the point-cloud viewer. In the viewer, click **Load local Lego trial** and drag to rotate. You can also choose any ASCII PLY file. The viewer reads the file in your browser and does not upload it. Its gaps and point sampling are visible by design; it does not turn the points into a mesh.
+
+To rotate the **actual Gaussian appearance** from the NAVI rhino GPU trial, first fetch the pinned MIT WebGL renderer and export a downloaded checkpoint:
+
+```powershell
+python scripts/fetch_splat_viewer.py
+python scripts/export_gaussian_splat.py results/navi_rhino/gsplat_kaggle/navi_rhino_gsplat_checkpoint.pt results/navi_rhino/gsplat_kaggle/rhino_oracle.splat
+python scripts/run_local_app.py
+```
+
+Open `http://127.0.0.1:8000/demo/rhino-oracle`. The equivalent estimated-camera route is `/demo/rhino-estimated` after exporting that checkpoint to `results/navi_rhino/estimated_gsplat_kaggle/rhino_estimated.splat`. Both splats are ignored local files served on loopback; they are renderable appearance assets, **not editable meshes**. The route uses a reserved annotated view to set a useful initial camera, not as a training input.
 
 To calculate and inspect photo support on the downloaded point cloud, run `python scripts/build_evidence_map.py` after the four-view trial data is present, then reload the viewer and select **Show photo support**. This colors predicted points by the number of input views where they project inside the object mask without another sampled point blocking them. Most current Lego points come from the same four photos, so high support is expected and is **not** proof of complete or accurate 3D geometry. The script and report live in `results/evidence_map/` locally and are not uploaded to GitHub.

@@ -6,7 +6,7 @@ Drafted 23 September 2026 from the completed feasibility trials; updated 24 Sept
 
 Can the two-student team produce a **recognizable, freely rotatable object preview** from four or five real photos of one stationary rigid object, using available T4-class compute, while identifying missing surfaces and failed captures? This is a feasibility gate for the FYP scope. It does not promise an editable mesh or a full human body.
 
-The current evidence is insufficient: the synthetic Lego Gaussian model has a reasonable outline but blurred or spiky detail, the real apple and Dog point clouds are incomplete, and the new NAVI rhino point cloud is recognizable but hole-filled. On that one rhino scene, replacing the natural background with white worsened held-out point-rendering scores under oracle alignment. Camera intrinsics are a major error source, and two tested guidance policies did not beat a fixed orbit. See [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+The current evidence is insufficient: the synthetic Lego Gaussian model has a reasonable outline but blurred or spiky detail, and the real apple and Dog point clouds are incomplete. On the NAVI rhino, the 3,000-step Gaussian run fell from 19.182 dB PSNR and 0.878 silhouette IoU with annotated cameras to 13.804 dB and 0.616 with VGGT cameras and their larger starting hull. Both branches still use oracle masks and input-center alignment. Replacing the natural background with white also worsened the rhino point baseline. Camera recovery is therefore the next engineering gate; two tested guidance policies did not beat a fixed orbit. See [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
 ## Capture protocol
 
