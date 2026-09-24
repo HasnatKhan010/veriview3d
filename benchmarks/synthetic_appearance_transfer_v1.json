@@ -1,0 +1,30 @@
+{
+  "purpose": "Matched four-view Gaussian appearance comparison on drums, ficus and ship with annotated versus VGGT-estimated input cameras",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "camera_kernel": "hasnatkhan010/veriview3d-three-scene-camera-transfer",
+  "input_dataset": "hasnatkhan010/veriview3d-synthetic-camera-transfer-v1",
+  "derived_camera_dataset": "hasnatkhan010/veriview3d-synthetic-appearance-metadata-v1",
+  "scenes": {
+    "drums": [66, 14, 6, 19],
+    "ficus": [35, 17, 59, 36],
+    "ship": [93, 29, 0, 36]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "variants": ["annotated_input_cameras", "vggt_input_cameras"],
+  "train_size": 512,
+  "render_size": 800,
+  "grid_size": 160,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "initial_gaussians": 20000,
+  "initial_scale": 0.035,
+  "steps_per_variant": 3000,
+  "seed_per_variant": 42,
+  "gsplat_version": "1.3.0",
+  "loss": "L1 white-composited RGB plus 0.2 times L1 alpha",
+  "primary_measure": "eight-heldout-view full-frame white-composited PSNR per scene, estimated versus annotated input cameras",
+  "secondary_measures": ["foreground PSNR", "SSIM", "alpha silhouette IoU", "training time", "peak PyTorch allocated VRAM"],
+  "input_oracles": "four alpha masks; four annotated input centers only for Sim(3) of estimated cameras; annotated input poses and intrinsics only in control variant",
+  "evaluation_oracles": "eight annotated heldout cameras and images used only for rendering/scoring after training",
+  "restriction": "No heldout RGB or masks mounted in Kaggle training job; score renders locally after download. Keep all source images and renders outside Git.",
+  "interpretation": "Combined camera/intrinsics/visual-hull-initialization comparison. It does not isolate pose alone and does not validate phone capture or an editable mesh."
+}
