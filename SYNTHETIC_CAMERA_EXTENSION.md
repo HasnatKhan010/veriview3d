@@ -1,0 +1,9 @@
+# Three-scene camera-transfer extension
+
+The first drums/ficus/ship camera and Gaussian trials found a severe ficus failure. A post hoc leave-one-input-out mask-consistency score did not flag it. Before estimating cameras or scoring any reserved views of this extension, `benchmarks/synthetic_camera_extension_v1.json` freezes three additional NeRF Synthetic scenes: **chair, hotdog and mic**. Their fixed-four image IDs come from the earlier deterministic view-selection rule; all eight reserved IDs stay unchanged. These scenes previously served in view-selection development, so this is a camera-stage replication, **not** an untouched final test.
+
+The private camera job takes exactly four RGBA images per scene, with no reserved image mounted. It uses the same pinned VGGT code/checkpoint as the first trio. The four annotated **input** camera centers supply an in-sample Sim(3) gauge and normalized center error. Locally, the same fixed 96³ grid, 400-pixel input alpha masks, 800-pixel reserved silhouettes and seven-pixel splat compare annotated versus estimated input cameras. This measures combined camera/intrinsic/hull effects with oracle masks and gauge, not a phone workflow.
+
+The parallel **input-only** diagnostic repeats foreground-masked ORB pair matching and the exploratory eight-inlier graph rule. Report all three scenes and compare the ordering to held-out hull losses **descriptively**. Do not select a threshold from these six scenes and call it a validated recapture policy. A future independent object set, including real phone images, would need false-accept/false-reject evaluation before a product warning is enabled.
+
+All source images, predicted camera arrays and overlays remain ignored local or verified-private assets. Reproduction commands and measured results will be added after the run.
