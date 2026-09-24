@@ -205,7 +205,9 @@ class Handler(BaseHTTPRequestHandler):
 
 class LocalServer(ThreadingHTTPServer):
     def handle_error(self, request, client_address) -> None:
-        with (ROOT / "results" / "local_app_error.log").open("a", encoding="utf-8") as stream:
+        log_path = ROOT / "results" / "local_app_error.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open("a", encoding="utf-8") as stream:
             stream.write(traceback.format_exc() + "\n")
 
 
