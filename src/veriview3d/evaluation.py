@@ -90,6 +90,8 @@ def compare_premultiplied_rgba(reference_path: Path, prediction_path: Path) -> d
     prediction_rgba = _load_rgba(prediction_path)
     if reference_rgba.shape != prediction_rgba.shape:
         raise ValueError(f"Image size mismatch: {reference_path.name}")
+    if np.any(prediction_rgba[:, :, :3].astype(np.int16) > prediction_rgba[:, :, 3:4].astype(np.int16) + 2):
+        raise ValueError(f"Prediction RGB is not premultiplied by alpha: {prediction_path.name}")
     reference = _composite_white(reference_rgba)
     prediction_rgb = prediction_rgba[:, :, :3].astype(np.float64) / 255.0
     prediction_alpha = prediction_rgba[:, :, 3:4].astype(np.float64) / 255.0

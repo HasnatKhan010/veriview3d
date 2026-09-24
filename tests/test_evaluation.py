@@ -54,6 +54,8 @@ def test_premultiplied_gaussian_rgb_is_composited_once(tmp_path: Path) -> None:
     assert correct["ssim"] == pytest.approx(1.0)
     assert correct["silhouette_iou"] == 1.0
     assert double_alpha["psnr_db"] < 30
+    with pytest.raises(ValueError, match="not premultiplied"):
+        compare_premultiplied_rgba(reference_path, reference_path)
 
 
 def test_perfect_score_is_strict_json_serializable(tmp_path: Path) -> None:
