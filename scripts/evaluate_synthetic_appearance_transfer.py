@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from veriview3d.evaluation import compare_images, json_safe_metrics  # noqa: E402
+from veriview3d.evaluation import compare_premultiplied_rgba, json_safe_metrics  # noqa: E402
 
 SPEC = ROOT / "benchmarks" / "synthetic_appearance_transfer_v1.json"
 DEFAULT_GPU = ROOT / "results" / "synthetic_appearance_transfer" / "gpu_v1"
@@ -34,6 +34,7 @@ def main() -> None:
         "input_dataset": spec["input_dataset"],
         "gpu": run["gpu"],
         "heldout_images_mounted_in_training_job": False,
+        "render_rgb_semantics": "gsplat premultiplied RGB; white composite = RGB + 1 - alpha",
         "scenes": {},
     }
     for scene, ids in spec["scenes"].items():
@@ -52,7 +53,7 @@ def main() -> None:
             for frame_id, name in zip(spec["heldout_ids"], expected_files):
                 reference = ROOT / "data" / "nerf_synthetic_policy" / scene / "train" / f"r_{frame_id}.png"
                 prediction = args.gpu_dir / "renders" / name
-                per_view.append({"frame_id": frame_id, **compare_images(reference, prediction)})
+                per_view.append({"frame_id": frame_id, **compare_premultiplied_rgba(reference, prediction)})
             mean = {key: round(float(np.mean([case[key] for case in per_view])), 5) for key in keys}
             scene_result[variant] = {"mean": mean, "per_view": per_view,
                                      "training_seconds": row["training_seconds"],

@@ -32,7 +32,7 @@ The held-out RGB and masks are excluded from fitting in every job.
 
 [`scripts/evaluate_navi_hull.py`](scripts/evaluate_navi_hull.py) builds a 128³ visual hull from the same four source masks. It compares annotated input cameras against each VGGT camera variant, with a frozen 5×5 projected-voxel dilation and all eight annotated held-out cameras. A separate **annotated-intrinsics substitution** leaves VGGT poses unchanged. Pose and intrinsics are coupled in the model: that substitution diagnoses compatibility, not the independent quality of either estimate. All branches use oracle input masks and four-center alignment, so these IoUs are not end-to-end capture scores.
 
-For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --output REPORT.json`. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
+For each held-out PNG, compare a predicted transparent render to the matching cropped reference on white: full-frame PSNR, reference-foreground PSNR, SSIM, and alpha silhouette IoU. Use `python scripts/evaluate_renderings.py REFERENCE_DIR PREDICTION_DIR --premultiplied-rgb --output REPORT.json` for gsplat PNGs, whose RGB is already alpha-weighted; omit that flag for ordinary straight-alpha images. Visually inspect multiple held-out angles: a good silhouette score can conceal blur, floaters or hallucinated surfaces. Record all failures and the exact stage at which they occurred in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
 After downloading the Gaussian Kaggle outputs under ignored `results/navi_rhino/gsplat_kaggle/`, run [`scripts/evaluate_navi_gsplat.py`](scripts/evaluate_navi_gsplat.py) to score **both** frozen checkpoints against the same eight reference crops and write `evaluation.json`.
 For the estimated-camera outputs, pass `--output-dir results/navi_rhino/estimated_gsplat_kaggle` to the same evaluator. Its VGGT camera report and point PLY are stored in a separate **private** Kaggle dataset prepared by `python scripts/package_navi_estimated_kaggle.py`; the local preflight `python scripts/probe_navi_estimated_hull.py --resolution 160` checks that the similarity transform preserves all source projections and records the mask-hull size before training.
@@ -44,12 +44,14 @@ Private Kaggle `hasnatkhan010/veriview3d-navi-rhino-vggt-camera-gsplat` version 
 
 | Input-camera pipeline | Steps | Full-frame PSNR | Foreground PSNR | SSIM | Silhouette IoU |
 |---|---:|---:|---:|---:|---:|
-| Annotated cameras and hull | 500 | 19.102 dB | 18.278 dB | 0.886 | 0.867 |
-| VGGT cameras and hull | 500 | 13.857 dB | 10.728 dB | 0.832 | 0.615 |
-| Annotated cameras and hull | 3,000 | **19.182 dB** | **18.261 dB** | **0.886** | **0.878** |
-| VGGT cameras and hull | 3,000 | 13.804 dB | 10.485 dB | 0.826 | 0.616 |
+| Annotated cameras and hull | 500 | 19.345 dB | 17.845 dB | 0.889 | 0.867 |
+| VGGT cameras and hull | 500 | 13.894 dB | 10.473 dB | 0.835 | 0.615 |
+| Annotated cameras and hull | 3,000 | **19.376 dB** | **17.963 dB** | **0.889** | **0.878** |
+| VGGT cameras and hull | 3,000 | 13.827 dB | 10.298 dB | 0.828 | 0.616 |
 
-At 3,000 steps the estimated-camera pipeline trails by **5.378 dB** full-frame PSNR and **0.262** silhouette IoU. Its last training-view loss fell from 0.018044 at step 500 to 0.009535 at step 3,000 while held-out PSNR fell by 0.054 dB and SSIM by 0.006. More fitting did not solve cross-view consistency on this object. Held-out frame 29 shows a recognizable rhino but duplicated lower head/leg regions, displaced silhouette and blur. The camera estimates also determine the starting hull, so this does not isolate pose error. Annotated input masks and four input camera centers still assist the pipeline; it is not an end-to-end casual-phone result. Both reports and renders are ignored locally under `results/navi_rhino/gsplat_kaggle/` and `results/navi_rhino/estimated_gsplat_kaggle/`.
+At 3,000 steps the estimated-camera pipeline trails by **5.549 dB** full-frame PSNR and **0.262** silhouette IoU. Its last training-view loss fell from 0.018044 at step 500 to 0.009535 at step 3,000 while held-out PSNR fell by 0.067 dB and SSIM by 0.006. More fitting did not solve cross-view consistency on this object. Held-out frame 29 shows a recognizable rhino but duplicated lower head/leg regions, displaced silhouette and blur. The camera estimates also determine the starting hull, so this does not isolate pose error. Annotated input masks and four input camera centers still assist the pipeline; it is not an end-to-end casual-phone result. Both reports and renders are ignored locally under `results/navi_rhino/gsplat_kaggle/` and `results/navi_rhino/estimated_gsplat_kaggle/`.
+
+**Metric correction, 24 September 2026:** The original evaluator treated gsplat's alpha-weighted RGB output as straight-alpha PNG data and multiplied edge RGB by alpha a second time. The table above is the reproducible re-score with `scripts/evaluate_navi_gsplat.py`, which composites gsplat output as `RGB + (1 − alpha)`. Earlier recorded 3,000-step full-frame PSNRs were 19.182 and 13.804 dB; silhouette IoU is unchanged. This correction changes numerical scores, not the camera-failure conclusion.
 
 ## What remains to establish
 

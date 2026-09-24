@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from veriview3d.evaluation import evaluate_directory, json_safe_metrics  # noqa: E402
+from veriview3d.evaluation import evaluate_premultiplied_directory, json_safe_metrics  # noqa: E402
 
 DATA = ROOT / "data" / "navi_rhino" / "processed_v1"
 DEFAULT_OUTPUT = ROOT / "results" / "navi_rhino" / "gsplat_kaggle"
@@ -37,6 +37,7 @@ def main() -> None:
         "input_camera_source": run.get("input_camera_source", "annotated poses and intrinsics"),
         "oracle_assumptions": run["oracle_inputs"],
         "heldout_rgb_masks_used_for_training": False,
+        "render_rgb_semantics": "gsplat premultiplied RGB; white composite = RGB + 1 - alpha",
         "training_resolution": run["train_resolution"],
         "gpu": run["gpu"],
         "checkpoints": {},
@@ -45,7 +46,7 @@ def main() -> None:
         folder = output / f"step_{step:04}"
         if str(step) not in run["checkpoints"]:
             raise ValueError(f"Missing recorded checkpoint {step}")
-        metrics = json_safe_metrics(evaluate_directory(reference, folder))
+        metrics = json_safe_metrics(evaluate_premultiplied_directory(reference, folder))
         report["checkpoints"][str(step)] = {
             "training": run["checkpoints"][str(step)],
             "metrics": metrics,
