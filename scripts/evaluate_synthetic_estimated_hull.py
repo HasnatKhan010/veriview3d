@@ -44,11 +44,15 @@ def fit_similarity(predicted: np.ndarray, target: np.ndarray) -> tuple:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gt-focal", action="store_true", help="post hoc oracle-focal diagnostic, saved separately")
+    parser.add_argument("--focal-scale", type=float, default=1.0,
+                        help="multiply annotated focal in --gt-focal diagnostic; 1.0 means exact annotated focal")
     parser.add_argument("--spec", type=Path, default=SPEC)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--recompute-policy", action="store_true",
                         help="verify frozen input IDs from the selection rule when no policy report exists")
     args = parser.parse_args()
+    if not math.isfinite(args.focal_scale) or args.focal_scale <= 0 or (not args.gt_focal and args.focal_scale != 1.0):
+        raise ValueError("--focal-scale must be positive and requires --gt-focal")
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     camera_report = json.loads((ROOT / spec["camera_report"]).read_text(encoding="utf-8"))
     policy = None if args.recompute_policy else json.loads(POLICY.read_text(encoding="utf-8"))
@@ -81,11 +85,13 @@ def main() -> None:
         "alignment": spec["gauge"],
         "heldout_images_used_for_fitting": False,
         "post_hoc_oracle_focal_diagnostic": args.gt_focal,
-        "input_focal_source": "annotated metadata" if args.gt_focal else "VGGT estimate",
+        "oracle_focal_scale": args.focal_scale if args.gt_focal else None,
+        "input_focal_source": "annotated metadata scaled" if args.gt_focal else "VGGT estimate",
         "caveat": spec["caveat"],
         "scenes": {},
     }
-    output = args.output.parent / f"{args.output.name}_gt_focal" if args.gt_focal else args.output
+    suffix = "_gt_focal" + ("" if args.focal_scale == 1.0 else f"_{args.focal_scale:g}".replace(".", "p"))
+    output = args.output.parent / f"{args.output.name}{suffix}" if args.gt_focal else args.output
     output.mkdir(parents=True, exist_ok=True)
     for scene, ids in spec["scenes"].items():
         camera_row = camera_report["scenes"][scene][camera_variant] if camera_variant else camera_report["scenes"][scene]
@@ -148,8 +154,8 @@ def main() -> None:
         k_input = intrinsics.copy()
         k_input[:, :2, :] *= INPUT_SIZE / spec["vggt_intrinsic_size"]
         if args.gt_focal:
-            k_input[:, 0, 0] = focal * INPUT_SIZE / IMAGE_SIZE
-            k_input[:, 1, 1] = focal * INPUT_SIZE / IMAGE_SIZE
+            k_input[:, 0, 0] = focal * args.focal_scale * INPUT_SIZE / IMAGE_SIZE
+            k_input[:, 1, 1] = focal * args.focal_scale * INPUT_SIZE / IMAGE_SIZE
         occupied = np.ones(len(grid), dtype=bool)
         for index, frame_id in enumerate(ids):
             mask = load_mask(scene, frame_id, INPUT_SIZE)

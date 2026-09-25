@@ -1,0 +1,19 @@
+{
+  "purpose": "Materials held-out hull with raw-RGB VGGT input cameras",
+  "camera_report": "results/synthetic_materials_camera/gpu_v1/synthetic_camera_transfer_report.json",
+  "camera_report_kernel": "hasnatkhan010/veriview3d-materials-camera-stress",
+  "camera_variant": "raw_rgb",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {"materials": [90, 1, 41, 76]},
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "vggt_intrinsic_size": 518,
+  "primary_measure": "mean binary silhouette IoU across eight reserved masks",
+  "comparison": "same four oracle input alpha masks; raw-RGB VGGT input cameras",
+  "gauge": "Sim(3) fitted only to four annotated input camera centers",
+  "caveat": "One synthetic category with oracle masks, input-center gauge and annotated held-out cameras."
+}
