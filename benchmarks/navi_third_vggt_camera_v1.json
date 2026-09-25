@@ -1,0 +1,17 @@
+{
+  "purpose": "Exploratory estimated-camera stress test on the frozen third NAVI object",
+  "parent_split": "benchmarks/navi_third_split_v1.json",
+  "four_input_ids": [0, 10, 5, 4],
+  "eight_heldout_ids": [17, 20, 18, 1, 7, 23, 13, 19],
+  "gpu_input": "four full RGB photos only; orient, resize longest side to 512, center on 512x512 neutral-gray canvas; no masks, annotated cameras, scans or held-out photos",
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "alignment": "fit Sim(3) from the four predicted camera centers to four annotated input centers only for diagnostic hull comparison; this is oracle help unavailable from photos alone",
+  "mask_input": "same frozen SAM2 box masks and same full-frame letterbox for both camera branches",
+  "control": "official NAVI annotated input cameras",
+  "grid_resolution": 128,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "heldout_raster_dilation": 5,
+  "primary_metric": "estimated-minus-annotated mean silhouette IoU across all eight reserved views",
+  "scope": "post-mask-development exploratory camera diagnostic with oracle center alignment and official held-out evaluation; not product-time calibrated cameras, photorealistic appearance or complete 3D"
+}
