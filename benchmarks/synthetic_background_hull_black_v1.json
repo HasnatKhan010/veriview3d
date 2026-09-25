@@ -1,0 +1,23 @@
+{
+  "purpose": "Held-out hull scoring for alpha-black four-input camera variant",
+  "camera_report": "results/synthetic_background_camera/gpu_v1/synthetic_background_camera_report.json",
+  "camera_report_kernel": "hasnatkhan010/veriview3d-synthetic-background-camera",
+  "camera_variant": "alpha_black",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {
+    "drums": [66, 14, 6, 19],
+    "ficus": [35, 17, 59, 36],
+    "ship": [93, 29, 0, 36]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "vggt_intrinsic_size": 518,
+  "primary_measure": "mean binary silhouette IoU across the eight reserved masks per scene",
+  "comparison": "same original four alpha masks and fixed rasterization, cameras predicted from alpha-black-composited RGB",
+  "gauge": "Sim(3) fitted only to four annotated input camera centers per scene",
+  "caveat": "Post hoc reused synthetic scenes; oracle alpha compositing, input masks, input-center gauge and annotated held-out evaluation cameras."
+}
