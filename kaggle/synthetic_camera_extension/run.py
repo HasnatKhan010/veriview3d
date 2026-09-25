@@ -125,4 +125,3 @@ report["overall_status"] = "ok" if all(row["status"] == "ok" for row in report["
 (WORK / "synthetic_camera_transfer_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 if report["overall_status"] != "ok":
     raise RuntimeError("One or more scene diagnostics failed; inspect the per-scene report")
-
