@@ -7,6 +7,7 @@ local; check the official CO3D terms before wider use or redistribution.
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from urllib.request import urlretrieve
 
@@ -23,10 +24,19 @@ BASE = (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--annotations", action="store_true", help="Fetch category camera annotations")
+    parser.add_argument("--spec", type=Path, help="Fetch frozen input and reserved frame IDs from a benchmark JSON")
     args = parser.parse_args()
+    frames = FRAMES
+    if args.spec:
+        spec = json.loads(args.spec.read_text(encoding="utf-8"))
+        if spec["source_commit"] != COMMIT or spec["sequence"] != SEQUENCE:
+            raise ValueError("Benchmark source revision or sequence differs from this fetcher")
+        frames = tuple(dict.fromkeys(spec["input_ids"] + spec["heldout_ids"]))
+        if len(frames) != len(spec["input_ids"]) + len(spec["heldout_ids"]):
+            raise ValueError("Benchmark input and held-out IDs overlap")
     target = ROOT / "data" / "co3d_apple" / SEQUENCE
     target.mkdir(parents=True, exist_ok=True)
-    for frame_id in FRAMES:
+    for frame_id in frames:
         name = f"frame{frame_id:06d}.jpg"
         path = target / name
         if not path.is_file():
