@@ -1,0 +1,18 @@
+{
+  "purpose": "Isolate the effect of center-prompt SAM2 masks on four-view visual hulls with fixed annotated cameras",
+  "parent_segmentation_protocol": "benchmarks/navi_foreground_v1.json",
+  "scenes": {
+    "rhino": {"prepared_directory": "data/navi_rhino/processed_v1", "input_ids": [6, 13, 14, 22], "heldout_ids": [17, 18, 23, 25, 27, 28, 29, 30], "control_mean_iou": 0.78288},
+    "paperweight": {"prepared_directory": "data/navi_second/processed_v1", "input_ids": [0, 11, 15, 13], "heldout_ids": [10, 12, 4, 7, 9, 2, 19, 18], "control_mean_iou": 0.90852}
+  },
+  "grid_resolution": 128,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "prepared_size": 512,
+  "camera_translation_divisor": 100.0,
+  "prediction_preprocessing": "Nearest resize SAM2 binary mask back to oriented original photograph dimensions, apply unchanged existing oracle crop, then nearest resize to 512 square",
+  "variants": ["annotated_masks", "sam2_center_masks"],
+  "rasterization": "project voxel centers then fixed 5x5 dilation",
+  "primary_metric": "all eight heldout silhouette IoUs per scene, predicted-mask mean minus annotated-mask mean",
+  "failure_policy": "Empty hull is a result with zero silhouette IoU; retain every image and scene",
+  "scope": "Controlled mask replacement with oracle cameras and unchanged oracle crops; not end-to-end capture, realistic appearance or independent objects. Freeze before inspecting SAM2 outputs or heldout scores."
+}
