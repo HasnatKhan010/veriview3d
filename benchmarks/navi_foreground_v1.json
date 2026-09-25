@@ -1,0 +1,23 @@
+{
+  "purpose": "Measure image-only foreground segmentation on the eight existing NAVI reconstruction inputs before replacing oracle masks",
+  "source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "scenes": {
+    "rhino": {"directory": "data/navi_rhino/multiview-08-pixel_4xl", "input_ids": [6, 13, 14, 22]},
+    "paperweight": {"directory": "data/navi_second/paper_weight_flowers_showpiece/multiview-02-pixel_6pro", "input_ids": [0, 11, 15, 13]}
+  },
+  "preprocessing": "EXIF orientation, RGB, full image resized with Lanczos to longest side 1024; no crop or ground-truth mask used",
+  "max_side": 1024,
+  "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+  "checkpoint_url": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt",
+  "checkpoint_digest_policy": "Record actual SHA-256 in run report; keep this fixed release checkpoint for the pilot",
+  "model_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+  "prompt": "one positive point at ((width-1)/2, (height-1)/2); no negative points or boxes",
+  "selection": "multimask_output=True; choose first argmax of model-predicted IoU, never reference-mask IoU",
+  "postprocessing": "none; build_sam2 apply_postprocessing=False, predictor max_hole_area=0 and max_sprinkle_area=0",
+  "precision": "float32 CUDA, no autocast",
+  "seed": 2026,
+  "primary_metric": "binary mask IoU against NAVI annotation resized to packaged dimensions with nearest interpolation",
+  "secondary_metrics": ["precision", "recall", "predicted area fraction", "predicted model IoU score", "inference seconds", "peak allocated GPU memory"],
+  "provisional_acceptance_gate": {"mean_iou_at_least": 0.9, "every_image_iou_at_least": 0.8},
+  "scope": "Two previously used development objects, four input frames each; not heldout-object generalization, 3D quality, or a calibrated confidence test. If the fixed center misses or selects only a part, count the failure. No prompt tuning after scoring. Manual correction remains a product requirement."
+}
