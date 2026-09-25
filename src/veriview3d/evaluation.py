@@ -79,6 +79,41 @@ def compare_images(reference_path: Path, prediction_path: Path) -> dict:
     }
 
 
+def compare_premultiplied_rgba(reference_path: Path, prediction_path: Path) -> dict:
+    """Score a gsplat RGBA PNG whose RGB channels are already alpha-weighted.
+
+    gsplat returns RGB accumulated over Gaussians on black. Its white-background
+    composite is RGB + (1 - alpha), while regular straight-alpha PNGs require
+    RGB * alpha + (1 - alpha). The distinction matters most at object edges.
+    """
+    reference_rgba = _load_rgba(reference_path)
+    prediction_rgba = _load_rgba(prediction_path)
+    if reference_rgba.shape != prediction_rgba.shape:
+        raise ValueError(f"Image size mismatch: {reference_path.name}")
+    if np.any(prediction_rgba[:, :, :3].astype(np.int16) > prediction_rgba[:, :, 3:4].astype(np.int16) + 2):
+        raise ValueError(f"Prediction RGB is not premultiplied by alpha: {prediction_path.name}")
+    reference = _composite_white(reference_rgba)
+    prediction_rgb = prediction_rgba[:, :, :3].astype(np.float64) / 255.0
+    prediction_alpha = prediction_rgba[:, :, 3:4].astype(np.float64) / 255.0
+    prediction = np.clip(prediction_rgb + (1.0 - prediction_alpha), 0.0, 1.0)
+    squared_error = (reference - prediction) ** 2
+    mse = float(np.mean(squared_error))
+    psnr = math.inf if mse == 0 else -10 * math.log10(mse)
+    foreground = reference_rgba[:, :, 3] > 127
+    foreground_mse = float(np.mean(squared_error[foreground])) if foreground.any() else math.nan
+    foreground_psnr = math.inf if foreground_mse == 0 else -10 * math.log10(foreground_mse)
+    predicted_foreground = prediction_rgba[:, :, 3] > 127
+    union = np.logical_or(foreground, predicted_foreground).sum()
+    silhouette_iou = float(np.logical_and(foreground, predicted_foreground).sum() / union) if union else 1.0
+    return {
+        "image": reference_path.name,
+        "psnr_db": round(psnr, 4),
+        "foreground_psnr_db": round(foreground_psnr, 4),
+        "ssim": round(_ssim(reference, prediction), 5),
+        "silhouette_iou": round(silhouette_iou, 5),
+    }
+
+
 def evaluate_directory(reference_dir: Path, prediction_dir: Path) -> dict:
     references = sorted(reference_dir.glob("*.png"))
     if not references:
@@ -87,6 +122,21 @@ def evaluate_directory(reference_dir: Path, prediction_dir: Path) -> dict:
     if missing:
         raise ValueError(f"Missing predicted images: {', '.join(missing)}")
     cases = [compare_images(path, prediction_dir / path.name) for path in references]
+    finite = lambda key: [case[key] for case in cases if case[key] is not None and np.isfinite(case[key])]
+    summary = {key: round(float(np.mean(finite(key))), 5) if finite(key) else None for key in
+               ("psnr_db", "foreground_psnr_db", "ssim", "silhouette_iou")}
+    return {"view_count": len(cases), "per_view": cases, "mean": summary}
+
+
+def evaluate_premultiplied_directory(reference_dir: Path, prediction_dir: Path) -> dict:
+    """Evaluate gsplat PNGs whose stored RGB is already alpha-weighted."""
+    references = sorted(reference_dir.glob("*.png"))
+    if not references:
+        raise ValueError(f"No PNG reference images in {reference_dir}")
+    missing = [path.name for path in references if not (prediction_dir / path.name).exists()]
+    if missing:
+        raise ValueError(f"Missing predicted images: {', '.join(missing)}")
+    cases = [compare_premultiplied_rgba(path, prediction_dir / path.name) for path in references]
     finite = lambda key: [case[key] for case in cases if case[key] is not None and np.isfinite(case[key])]
     summary = {key: round(float(np.mean(finite(key))), 5) if finite(key) else None for key in
                ("psnr_db", "foreground_psnr_db", "ssim", "silhouette_iou")}

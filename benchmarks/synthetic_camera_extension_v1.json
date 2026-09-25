@@ -1,0 +1,25 @@
+{
+  "purpose": "Exploratory replication of four-view camera and held-out hull diagnostics on three additional synthetic categories",
+  "source": "NeRF Synthetic scenes via rishitdagli/nerf-gs-datasets",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "selection_rule": "fixed four-view orbit from scripts/benchmark_view_guidance.py, evaluated on these scenes before this camera-transfer extension",
+  "scenes": {
+    "chair": [6, 69, 28, 32],
+    "hotdog": [43, 54, 91, 27],
+    "mic": [49, 46, 63, 26]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "camera_dataset": "hasnatkhan010/veriview3d-synthetic-camera-extension-v1",
+  "camera_kernel": "hasnatkhan010/veriview3d-three-scene-camera-extension",
+  "camera_metric": "normalized four-input-center RMS after Sim(3) fitted to four annotated input centers",
+  "hull_grid_size": 96,
+  "hull_grid_bounds_each_axis": [-1.5, 1.5],
+  "hull_input_mask_size": 400,
+  "hull_render_size": 800,
+  "hull_splat_size": 7,
+  "primary_outcome": "estimated-minus-annotated input-camera mean silhouette IoU on all eight reserved views per scene",
+  "input_only_diagnostic": "masked ORB four-input pair inliers and exploratory eight-inlier graph; compare descriptively to hull loss without fitting an acceptance threshold",
+  "scope_note": "Chair, hotdog and mic were previously used to develop the separate view-selection policy. This is an additional camera-transfer replication, not an untouched final generalization set. Synthetic, oracle input masks and centers, annotated evaluation cameras."
+}

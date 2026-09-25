@@ -24,6 +24,12 @@ Guaranteed complete hidden surfaces, medical/anthropometric measurements, and 3D
 
 In the first two weeks, reproduce one published pipeline, then run a ten-object pilot using four and five views. Record visual quality, held-out quality, geometry where known, failure rate, runtime and GPU memory. Choose the final backend and output format only from those measurements. If the five-view setting does not work reliably, revise the claim and scope with the supervisor before final proposal submission.
 
+## Pilot evidence and research decision, 24 September 2026
+
+The team has already run a three-category synthetic four-input study and one moving-camera real-object NAVI pilot using private Kaggle T4 jobs. In the matched synthetic Gaussian study, estimated input cameras lowered eight-view PSNR by **0.866 dB on drums, 5.280 dB on ficus and 1.851 dB on ship** compared with annotated input cameras; all 24 paired reserved views lost PSNR and silhouette IoU. Supplied-camera renders still blur thin structure and texture. On the real NAVI rhino, the corrected annotated/estimated-camera 3,000-step PSNRs were **19.376/13.827 dB**, with oracle masks and input-center gauge. The first tested view-guidance policies also did not beat a fixed orbit on average.
+
+These results justify a focused contribution: **warn when a four/five-photo set is likely to fail, recommend a useful recapture, and show photo support on the resulting rotatable preview**. The warning and recapture policy must be developed on separate objects and tested for false accepts, false rejects and benefit over fixed capture; today's ORB/SIFT counts are exploratory. The current renders and mesh are prototypes, not a finished general-purpose reconstruction product. Public datasets support continued development now; later team-owned phone captures are required before claiming the intended user workflow works.
+
 ## Requested supervisor decisions
 
 Confirm whether the scope may be rigid objects, whether a rotatable 3D asset is acceptable if a high-quality mesh proves infeasible, the required FYP template/evaluation rubric, and available GPU resources.

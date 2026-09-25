@@ -1,0 +1,22 @@
+{
+  "purpose": "Exploratory held-out silhouette replication for three additional synthetic categories",
+  "camera_report": "results/synthetic_camera_extension/gpu_v1/synthetic_camera_transfer_report.json",
+  "camera_report_kernel": "hasnatkhan010/veriview3d-three-scene-camera-extension",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {
+    "chair": [6, 69, 28, 32],
+    "hotdog": [43, 54, 91, 27],
+    "mic": [49, 46, 63, 26]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "vggt_intrinsic_size": 518,
+  "primary_measure": "mean binary silhouette IoU across the eight held-out masks per scene",
+  "comparison": "same fixed-grid visual hull and input masks; annotated versus VGGT-estimated input extrinsics and intrinsics",
+  "gauge": "Sim(3) fitted only to four annotated input camera centers per scene",
+  "caveat": "These three categories were previously used for view-policy development, so results are exploratory. Oracle input masks, input-center gauge and annotated held-out evaluation cameras are used."
+}

@@ -15,3 +15,6 @@ research = ["scipy>=1.10", "trimesh>=4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

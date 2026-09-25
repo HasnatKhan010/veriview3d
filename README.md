@@ -2,7 +2,7 @@
 
 **Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
 
-**Status:** proposal plus early feasibility trials (24 September 2026). No final reconstruction-quality claim is made yet.
+**Status:** proposal plus early feasibility trials (25 September 2026). No final reconstruction-quality claim is made yet.
 
 Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
@@ -27,6 +27,14 @@ For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_com
 
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
+A new three-category public-scene pilot on drums, ficus and ship is recorded in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Input-only ORB/SIFT overlap diagnostics, four-input VGGT cameras, and a frozen held-out visual-hull comparison are complete. With estimated input cameras, eight-view silhouette IoU was 0.702/0.430/0.937 versus 0.713/0.633/0.947 with annotated cameras. Ficus is a clear failure case for this mask-based shape proxy; photorealistic 3D and phone-photo validation remain open.
+
+An [exploratory replication](./SYNTHETIC_CAMERA_EXTENSION.md) adds chair, hotdog and mic with the same four-input camera and eight-view hull protocol. Estimated-camera IoU was **0.852/0.893/0.460** versus **0.869/0.963/0.817** with annotated cameras. All 24 reserved views lost silhouette IoU. These three scenes were used earlier for viewpoint-policy development; this extension is not an untouched final test.
+
+A matched Gaussian appearance trial has now scored all eight reserved views of each scene. Annotated versus VGGT input cameras gave **17.61→16.75 dB** PSNR on drums, **19.76→14.48 dB** on ficus and **16.64→14.79 dB** on ship. All 24 paired held-out views declined in both PSNR and silhouette IoU. The annotated-camera previews also show blur and missing thin detail; these are research baselines, not finished assets. Source photos and all-view comparisons are kept in ignored local/private storage.
+
+[DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
+
 The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
 
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
@@ -45,9 +53,9 @@ A held-out colored-point rendering baseline scored 10.04 dB full-frame PSNR and 
 
 The first frozen three-scene view-selection check did **not** establish that our guidance improves quality: with five images, a fixed orbit averaged 0.789 silhouette IoU, versus 0.770 for angular guidance and 0.774 for hull-coverage guidance. These are synthetic, known-camera policy tests. The full per-scene results, rejected unfair initial comparison, and limitations are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-A first oracle-assisted Gaussian trial scored 18.57 dB PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. A 512-pixel, 3,000-step follow-up looked sharper yet produced spiky artifacts and lower held-out PSNR, so appearance quality remains an open gate. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. The full results and camera assumptions are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
+A first oracle-assisted Gaussian trial scored 18.64 dB corrected PSNR and 0.926 silhouette IoU on Lego held-out renders, but the preview remains visibly blurred. A 512-pixel, 3,000-step follow-up looked sharper yet produced spiky artifacts and lower held-out PSNR, so appearance quality remains an open gate. Real CO3D apple and THU-MVS Dog four-photo runs produced partial point clouds, not finished assets. The full results and camera assumptions are in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
-On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.18 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The matching VGGT-camera/hull run scored 13.80 dB and 0.616 IoU. Both are recognizable in one view but show soft or duplicated details. The comparison is a combined camera and initialization result with oracle masks and input-center alignment, not an end-to-end phone claim. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md).
+On a different **real**, fixed-object NAVI rhino scene, a known-camera/mask Gaussian run rendered eight unseen views at 19.38 dB mean PSNR and 0.878 silhouette IoU after 3,000 steps. The matching VGGT-camera/hull run scored 13.83 dB and 0.616 IoU. Both are recognizable in one view but show soft or duplicated details. The corrected PSNR compositor handles gsplat's premultiplied RGB; the comparison is a combined camera and initialization result with oracle masks and input-center alignment, not an end-to-end phone claim. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md).
 
 For a phone-camera pilot, follow [CAMERA_CALIBRATION.md](./CAMERA_CALIBRATION.md). The calibration and undistortion scripts keep personal photos in ignored local folders.
 
