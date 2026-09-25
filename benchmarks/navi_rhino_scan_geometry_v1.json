@@ -1,0 +1,19 @@
+{
+  "purpose": "Surface-distance diagnostic of the frozen four-view generated rhino mesh against NAVI's official registered scan",
+  "official_source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "scan_archive_prefix": "navi_v1.0/schleich_african_black_rhino/3d_scan/",
+  "scan_object": "schleich_african_black_rhino.obj",
+  "generated_mesh_sha256": "ab390b58fe71c1ded42fcae0d85454a20461cc89a310ea07df8ff87f8f72a09c",
+  "input_only_alignment_sha256": "9da538d63c4054731c8200f9d893808a03e0ac973d80320f35f8fde0fdc82f08",
+  "input_ids": [6, 13, 14, 22],
+  "heldout_ids": [17, 18, 23, 25, 27, 28, 29, 30],
+  "frame": "NAVI object coordinate frame; divide reference scan coordinates by 100 to match frozen input-only generated-mesh alignment",
+  "alignment_policy": "reuse seven-parameter fit from the four annotated input silhouettes; no reference-scan registration, ICP, scale correction or heldout retuning",
+  "registration_sanity_check": "project reference-scan vertices into four annotated input cameras at 128 pixels with 3x3 point dilation; require mean mask IoU at least 0.5 before reporting surface distances",
+  "surface_sample_count_each": 50000,
+  "generated_sample_seed": 2026,
+  "scan_sample_seed": 2027,
+  "distance_normalizer": "reference-scan axis-aligned bounding-box diagonal after divide-by-100 conversion",
+  "metrics": ["bidirectional mean nearest-surface distance normalized by reference diagonal", "generated-to-scan precision and scan-to-generated recall at 1% and 2% of reference diagonal", "harmonic F-score at each threshold", "95th-percentile directed distances"],
+  "scope_note": "One object, generated mesh previously selected and input-aligned on this development scene. Surface samples approximate mesh distance; official scan and alignment are oracle inputs. The reference may contain base/background geometry. This is not an end-to-end phone or generalization score."
+}
