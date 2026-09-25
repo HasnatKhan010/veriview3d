@@ -77,7 +77,7 @@ def main() -> None:
         "source_commit": spec["source_commit"],
         "camera_kernel": spec["camera_report_kernel"],
         "camera_variant": camera_variant,
-        "input_masks": "annotated alpha masks, same four input files in both branches",
+        "input_masks": "annotated alpha masks, same frozen input images in both camera branches",
         "alignment": spec["gauge"],
         "heldout_images_used_for_fitting": False,
         "post_hoc_oracle_focal_diagnostic": args.gt_focal,
