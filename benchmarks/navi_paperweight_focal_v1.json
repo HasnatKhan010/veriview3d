@@ -1,0 +1,16 @@
+{
+  "purpose": "Exploratory real-object focal-only intervention after the paperweight estimated-camera hull loss",
+  "parent_benchmark": "benchmarks/navi_second_v1.json",
+  "parent_report": "results/navi_second/hull_v1/report.json",
+  "camera_report": "results/navi_second/gpu_v1/navi_second_vggt_report.json",
+  "object_id": "paper_weight_flowers_showpiece",
+  "scene": "multiview-02-pixel_6pro",
+  "annotation_sha256": "883e89a098cdc0bf46db59a7d6eeb40fdf6e34709696b9f2b56b2905510b0be1",
+  "input_ids": [0, 11, 15, 13],
+  "heldout_ids": [10, 12, 4, 7, 9, 2, 19, 18],
+  "interventions": ["predicted focal baseline", "exact annotated input focal", "0.9x annotated input focal", "1.1x annotated input focal"],
+  "fixed_parameters": "VGGT predicted poses and principal points; four annotated input-center Sim(3), source masks, 128 cubed grid in [-1.5,1.5], annotated heldout cameras/masks, 5x5 rasterizer",
+  "primary_outcome": "exact annotated input focal minus predicted input focal, mean silhouette IoU on all eight reserved views",
+  "secondary_outcome": "0.9x and 1.1x annotated focal sensitivity, all per-view scores",
+  "oracle_scope": "Annotated focal is used only in this diagnostic; ordinary phone captures require independently measured calibration. Poses and intrinsics are jointly estimated, so this substitution cannot isolate causal focal error."
+}

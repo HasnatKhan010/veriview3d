@@ -22,6 +22,8 @@ The bounded stream reached `paper_weight_flowers_showpiece/multiview-02-pixel_6p
 
 The Kaggle dataset `hasnatkhan010/veriview3d-navi-second-four-view-v1` was verified **private** and listed only `manifest.json` and the four input crops `rgb_000.png`, `rgb_011.png`, `rgb_013.png`, `rgb_015.png`. No heldout photo or heldout camera annotation was uploaded. The private T4 camera kernel version 1 completed with `overall_status: ok`; model inference took **3.01 s** after setup, the full script **63.05 s**, and peak **PyTorch allocated** GPU memory was **7.871 GiB** (not total process VRAM). Its four-input-center normalized RMS after oracle Sim(3) was **0.06408**, and average input-forward error **5.23°**. These are in-sample camera diagnostics, not reserved-view reconstruction scores.
 
+A later [focal-only oracle intervention](./NAVI_PAPERWEIGHT_FOCAL.md) raised the estimated-camera hull only **0.73275→0.74369** IoU with exact annotated input focal, still far below the **0.90852** annotated-camera control. This follow-up used no new GPU inference and does not provide a calibrated-phone solution.
+
 The local evaluator checked the exact annotation hash, split, no-heldout promise and reproduction of those input camera diagnostics before touching the eight reserved masks. It used the frozen 128³ grid and 5×5 projected-voxel rasterizer in both branches.
 
 | Input-camera branch | Mean eight-view silhouette IoU | Surviving voxels |

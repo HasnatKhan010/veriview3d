@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -61,9 +62,24 @@ def evaluate(hull: np.ndarray, ids: list[int], by_id: dict, destination: Path) -
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--oracle-focal-scale", type=float,
+                        choices=(0.9, 1.0, 1.1),
+                        help="post hoc NAVI annotated input focal times this predeclared factor")
+    args = parser.parse_args()
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     camera = json.loads(CAMERA.read_text(encoding="utf-8"))
+    if args.oracle_focal_scale is not None:
+        focal_spec = json.loads((ROOT / "benchmarks" / "navi_paperweight_focal_v1.json").read_text(encoding="utf-8"))
+        if (focal_spec["object_id"] != spec["object_id"] or focal_spec["scene"] != spec["scene"] or
+                focal_spec["annotation_sha256"] != spec["annotation_sha256"] or
+                focal_spec["input_ids"] != spec["input_ids"] or
+                focal_spec["heldout_ids"] != spec["heldout_ids"]):
+            raise ValueError("Oracle-focal protocol differs from parent benchmark")
+        output = OUTPUT.parent / f"hull_oracle_focal_{args.oracle_focal_scale:g}".replace(".", "p")
+    else:
+        output = OUTPUT
     if (manifest["source"] != spec["source"] or manifest["object_id"] != spec["object_id"] or
             manifest["scene"] != spec["scene"] or manifest["annotation_sha256"] != spec["annotation_sha256"] or
             camera["overall_status"] != "ok" or camera["heldout_images_used"] or
@@ -86,6 +102,12 @@ def main() -> None:
     intrinsics = np.asarray(camera["predicted_intrinsics_px"], dtype=np.float64)
     if predicted.shape != (4, 3, 4) or intrinsics.shape != (4, 3, 3):
         raise ValueError("Unexpected VGGT camera shapes")
+    predicted_mean_fx = round(float(intrinsics[:, 0, 0].mean()), 3)
+    annotated_mean_fx = round(float(np.mean([intrinsic[0, 0] for _, intrinsic in target]) * VGGT_SIZE / SIZE), 3)
+    if args.oracle_focal_scale is not None:
+        for index, (_, intrinsic) in enumerate(target):
+            intrinsics[index, 0, 0] = intrinsic[0, 0] * VGGT_SIZE / SIZE * args.oracle_focal_scale
+            intrinsics[index, 1, 1] = intrinsic[1, 1] * VGGT_SIZE / SIZE * args.oracle_focal_scale
     alignment = fit_similarity(camera_centers(predicted), target_centers)
     scale, rotation, pm, tm = alignment
     aligned = scale * (camera_centers(predicted) - pm) @ rotation + tm
@@ -101,14 +123,18 @@ def main() -> None:
     estimated_hull = carve(grid, estimated_inputs, alignment)
     if not len(known_hull) or not len(estimated_hull):
         raise ValueError("One four-mask hull is empty")
-    known = evaluate(known_hull, spec["heldout_ids"], by_id, OUTPUT / "annotated")
-    estimated = evaluate(estimated_hull, spec["heldout_ids"], by_id, OUTPUT / "estimated")
+    known = evaluate(known_hull, spec["heldout_ids"], by_id, output / "annotated")
+    estimated = evaluate(estimated_hull, spec["heldout_ids"], by_id, output / "estimated")
     deltas = {str(a["frame_id"]): round(b["silhouette_iou"] - a["silhouette_iou"], 5)
               for a, b in zip(known["per_view"], estimated["per_view"])}
     report = {"source": spec["source"], "object_id": spec["object_id"], "scene": spec["scene"],
               "input_ids": spec["input_ids"], "heldout_ids": spec["heldout_ids"],
               "grid_resolution": RESOLUTION, "grid_bounds_each_axis": [-1.5, 1.5],
               "input_oracle_masks": True, "input_oracle_center_alignment": True,
+              "oracle_focal_scale": args.oracle_focal_scale,
+              "input_focal_source": "NAVI annotated focal scaled" if args.oracle_focal_scale is not None else "VGGT estimate",
+              "predicted_mean_fx_px_518": predicted_mean_fx,
+              "annotated_mean_fx_px_518": annotated_mean_fx,
               "heldout_images_used_for_fitting": False,
               "input_center_normalized_rms": round(rms, 5),
               "mean_input_forward_error_degrees": round(error, 3),
@@ -116,8 +142,8 @@ def main() -> None:
               "estimated_minus_annotated_mean_iou": round(estimated["mean_silhouette_iou"] - known["mean_silhouette_iou"], 5),
               "estimated_minus_annotated_per_view": deltas,
               "estimated_views_improved": sum(value > 0 for value in deltas.values())}
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 
