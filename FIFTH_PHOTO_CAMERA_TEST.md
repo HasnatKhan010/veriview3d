@@ -1,0 +1,9 @@
+# Does a fifth photo help the estimated-camera hull?
+
+The fixed-five image IDs in `benchmarks/synthetic_fifth_camera_v1.json` come from the earlier viewpoint-policy study. The three scenes—drums, ficus and ship—were chosen for this follow-up **after** their four-photo camera and Gaussian failures were seen. This is a hypothesis-driven engineering test, not an untouched generalization set.
+
+Run the same pinned VGGT source/checkpoint on exactly five source RGB images per scene. The private input dataset will carry only those 15 images and a manifest, with no reserved image mounted. Fit Sim(3) using **only the first four annotated input centers**, exactly the same gauge information as the prior four-photo run. Report in-sample RMS/forward error for those first four and the fifth pose's residual after the fit. The latter is an input-camera diagnostic, not a reserved-view result.
+
+Carve the same 96³ hull over [-1.5, 1.5] on each axis from the five 400-pixel alpha masks and VGGT poses/intrinsics. Score all eight fixed 800-pixel reserved silhouettes with the same seven-pixel projected-voxel dilation. The primary comparison is five-photo estimated-camera IoU minus the already recorded four-photo estimated-camera IoU, per scene. Reproduce the previous known-camera four/five hull results as a control: drums **0.71268→0.74332**, ficus **0.63321→0.66653**, ship **0.94725→0.95811**. The control separates the extra mask's geometric information from the camera-estimation problem; both effects still interact in the estimated branch.
+
+Report every scene and all reserved views even if the fifth photo worsens the outcome. Do not infer a universal capture rule from these three reused synthetic scenes. The experiment still uses oracle input masks, four annotated input centers for gauge, and annotated reserved cameras for scoring. It does not measure appearance blur, recovered back surfaces, an editable mesh or a real phone workflow.

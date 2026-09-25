@@ -1,0 +1,26 @@
+{
+  "purpose": "Hypothesis-driven paired fifth-photo camera and held-out hull test after four-photo scene failures",
+  "source": "NeRF Synthetic scenes via rishitdagli/nerf-gs-datasets",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "selection_source": "results/view_guidance_policy/report.json fixed_5 IDs selected before the four-view camera result",
+  "scenes": {
+    "drums": [66, 14, 6, 19, 3],
+    "ficus": [35, 17, 59, 36, 71],
+    "ship": [93, 29, 0, 36, 89]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "camera_dataset": "hasnatkhan010/veriview3d-synthetic-fifth-camera-v1",
+  "camera_kernel": "hasnatkhan010/veriview3d-fifth-photo-camera-test",
+  "gauge_fit_ids": "first four input IDs, shared with the prior four-photo run; fifth annotated center excluded from gauge",
+  "camera_diagnostics": ["normalized first-four center RMS", "mean first-four forward error", "fifth-center residual and forward error after the four-center fit"],
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "primary_outcome": "change in mean eight-reserved-view silhouette IoU from four-input estimated-camera hull to five-input estimated-camera hull, separately per scene",
+  "control": "known-camera four-versus-five visual hull with identical masks/grid/rasterization, previously scored in view-guidance policy study",
+  "scope_note": "Scenes were chosen after four-view outcomes were known, but fifth IDs were selected earlier. This is a follow-up, not untouched generalization. The mask and four-center gauge are oracle aids; this is not an end-to-end phone or appearance result."
+}
