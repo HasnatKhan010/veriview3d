@@ -25,7 +25,7 @@ The current evidence is insufficient: the synthetic Lego Gaussian model has a re
 | Does a fifth view help? | Four views versus five views | Same engine and hyperparameters; fifth view preselected before looking at output |
 | Can appearance improve without overfitting? | Current fixed-Gaussian baseline versus one densification/pruning candidate | Same images, poses, 20,000 initial samples, output size, compute cap and evaluation |
 
-The known-camera branch is an **oracle upper bound** when annotations are unavailable at product time. A calibration board gives intrinsics, not ground-truth extrinsics. If reliable real camera poses cannot be obtained, restrict that comparison to a public dataset with annotated poses and report the phone pilot descriptively.
+The known-camera branch is an **oracle reference control** when annotations are unavailable at product time; it is not a guaranteed upper bound for an imperfect renderer and optimization process. A calibration board gives intrinsics, not ground-truth extrinsics. If reliable real camera poses cannot be obtained, restrict that comparison to a public dataset with annotated poses and report the phone pilot descriptively.
 
 ## Results to record for every object and run
 
