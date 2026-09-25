@@ -23,10 +23,16 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
+    scenes = spec["scenes"]
+    if not scenes:
+        raise ValueError("Benchmark must contain at least one scene")
+    view_count = len(next(iter(scenes.values())))
+    if view_count not in (4, 5) or any(len(ids) != view_count for ids in scenes.values()):
+        raise ValueError("Every scene must have the same four or five input views")
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     rows = {}
-    for scene, frame_ids in spec["scenes"].items():
+    for scene, frame_ids in scenes.items():
         if len(frame_ids) not in (4, 5) or len(set(frame_ids)) != len(frame_ids) or set(frame_ids) & set(spec["heldout_ids"]):
             raise ValueError(f"Invalid frozen split for {scene}")
         metadata = json.loads((SOURCE / scene / "transforms_train.json").read_text(encoding="utf-8"))
@@ -47,9 +53,6 @@ def main() -> None:
             })
     manifest = {"spec": spec, "frames": rows, "heldout_images_packaged": False}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    view_count = len(next(iter(spec["scenes"].values())))
-    if any(len(ids) != view_count for ids in spec["scenes"].values()):
-        raise ValueError("Every scene must have the same number of input views")
     (output / "dataset-metadata.json").write_text(json.dumps({
         "title": f"VeriView3D Synthetic {view_count}-View Camera Inputs",
         "id": spec.get("camera_dataset", DATASET_ID),
