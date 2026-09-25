@@ -1,0 +1,169 @@
+{
+  "protocol": "benchmarks/navi_predicted_mask_hull_v1.json",
+  "prompt_mode": "box",
+  "scenes": {
+    "rhino": {
+      "annotated_masks": {
+        "surviving_voxels": 12949,
+        "empty_hull": false,
+        "mean_iou": 0.78288,
+        "per_view": [
+          {
+            "frame_id": 17,
+            "silhouette_iou": 0.7171
+          },
+          {
+            "frame_id": 18,
+            "silhouette_iou": 0.88524
+          },
+          {
+            "frame_id": 23,
+            "silhouette_iou": 0.73196
+          },
+          {
+            "frame_id": 25,
+            "silhouette_iou": 0.69977
+          },
+          {
+            "frame_id": 27,
+            "silhouette_iou": 0.78736
+          },
+          {
+            "frame_id": 28,
+            "silhouette_iou": 0.75481
+          },
+          {
+            "frame_id": 29,
+            "silhouette_iou": 0.76726
+          },
+          {
+            "frame_id": 30,
+            "silhouette_iou": 0.91951
+          }
+        ]
+      },
+      "sam2_box_masks": {
+        "surviving_voxels": 12688,
+        "empty_hull": false,
+        "mean_iou": 0.78458,
+        "per_view": [
+          {
+            "frame_id": 17,
+            "silhouette_iou": 0.71513
+          },
+          {
+            "frame_id": 18,
+            "silhouette_iou": 0.87982
+          },
+          {
+            "frame_id": 23,
+            "silhouette_iou": 0.73674
+          },
+          {
+            "frame_id": 25,
+            "silhouette_iou": 0.70469
+          },
+          {
+            "frame_id": 27,
+            "silhouette_iou": 0.79217
+          },
+          {
+            "frame_id": 28,
+            "silhouette_iou": 0.75851
+          },
+          {
+            "frame_id": 29,
+            "silhouette_iou": 0.77465
+          },
+          {
+            "frame_id": 30,
+            "silhouette_iou": 0.91495
+          }
+        ]
+      },
+      "predicted_minus_annotated_mean_iou": 0.0017
+    },
+    "paperweight": {
+      "annotated_masks": {
+        "surviving_voxels": 24582,
+        "empty_hull": false,
+        "mean_iou": 0.90852,
+        "per_view": [
+          {
+            "frame_id": 10,
+            "silhouette_iou": 0.92556
+          },
+          {
+            "frame_id": 12,
+            "silhouette_iou": 0.82223
+          },
+          {
+            "frame_id": 4,
+            "silhouette_iou": 0.8605
+          },
+          {
+            "frame_id": 7,
+            "silhouette_iou": 0.93425
+          },
+          {
+            "frame_id": 9,
+            "silhouette_iou": 0.93827
+          },
+          {
+            "frame_id": 2,
+            "silhouette_iou": 0.94183
+          },
+          {
+            "frame_id": 19,
+            "silhouette_iou": 0.89091
+          },
+          {
+            "frame_id": 18,
+            "silhouette_iou": 0.95458
+          }
+        ]
+      },
+      "sam2_box_masks": {
+        "surviving_voxels": 21215,
+        "empty_hull": false,
+        "mean_iou": 0.91146,
+        "per_view": [
+          {
+            "frame_id": 10,
+            "silhouette_iou": 0.9253
+          },
+          {
+            "frame_id": 12,
+            "silhouette_iou": 0.829
+          },
+          {
+            "frame_id": 4,
+            "silhouette_iou": 0.86574
+          },
+          {
+            "frame_id": 7,
+            "silhouette_iou": 0.93635
+          },
+          {
+            "frame_id": 9,
+            "silhouette_iou": 0.94008
+          },
+          {
+            "frame_id": 2,
+            "silhouette_iou": 0.94456
+          },
+          {
+            "frame_id": 19,
+            "silhouette_iou": 0.89752
+          },
+          {
+            "frame_id": 18,
+            "silhouette_iou": 0.95312
+          }
+        ]
+      },
+      "predicted_minus_annotated_mean_iou": 0.00294
+    }
+  },
+  "scope": "Controlled mask replacement with oracle cameras and unchanged oracle crops; not end-to-end capture, realistic appearance or independent objects. Freeze before inspecting SAM2 outputs or heldout scores."
+}

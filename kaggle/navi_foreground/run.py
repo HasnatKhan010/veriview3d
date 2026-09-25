@@ -24,6 +24,9 @@ if len(matches) != 1:
     raise ValueError('Expected exactly one foreground input package')
 DATA = matches[0].parent
 manifest = json.loads(matches[0].read_text())
+prompt_mode = manifest.get('prompt_mode', 'center')
+if prompt_mode not in ('center', 'box'):
+    raise ValueError('Unknown prompt mode')
 expected_ids = [('rhino', i) for i in (6, 13, 14, 22)] + [('paperweight', i) for i in (0, 11, 15, 13)]
 if (manifest['schema'] != 'veriview3d.foreground.v1' or
         [(row['scene'], row['frame_id']) for row in manifest['frames']] != expected_ids or
@@ -50,6 +53,8 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor
 
 checkpoint = TEMP / 'sam2.1_hiera_tiny.pt'
 urlretrieve(CHECKPOINT, checkpoint)
+if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != '7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69':
+    raise ValueError('Checkpoint differs from first frozen pilot')
 predictor = SAM2ImagePredictor(build_sam2(CONFIG, str(checkpoint), device='cuda', apply_postprocessing=False),
                                max_hole_area=0, max_sprinkle_area=0)
 torch.cuda.reset_peak_memory_stats(0)
@@ -64,7 +69,13 @@ for row in manifest['frames']:
     beginning = time.perf_counter()
     with torch.inference_mode():
         predictor.set_image(rgb)
-        masks, scores, _ = predictor.predict(point_coords=point, point_labels=np.array([1]), multimask_output=True)
+        if prompt_mode == 'center':
+            masks, scores, _ = predictor.predict(point_coords=point, point_labels=np.array([1]), multimask_output=True)
+        else:
+            box = np.asarray(row['box_xyxy'], dtype=np.float32)
+            if box.shape != (4,) or not np.isfinite(box).all() or not (0 <= box[0] < box[2] < width and 0 <= box[1] < box[3] < height):
+                raise ValueError('Invalid box prompt')
+            masks, scores, _ = predictor.predict(box=box, multimask_output=False)
     torch.cuda.synchronize()
     if not np.isfinite(scores).all() or masks.shape[1:] != (height, width):
         raise ValueError('Invalid predicted mask or score')
@@ -74,11 +85,11 @@ for row in manifest['frames']:
     Image.fromarray(mask.astype(np.uint8) * 255).save(WORK / output_name)
     rows.append({**row, 'mask_file': output_name,
                  'mask_sha256': hashlib.sha256((WORK / output_name).read_bytes()).hexdigest(),
-                 'positive_point_xy': point[0].tolist(), 'candidate_scores': scores.tolist(),
+                 'positive_point_xy': point[0].tolist() if prompt_mode == 'center' else None, 'candidate_scores': scores.tolist(),
                  'chosen_candidate': chosen, 'predicted_iou_score': float(scores[chosen]),
                  'foreground_fraction': float(mask.mean()), 'inference_seconds': round(time.perf_counter() - beginning, 3)})
     print(json.dumps({'scene': row['scene'], 'frame': row['frame_id'], 'predicted_iou': float(scores[chosen])}), flush=True)
-report = {'status': 'ok', 'sam2_source_commit': COMMIT, 'checkpoint_url': CHECKPOINT,
+report = {'status': 'ok', 'prompt_mode': prompt_mode, 'sam2_source_commit': COMMIT, 'checkpoint_url': CHECKPOINT,
           'checkpoint_sha256': hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
           'model_config': CONFIG, 'precision': 'float32', 'reference_masks_used': False,
           'cameras_used': False, 'heldout_images_used': False, 'seed': 2026,

@@ -1,0 +1,21 @@
+{
+  "parent": "benchmarks/navi_foreground_v1.json",
+  "purpose": "Post hoc whole-object box prompt follow-up after the fixed-center failure",
+  "authoring": "Agent visually placed rough boxes on the displayed full RGB photos after reviewing center-prompt results, including one error overlay. No reference mask bounding-box extraction or prompt search. This is exploratory development with prior result knowledge.",
+  "coordinate_system": "xyxy pixels in the unchanged packaged longest-side-1024 RGB image",
+  "boxes": {
+    "rhino_006": [210, 165, 550, 400],
+    "rhino_013": [300, 190, 660, 405],
+    "rhino_014": [315, 170, 645, 520],
+    "rhino_022": [450, 245, 730, 500],
+    "paperweight_000": [285, 185, 695, 510],
+    "paperweight_011": [350, 215, 780, 465],
+    "paperweight_015": [420, 185, 775, 520],
+    "paperweight_013": [415, 180, 775, 550]
+  },
+  "prompt": "one box, no points, multimask_output=False; retain the single returned mask without GT selection",
+  "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "shared_controls": "same eight photos, source/model revision, float32, no postprocessing, local scoring and provisional gate as center baseline",
+  "downstream": "repeat the frozen mask-only hull protocol in benchmarks/navi_predicted_mask_hull_v1.json with these box masks; preserve original center results and all failures",
+  "scope": "Prompt placement and single-mask decoding both change. Prior failure knowledge and reused objects prevent an untouched generalization claim. This tests explicit target selection, not fully automatic segmentation."
+}
