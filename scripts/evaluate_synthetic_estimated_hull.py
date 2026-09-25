@@ -58,6 +58,9 @@ def main() -> None:
         raise ValueError("Source revisions differ")
     if list(spec["scenes"]) != list(camera_report["scenes"]):
         raise ValueError("Camera report scene order differs")
+    camera_variant = spec.get("camera_variant")
+    if camera_variant and camera_variant not in camera_report.get("variants", []):
+        raise ValueError("Camera report does not include requested preprocessing variant")
     if spec["heldout_ids"] != list(HELDOUT_IDS) or (policy and policy["heldout_ids"] != spec["heldout_ids"]):
         raise ValueError("Held-out IDs differ")
     if (spec["grid_size"], spec["input_mask_size"], spec["render_size"], spec["render_splat_size"]) != (
@@ -73,6 +76,7 @@ def main() -> None:
         "protocol": str(args.spec.relative_to(ROOT)) if args.spec.is_relative_to(ROOT) else str(args.spec),
         "source_commit": spec["source_commit"],
         "camera_kernel": spec["camera_report_kernel"],
+        "camera_variant": camera_variant,
         "input_masks": "annotated alpha masks, same four input files in both branches",
         "alignment": spec["gauge"],
         "heldout_images_used_for_fitting": False,
@@ -84,7 +88,7 @@ def main() -> None:
     output = args.output.parent / f"{args.output.name}_gt_focal" if args.gt_focal else args.output
     output.mkdir(parents=True, exist_ok=True)
     for scene, ids in spec["scenes"].items():
-        camera_row = camera_report["scenes"][scene]
+        camera_row = camera_report["scenes"][scene][camera_variant] if camera_variant else camera_report["scenes"][scene]
         if camera_row["status"] != "ok" or camera_row["input_ids"] != ids:
             raise ValueError(f"VGGT input mismatch for {scene}")
         policy_variant = spec.get("policy_variant", "fixed_4")
