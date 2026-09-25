@@ -1,0 +1,16 @@
+{
+  "purpose": "Untouched-object check of the four-photo capture-to-SAM2 box-prompt path",
+  "source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "object_rule": "first multiview scene in v1.0 archive order excluding rhino and paperweight development object IDs",
+  "view_rule": "choose four non-occluded train inputs and eight other non-occluded held-out views by the committed annotation-only max-min camera-center angular rule with lower-ID ties",
+  "prompt_rule": "one rough whole-object box manually placed on each of the four original RGB input photos before viewing masks, predicted masks, reference masks or model output for this object; no retries or prompt edits after first score",
+  "prompt_source": "input RGB only",
+  "gpu_input_exclusions": ["reference masks", "annotated cameras", "held-out photos", "object scans"],
+  "model": "SAM 2.1 Tiny",
+  "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+  "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "prompting": "one box; no points; multimask_output=False; no reference-based candidate selection",
+  "primary_metric": "mean binary mask IoU over all four input photos against local official NAVI masks",
+  "provisional_gate": {"mean_iou_at_least": 0.9, "every_image_iou_at_least": 0.8},
+  "scope": "one new NAVI object selected without image-quality inspection, four manually assisted inputs, mask quality only; not phone-photo or all-category reconstruction validation"
+}
