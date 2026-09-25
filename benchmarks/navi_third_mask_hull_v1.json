@@ -1,0 +1,14 @@
+{
+  "purpose": "Exploratory downstream mask-replacement diagnostic after the third-object SAM2 result",
+  "parent_split": "benchmarks/navi_third_split_v1.json",
+  "parent_segmentation": "evidence/navi_third_foreground_2026-09-25.json",
+  "variants": ["annotated_input_masks", "sam2_box_input_masks"],
+  "shared_input_cameras": "official NAVI annotated poses and intrinsics; translation divided by 100",
+  "preprocessing": "orientation-corrected original full-frame masks resized with nearest interpolation to fit within 512x512, centered with zero padding; same camera transform; no reference-mask crop",
+  "grid_resolution": 128,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "rasterization": "project voxel centers onto 512x512 held-out canvas then fixed 5x5 dilation",
+  "primary_metric": "sam2_box_input_masks minus annotated_input_masks mean silhouette IoU over all eight reserved views",
+  "empty_hull_policy": "score zero silhouette IoU on every held-out view",
+  "scope": "post-segmentation exploratory mask-only comparison with oracle annotated cameras and held-out reference masks; not estimated-camera, photorealistic or real-phone evidence"
+}

@@ -1,0 +1,121 @@
+{
+  "protocol": "benchmarks/navi_third_mask_hull_v1.json",
+  "object_id": "box_multi_door_colored",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "segmentation_gpu_report_sha256": "f76abcb8cc2eb3310aa6dbcaf4b6a1c768a6ccc296b1cd93cb9369f3ee113380",
+  "annotated_cameras_for_both_variants": true,
+  "oracle_masks_for_crop": false,
+  "variants": {
+    "annotated_input_masks": {
+      "surviving_voxels": 186841,
+      "empty_hull": false,
+      "mean_iou": 0.83013,
+      "per_view": [
+        {
+          "frame_id": 17,
+          "silhouette_iou": 0.81654,
+          "reference_mask_sha256": "6cfec297a104e89c6eaccf37514bb7b8926610d35031608cb06d9301378e3563"
+        },
+        {
+          "frame_id": 20,
+          "silhouette_iou": 0.80166,
+          "reference_mask_sha256": "f96e5d6f278cf661e772879169d93ec508f55482b83097809fcf7d26889525ca"
+        },
+        {
+          "frame_id": 18,
+          "silhouette_iou": 0.80947,
+          "reference_mask_sha256": "5f000ca1453e6ca9c19d5ea7958bba4bfd11cbe60c3558be786dc8d13a56383c"
+        },
+        {
+          "frame_id": 1,
+          "silhouette_iou": 0.85297,
+          "reference_mask_sha256": "f91e78d0d50f4b8ef4f50dcce5838c708c7fcb6da62745087062193ef13019e6"
+        },
+        {
+          "frame_id": 7,
+          "silhouette_iou": 0.80044,
+          "reference_mask_sha256": "b63ce95a271b0326ba55126b0a6ddfe7060f849a8d5b0518de5f4b492c796581"
+        },
+        {
+          "frame_id": 23,
+          "silhouette_iou": 0.89579,
+          "reference_mask_sha256": "a649b5f5800f2c985e69e98ff1dd1f7ca340a78cfb4d2b80979f78ba497f0b5d"
+        },
+        {
+          "frame_id": 13,
+          "silhouette_iou": 0.85409,
+          "reference_mask_sha256": "7b87a53ef56289778aefbcadcfb43cd093b3d5e35018a916bb6991aeb8045a4d"
+        },
+        {
+          "frame_id": 19,
+          "silhouette_iou": 0.81006,
+          "reference_mask_sha256": "74c3f380e4c884360fed4973b5fe28cf8f300e913cf06a7cbc8a059177d0a7cb"
+        }
+      ]
+    },
+    "sam2_box_input_masks": {
+      "surviving_voxels": 180344,
+      "empty_hull": false,
+      "mean_iou": 0.84206,
+      "per_view": [
+        {
+          "frame_id": 17,
+          "silhouette_iou": 0.82668,
+          "reference_mask_sha256": "6cfec297a104e89c6eaccf37514bb7b8926610d35031608cb06d9301378e3563"
+        },
+        {
+          "frame_id": 20,
+          "silhouette_iou": 0.81548,
+          "reference_mask_sha256": "f96e5d6f278cf661e772879169d93ec508f55482b83097809fcf7d26889525ca"
+        },
+        {
+          "frame_id": 18,
+          "silhouette_iou": 0.8213,
+          "reference_mask_sha256": "5f000ca1453e6ca9c19d5ea7958bba4bfd11cbe60c3558be786dc8d13a56383c"
+        },
+        {
+          "frame_id": 1,
+          "silhouette_iou": 0.87094,
+          "reference_mask_sha256": "f91e78d0d50f4b8ef4f50dcce5838c708c7fcb6da62745087062193ef13019e6"
+        },
+        {
+          "frame_id": 7,
+          "silhouette_iou": 0.81088,
+          "reference_mask_sha256": "b63ce95a271b0326ba55126b0a6ddfe7060f849a8d5b0518de5f4b492c796581"
+        },
+        {
+          "frame_id": 23,
+          "silhouette_iou": 0.90901,
+          "reference_mask_sha256": "a649b5f5800f2c985e69e98ff1dd1f7ca340a78cfb4d2b80979f78ba497f0b5d"
+        },
+        {
+          "frame_id": 13,
+          "silhouette_iou": 0.86056,
+          "reference_mask_sha256": "7b87a53ef56289778aefbcadcfb43cd093b3d5e35018a916bb6991aeb8045a4d"
+        },
+        {
+          "frame_id": 19,
+          "silhouette_iou": 0.82161,
+          "reference_mask_sha256": "74c3f380e4c884360fed4973b5fe28cf8f300e913cf06a7cbc8a059177d0a7cb"
+        }
+      ]
+    }
+  },
+  "predicted_minus_annotated_mean_iou": 0.01193,
+  "scope": "post-segmentation exploratory mask-only comparison with oracle annotated cameras and held-out reference masks; not estimated-camera, photorealistic or real-phone evidence"
+}
