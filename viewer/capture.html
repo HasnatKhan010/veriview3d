@@ -65,6 +65,11 @@
         <div class="row"><button id="save-box" type="button" disabled>Save object box</button><button id="cancel-box" type="button">Cancel</button></div>
       </div>
     </section>
+    <section class="card">
+      <h2>3 · Download the private mask input</h2>
+      <button id="export" type="button" disabled>Download segmentation package</button>
+      <p>The ZIP contains your photos and object boxes. Keep it private. A separate GPU job can turn the boxes into masks; this download does not create a 3D model.</p>
+    </section>
     <div class="row"><button id="delete" class="danger" type="button" disabled>Delete session and photos</button><a class="link" href="/viewer/">Open 3D viewer</a></div>
   </main>
   <script>
@@ -76,6 +81,7 @@
     const nextStep = document.querySelector("#next-step");
     const photoList = document.querySelector("#photos");
     const remove = document.querySelector("#delete");
+    const exportButton = document.querySelector("#export");
     const create = document.querySelector("#new");
     const boxEditor = document.querySelector("#box-editor");
     const boxTitle = document.querySelector("#box-title");
@@ -86,6 +92,7 @@
     let sessionId = null;
     let busy = false;
     let photoCount = 0;
+    let exportReady = false;
     let boxPhoto = null;
     let boxImage = null;
     let boxCoordinates = null;
@@ -97,6 +104,7 @@
       fileInput.disabled = busy || !sessionId || photoCount >= 5;
       upload.disabled = busy || !sessionId || photoCount >= 5 || !fileInput.files.length;
       remove.disabled = busy || !sessionId;
+      exportButton.disabled = busy || !sessionId || !exportReady;
       for (const item of photoList.children) {
         const input = item.querySelector(".replacement");
         input.disabled = busy;
@@ -187,6 +195,7 @@
     });
     function render(report) {
       photoCount = report.photo_count;
+      exportReady = (photoCount === 4 || photoCount === 5) && report.photos.every(photo => !!photo.box);
       summary.textContent = `${report.photo_count}/5 photos · ${report.status.replaceAll("_", " ")}`;
       nextStep.textContent = report.next_step;
       photoList.replaceChildren();
@@ -303,6 +312,28 @@
         catch (refreshError) { message(`${error.message} Could not refresh the report: ${refreshError.message}`, true); }
       } finally { setBusy(false); }
     });
+    exportButton.addEventListener("click", async () => {
+      if (busy || !sessionId || !exportReady) return;
+      setBusy(true);
+      try {
+        const response = await fetch(`/api/sessions/${sessionId}/foreground-package`);
+        if (!response.ok) {
+          const body = await response.json();
+          throw new Error(body.error || `HTTP ${response.status}`);
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "veriview3d-foreground.zip";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        message("Private segmentation package downloaded. Keep the photos in the ZIP private.");
+      } catch (error) { message(error.message, true); }
+      finally { setBusy(false); }
+    });
     remove.addEventListener("click", async () => {
       if (!sessionId || busy) return;
       closeBoxEditor();
@@ -311,6 +342,7 @@
         await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
         sessionId = null;
         photoCount = 0;
+        exportReady = false;
         sessionLabel.textContent = "";
         fileInput.value = "";
         fileInput.disabled = true;
