@@ -7,18 +7,21 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import traceback
 from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from veriview3d.session_store import CaptureSessionStore, MAX_IMAGE_BYTES  # noqa: E402
+from veriview3d.capture_package import build_foreground_package  # noqa: E402
 
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
 session_path = re.compile(r"^/api/sessions/([0-9a-f]{32})(?:/photos)?$")
 session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$")
 session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
+session_package_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/foreground-package$")
 static_files = {
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
@@ -174,6 +177,31 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
             return
         match = session_path.fullmatch(route)
+        package_match = session_package_path.fullmatch(route)
+        if package_match:
+            temporary_dir = ROOT / "results" / "export_temp"
+            temporary_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(prefix="capture_", suffix=".zip", dir=temporary_dir,
+                                             delete=False) as temporary:
+                package_path = Path(temporary.name)
+            try:
+                try:
+                    build_foreground_package(store, package_match.group(1), package_path)
+                except Exception as error:
+                    return self._error(error)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(package_path.stat().st_size))
+                self.send_header("Content-Disposition", 'attachment; filename="veriview3d-foreground.zip"')
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                with package_path.open("rb") as stream:
+                    while chunk := stream.read(64 * 1024):
+                        self.wfile.write(chunk)
+                return
+            finally:
+                package_path.unlink(missing_ok=True)
         photo_match = session_photo_path.fullmatch(route)
         if photo_match:
             try:
