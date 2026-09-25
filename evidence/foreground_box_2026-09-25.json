@@ -1,0 +1,107 @@
+{
+  "protocol": "benchmarks/navi_foreground_boxes_v1.json",
+  "prompt_mode": "box",
+  "gpu_report_sha256": "ae55eaf8622c06e0dc3aa82f6f11c86e68460998f70bfc37fda22864d0ec8727",
+  "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "frames": [
+    {
+      "scene": "rhino",
+      "frame_id": 6,
+      "iou": 0.955168,
+      "precision": 0.98393,
+      "recall": 0.970305,
+      "predicted_iou_score": 0.9794570803642273,
+      "predicted_area_fraction": 0.049534,
+      "center_inside_reference": false,
+      "reference_mask_sha256": "72198e0f0a8e3457a95629e6dab983967f1a8ae25869e9169bbd5211db4d4ca0"
+    },
+    {
+      "scene": "rhino",
+      "frame_id": 13,
+      "iou": 0.972785,
+      "precision": 0.993663,
+      "recall": 0.978857,
+      "predicted_iou_score": 0.9770300388336182,
+      "predicted_area_fraction": 0.049767,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "85891b236b340763833285e3701806cd7955f31da23914580febd6aa8d607593"
+    },
+    {
+      "scene": "rhino",
+      "frame_id": 14,
+      "iou": 0.974498,
+      "precision": 0.988387,
+      "recall": 0.985785,
+      "predicted_iou_score": 0.9839587211608887,
+      "predicted_area_fraction": 0.05683,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "a50ee75f239bbac6b90fae6d2c69a164b4de1e7a64d8141b37b6690b4c35c60d"
+    },
+    {
+      "scene": "rhino",
+      "frame_id": 22,
+      "iou": 0.959116,
+      "precision": 0.985225,
+      "recall": 0.973113,
+      "predicted_iou_score": 0.9789807200431824,
+      "predicted_area_fraction": 0.030036,
+      "center_inside_reference": false,
+      "reference_mask_sha256": "0c1a9feabbd03bdba4257a93aac8e695c63fca015706a7ed7a7db5a859c4b385"
+    },
+    {
+      "scene": "paperweight",
+      "frame_id": 0,
+      "iou": 0.969083,
+      "precision": 0.996646,
+      "recall": 0.972253,
+      "predicted_iou_score": 0.9827162027359009,
+      "predicted_area_fraction": 0.10612,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "8fe0e7f2e1e852078b4302a367ae02775d60bcb90ae50177341d0539672a00a0"
+    },
+    {
+      "scene": "paperweight",
+      "frame_id": 11,
+      "iou": 0.969132,
+      "precision": 0.99476,
+      "recall": 0.974105,
+      "predicted_iou_score": 0.9711127877235413,
+      "predicted_area_fraction": 0.088468,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "d3ac088ade36156884207cb36acc8dae373cf33458b4fcd100ce542d02f5e236"
+    },
+    {
+      "scene": "paperweight",
+      "frame_id": 15,
+      "iou": 0.931644,
+      "precision": 0.99833,
+      "recall": 0.933098,
+      "predicted_iou_score": 0.9592950344085693,
+      "predicted_area_fraction": 0.085699,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "bc39a5af5a88165fcd900749c6681dc59b171cf9292138851668e05bcd45ec90"
+    },
+    {
+      "scene": "paperweight",
+      "frame_id": 13,
+      "iou": 0.976472,
+      "precision": 0.996646,
+      "recall": 0.979691,
+      "predicted_iou_score": 0.9794767498970032,
+      "predicted_area_fraction": 0.099318,
+      "center_inside_reference": true,
+      "reference_mask_sha256": "1c95773d96f08901548c5b541a9ec61763b79a3475aec7cc162affd8aafb4457"
+    }
+  ],
+  "mean_iou": 0.963487,
+  "minimum_iou": 0.931644,
+  "per_scene_mean_iou": {
+    "rhino": 0.965392,
+    "paperweight": 0.961583
+  },
+  "gate_passed": true,
+  "gpu": "Tesla T4",
+  "total_seconds": 21.841,
+  "peak_pytorch_allocated_vram_gb": 0.584,
+  "scope": "Prompt placement and single-mask decoding both change. Prior failure knowledge and reused objects prevent an untouched generalization claim. This tests explicit target selection, not fully automatic segmentation."
+}
