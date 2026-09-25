@@ -27,6 +27,8 @@ The browser capture page now gives specific provisional retake advice and lets a
 
 The page also lets the student [draw one rough object box per photo](./CAPTURE_OBJECT_BOX.md). Each box is tied to the exact stored photo version, and a retake clears it. These are manual prompts for future segmentation, not masks or a working reconstruction pipeline.
 
+The private [capture-to-foreground package](./CAPTURE_SEGMENTATION_PACKAGE.md) exports four or five photo/box pairs for a pinned SAM 2.1 Tiny cloud job. On four reused NAVI rhino development photos, the real T4 run returned four masks with **0.964 mean IoU** against locally held official masks. This verifies the package-to-mask path for that object; new-object, real-phone and downstream 3D validation remain open.
+
 Session uploads now apply phone EXIF rotation/mirroring before saving 8-bit PNGs, so a portrait JPEG is checked in its displayed orientation. The normalized session copy drops other EXIF fields; keep phone model, focal setting and calibration notes in the private capture log. High-bit-depth images are rejected instead of silently truncating them.
 
 The capture checker is an early quality gate, not a complete 3D reconstruction system. Its thresholds are provisional and must be calibrated on the pilot dataset. It needs `numpy` and `opencv-python`.
