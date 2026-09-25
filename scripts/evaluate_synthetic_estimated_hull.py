@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from benchmark_view_guidance import (  # noqa: E402
     GRID_SIZE, HELDOUT_IDS, IMAGE_SIZE, INPUT_SIZE, SPLAT_SIZE,
     load_mask, opencv_world_to_camera, project, score_selection,
+    directions, select_fixed, select_start,
 )
 from evaluate_visual_hull import project_opencv  # noqa: E402
 
@@ -43,17 +44,21 @@ def fit_similarity(predicted: np.ndarray, target: np.ndarray) -> tuple:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gt-focal", action="store_true", help="post hoc oracle-focal diagnostic, saved separately")
+    parser.add_argument("--spec", type=Path, default=SPEC)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--recompute-policy", action="store_true",
+                        help="verify frozen input IDs from the selection rule when no policy report exists")
     args = parser.parse_args()
-    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    spec = json.loads(args.spec.read_text(encoding="utf-8"))
     camera_report = json.loads((ROOT / spec["camera_report"]).read_text(encoding="utf-8"))
-    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    policy = None if args.recompute_policy else json.loads(POLICY.read_text(encoding="utf-8"))
     if camera_report["overall_status"] != "ok" or camera_report["heldout_images_used"]:
         raise ValueError("Camera report is incomplete or used reserved images")
-    if camera_report["source_commit"] != spec["source_commit"] or policy["dataset_commit"] != spec["source_commit"]:
+    if camera_report["source_commit"] != spec["source_commit"] or (policy and policy["dataset_commit"] != spec["source_commit"]):
         raise ValueError("Source revisions differ")
     if list(spec["scenes"]) != list(camera_report["scenes"]):
         raise ValueError("Camera report scene order differs")
-    if spec["heldout_ids"] != list(HELDOUT_IDS) or policy["heldout_ids"] != spec["heldout_ids"]:
+    if spec["heldout_ids"] != list(HELDOUT_IDS) or (policy and policy["heldout_ids"] != spec["heldout_ids"]):
         raise ValueError("Held-out IDs differ")
     if (spec["grid_size"], spec["input_mask_size"], spec["render_size"], spec["render_splat_size"]) != (
         GRID_SIZE, INPUT_SIZE, IMAGE_SIZE, SPLAT_SIZE
@@ -65,7 +70,7 @@ def main() -> None:
     axis = np.linspace(lower, upper, GRID_SIZE, dtype=np.float32)
     grid = np.stack(np.meshgrid(axis, axis, axis, indexing="ij"), axis=-1).reshape(-1, 3)
     result = {
-        "protocol": "benchmarks/synthetic_estimated_hull_v1.json",
+        "protocol": str(args.spec.relative_to(ROOT)) if args.spec.is_relative_to(ROOT) else str(args.spec),
         "source_commit": spec["source_commit"],
         "camera_kernel": spec["camera_report_kernel"],
         "input_masks": "annotated alpha masks, same four input files in both branches",
@@ -76,20 +81,22 @@ def main() -> None:
         "caveat": spec["caveat"],
         "scenes": {},
     }
-    output = OUTPUT.parent / "estimated_hull_gt_focal_v1" if args.gt_focal else OUTPUT
+    output = args.output.parent / f"{args.output.name}_gt_focal" if args.gt_focal else args.output
     output.mkdir(parents=True, exist_ok=True)
     for scene, ids in spec["scenes"].items():
         camera_row = camera_report["scenes"][scene]
         if camera_row["status"] != "ok" or camera_row["input_ids"] != ids:
             raise ValueError(f"VGGT input mismatch for {scene}")
-        original = policy["scenes"][scene]["fixed_4"]
-        if original["selected_ids"] != ids or original["status"] != "ok":
+        original = policy["scenes"][scene]["fixed_4"] if policy else None
+        if original and (original["selected_ids"] != ids or original["status"] != "ok"):
             raise ValueError(f"Original policy mismatch for {scene}")
         metadata = json.loads((ROOT / "data" / "nerf_synthetic_policy" / scene / "transforms_train.json").read_text(encoding="utf-8"))
         poses = {
             int(Path(frame["file_path"]).name.split("_")[-1]): np.asarray(frame["transform_matrix"], dtype=np.float64)
             for frame in metadata["frames"]
         }
+        if args.recompute_policy and select_fixed(directions(poses), 4, select_start(directions(poses))) != ids:
+            raise ValueError(f"Frozen selection rule did not reproduce for {scene}")
         if not set(ids + spec["heldout_ids"]).issubset(poses):
             raise ValueError(f"Missing frozen frames for {scene}")
         focal = IMAGE_SIZE / (2 * math.tan(metadata["camera_angle_x"] / 2))
@@ -109,7 +116,7 @@ def main() -> None:
                 raise ValueError(f"Camera convention check failed for {scene} frame {frame_id}: {mismatch} mismatched pixel/validity values of {len(probe)} probes")
         references = {frame_id: load_mask(scene, frame_id, IMAGE_SIZE) for frame_id in HELDOUT_IDS}
         annotated = score_selection(scene, poses, focal, ids, references, grid)
-        if annotated["mean_iou"] != original["mean_iou"] or annotated["heldout_iou"] != original["heldout_iou"]:
+        if original and (annotated["mean_iou"] != original["mean_iou"] or annotated["heldout_iou"] != original["heldout_iou"]):
             raise ValueError(f"Annotated-camera baseline did not reproduce for {scene}")
 
         extrinsics = np.asarray(camera_row["predicted_world_to_camera_opencv"], dtype=np.float64)

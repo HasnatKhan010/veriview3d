@@ -2,7 +2,7 @@
 
 **Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
 
-**Status:** proposal plus early feasibility trials (24 September 2026). No final reconstruction-quality claim is made yet.
+**Status:** proposal plus early feasibility trials (25 September 2026). No final reconstruction-quality claim is made yet.
 
 Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
@@ -28,6 +28,8 @@ For cloud hardware, upload [notebooks/00_compute_probe.ipynb](./notebooks/00_com
 Direct private Kaggle trials and measured results are documented in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
 A new three-category public-scene pilot on drums, ficus and ship is recorded in [SYNTHETIC_CAMERA_TRANSFER.md](./SYNTHETIC_CAMERA_TRANSFER.md). Input-only ORB/SIFT overlap diagnostics, four-input VGGT cameras, and a frozen held-out visual-hull comparison are complete. With estimated input cameras, eight-view silhouette IoU was 0.702/0.430/0.937 versus 0.713/0.633/0.947 with annotated cameras. Ficus is a clear failure case for this mask-based shape proxy; photorealistic 3D and phone-photo validation remain open.
+
+An [exploratory replication](./SYNTHETIC_CAMERA_EXTENSION.md) adds chair, hotdog and mic with the same four-input camera and eight-view hull protocol. Estimated-camera IoU was **0.852/0.893/0.460** versus **0.869/0.963/0.817** with annotated cameras. All 24 reserved views lost silhouette IoU. These three scenes were used earlier for viewpoint-policy development; this extension is not an untouched final test.
 
 A matched Gaussian appearance trial has now scored all eight reserved views of each scene. Annotated versus VGGT input cameras gave **17.61→16.75 dB** PSNR on drums, **19.76→14.48 dB** on ficus and **16.64→14.79 dB** on ship. All 24 paired held-out views declined in both PSNR and silhouette IoU. The annotated-camera previews also show blur and missing thin detail; these are research baselines, not finished assets. Source photos and all-view comparisons are kept in ignored local/private storage.
 

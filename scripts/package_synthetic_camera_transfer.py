@@ -1,7 +1,8 @@
-"""Package exactly 12 frozen synthetic inputs for a private Kaggle camera test."""
+"""Package frozen four-input synthetic scenes for a private Kaggle camera test."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -17,8 +18,13 @@ DATASET_ID = "hasnatkhan010/veriview3d-synthetic-camera-transfer-v1"
 
 
 def main() -> None:
-    spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", type=Path, default=SPEC)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    args = parser.parse_args()
+    spec = json.loads(args.spec.read_text(encoding="utf-8"))
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     rows = {}
     for scene, frame_ids in spec["scenes"].items():
         if len(frame_ids) != 4 or len(set(frame_ids)) != 4 or set(frame_ids) & set(spec["heldout_ids"]):
@@ -31,7 +37,7 @@ def main() -> None:
             with Image.open(source) as image:
                 if image.size != (800, 800) or image.mode != "RGBA":
                     raise ValueError(f"Unexpected synthetic image {source}")
-            destination = OUTPUT / f"{scene}_{frame_id:03}.png"
+            destination = output / f"{scene}_{frame_id:03}.png"
             shutil.copyfile(source, destination)
             rows[scene].append({
                 "frame_id": frame_id,
@@ -40,15 +46,15 @@ def main() -> None:
                 "camera_to_world_opengl": by_id[frame_id]["transform_matrix"],
             })
     manifest = {"spec": spec, "frames": rows, "heldout_images_packaged": False}
-    (OUTPUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    (OUTPUT / "dataset-metadata.json").write_text(json.dumps({
-        "title": "VeriView3D Synthetic Three-Category Camera Inputs",
-        "id": DATASET_ID,
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (output / "dataset-metadata.json").write_text(json.dumps({
+        "title": "VeriView3D Synthetic Four-View Camera Inputs",
+        "id": spec.get("camera_dataset", DATASET_ID),
         "licenses": [{"name": "unknown"}],
-        "description": "Private research-only four inputs each from drums, ficus and ship. No held-out images. Source: pinned NeRF Synthetic mirror listed in manifest.",
+        "description": f"Private research-only four inputs each from {', '.join(rows)}. No held-out images. Source: pinned NeRF Synthetic mirror listed in manifest.",
     }, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"scenes": list(rows), "input_images": sum(map(len, rows.values())),
-                      "heldout_images_packaged": False, "destination": str(OUTPUT)}, indent=2))
+                      "heldout_images_packaged": False, "destination": str(output)}, indent=2))
 
 
 if __name__ == "__main__":

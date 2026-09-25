@@ -1,11 +1,11 @@
 # Public-image coverage and remaining validation
 
-Checked 24 September 2026. This is the experiment inventory for a two-student BSCS FYP. Public benchmark images are sufficient for the current engineering and algorithm comparisons; no student phone photographs are needed to run the next benchmark. The target product remains a moving-phone capture workflow, which requires a later, separately consented phone-photo validation.
+Checked 25 September 2026. This is the experiment inventory for a two-student BSCS FYP. Public benchmark images are sufficient for the current engineering and algorithm comparisons; no student phone photographs are needed to run the next benchmark. The target product remains a moving-phone capture workflow, which requires a later, separately consented phone-photo validation.
 
 | Source and local experiment | Image/scene type | What has actually been measured | What remains open |
 |---|---|---|---|
 | [NeRF Synthetic](https://www.matthewtancik.com/nerf) Lego, via pinned mirror | Rendered, opaque, detailed toy; known cameras | Four-view VGGT feasibility, known/estimated camera contrast, point and Gaussian baselines, eight held-out renders | Synthetic evidence cannot establish phone-photo performance or true object geometry |
-| NeRF Synthetic chair, hotdog, mic, drums, ficus, ship | Six distinct rendered scene categories and materials | Frozen four/five-view known-camera visual-hull selection study; drums, ficus and ship input-only ORB/SIFT diagnostics, VGGT pose fits, held-out hull and matched Gaussian appearance scores | Reliable ficus cameras and high-fidelity appearance, especially thin structure and specular texture |
+| NeRF Synthetic chair, hotdog, mic, drums, ficus, ship | Six distinct rendered scene categories and materials | Frozen four/five-view known-camera visual-hull selection study; all six scenes now have input-only ORB, VGGT camera fits and held-out annotated-versus-estimated hull scores; drums, ficus and ship also have matched Gaussian appearance scores | Real-object camera transfer and high-fidelity appearance, especially thin structure and specular texture |
 | [NAVI](https://github.com/google/navi) African black rhino | Real fixed object, moving camera, masks and annotated poses | Four input/eight held-out known-camera and estimated-camera Gaussian trials; a generative mesh trial; blur diagnostics | More real objects and a calibrated phone capture; current one-object result does not generalize |
 | [CO3D](https://github.com/facebookresearch/co3d) apple | Real handheld/object sequence with camera annotations | Four-photo VGGT partial point-cloud pilot | Held-out render/shape result and category replication |
 | [THU-MVS](https://www.aoki.ecei.tohoku.ac.jp/mvs/) Dog | Real turntable object with scan | Four-photo point-cloud and mask diagnostics | Moving-phone transfer; turntable capture differs from the intended user workflow |
@@ -14,7 +14,7 @@ The evaluation set is deliberately varied in **appearance, geometry and capture 
 
 ## Immediate benchmark gate
 
-1. Diagnose the ficus camera/shape loss using **input-only** evidence or separately labeled oracle ablations. The completed Gaussian appearance trial confirms a severe ficus loss under estimated cameras and visible blur even under annotated cameras. Improve camera reliability and the appearance/surface backend on development scenes before another frozen evaluation.
+1. Diagnose severe ficus and mic camera/shape losses using **input-only** evidence or separately labeled oracle ablations. The six-scene hull replication found losses in every scene, including hotdog despite a small in-sample pose fit error. Improve camera reliability and the appearance/surface backend on development scenes before another frozen evaluation.
 2. Expand the real-object benchmark beyond one NAVI object, with fixed capture IDs, held-out views and category-level failure reporting. Pick objects from an official source whose image and model terms permit the intended private experiment.
 3. Once the public benchmark is stable, photograph ordinary student-owned rigid objects with consent and varied phones. Test capture instructions, overlap checks, camera calibration and full end-to-end reconstruction without annotated camera poses. This final gate is necessary for the user-facing claim.
 
