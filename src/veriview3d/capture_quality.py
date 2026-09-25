@@ -28,7 +28,30 @@ class PhotoReport:
     warnings: tuple[str, ...]
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        result = asdict(self)
+        result["actions"] = actions_for_warnings(self.warnings)
+        return result
+
+
+def actions_for_warnings(warnings: tuple[str, ...]) -> list[str]:
+    """Turn provisional detector flags into specific, honest retake advice."""
+    actions = []
+    for warning in warnings:
+        if warning == "low_resolution":
+            actions.append("Retake at the camera's full photo resolution; avoid digital zoom.")
+        elif warning == "subject_too_small_or_mask_empty":
+            actions.append("Move closer to the object or correct its foreground mask.")
+        elif warning == "possible_blur_or_low_texture":
+            actions.append("Hold the camera steady and check visible detail; a plain surface can trigger this warning even when sharp.")
+        elif warning == "large_dark_region":
+            actions.append("Add even light or reduce backlighting, then retake.")
+        elif warning == "large_bright_region":
+            actions.append("Avoid glare or lower exposure, then retake.")
+        elif warning.startswith("visually_similar_to_photo_"):
+            actions.append("Try a clearly different angle while keeping part of the same object surface visible; background similarity can also trigger this warning.")
+        else:
+            actions.append(f"Review the {warning.replace('_', ' ')} warning before using this photo.")
+    return actions or ["Keep this photo for now; full 3D coverage has not been checked."]
 
 
 def _read_image(path: Path) -> np.ndarray:
@@ -116,13 +139,22 @@ def assess_photos(paths: list[Path], *, allow_partial: bool = False) -> dict:
         )
         hashes.append(photo_hash)
 
+    status = (
+        "awaiting_more_photos" if len(reports) < 4 else
+        "review" if any(photo.warnings for photo in reports) else "provisionally_accepted"
+    )
+    next_step = (
+        f"Add at least {4 - len(reports)} more photo(s) from different angles while the object stays still."
+        if status == "awaiting_more_photos" else
+        "Review the flagged photos and replace any poor capture before trying reconstruction. These checks are provisional."
+        if status == "review" else
+        "Basic image checks pass. Camera coverage and reconstruction quality still need a separate check."
+    )
     return {
-        "status": (
-            "awaiting_more_photos" if len(reports) < 4 else
-            "review" if any(photo.warnings for photo in reports) else "provisionally_accepted"
-        ),
+        "status": status,
         "photo_count": len(reports),
         "photos": [photo.to_dict() for photo in reports],
+        "next_step": next_step,
         "limitations": [
             "The checker does not verify that photos show the same subject.",
             "The checker does not measure camera overlap or 3D coverage.",

@@ -9,8 +9,8 @@ from PIL import Image, ImageOps
 from veriview3d.session_store import CaptureSessionStore
 
 
-def _png_bytes() -> bytes:
-    image = np.full((32, 32, 3), 127, np.uint8)
+def _png_bytes(value: int = 127) -> bytes:
+    image = np.full((32, 32, 3), value, np.uint8)
     ok, encoded = cv2.imencode(".png", image)
     assert ok
     return encoded.tobytes()
@@ -24,6 +24,9 @@ def test_session_stores_at_most_five_normalized_photos_and_deletes(tmp_path: Pat
     assert [path.name for path in paths] == [f"photo_{i}.png" for i in range(1, 6)]
     with pytest.raises(ValueError, match="five photos"):
         store.add_photo(session_id, _png_bytes())
+    store.replace_photo(session_id, 5, _png_bytes(210))
+    assert len(store.photos(session_id)) == 5
+    assert int(cv2.imread(str(paths[-1]))[0, 0, 0]) == 210
     store.delete(session_id)
     with pytest.raises(FileNotFoundError):
         store.photos(session_id)
@@ -37,6 +40,29 @@ def test_session_rejects_invalid_image_and_path_traversal(tmp_path: Path) -> Non
     assert store.photos(session_id) == []
     with pytest.raises(ValueError, match="Invalid session ID"):
         store.photos("../other")
+
+
+def test_replacing_one_photo_preserves_order_and_original_on_failure(tmp_path: Path) -> None:
+    store = CaptureSessionStore(tmp_path / "sessions")
+    session_id = store.create()
+    first = store.add_photo(session_id, _png_bytes(40))
+    second = store.add_photo(session_id, _png_bytes(120))
+    before = first.read_bytes()
+    with pytest.raises(ValueError, match="readable image"):
+        store.replace_photo(session_id, 1, b"broken image")
+    assert first.read_bytes() == before
+    with pytest.raises(ValueError, match="between 1 and 5"):
+        store.replace_photo(session_id, 0, _png_bytes())
+    with pytest.raises(FileNotFoundError, match="not found"):
+        store.replace_photo(session_id, 3, _png_bytes())
+
+    replaced = store.replace_photo(session_id, 1, _png_bytes(220))
+    assert replaced == first
+    assert [path.name for path in store.photos(session_id)] == ["photo_1.png", "photo_2.png"]
+    assert int(cv2.imread(str(first))[0, 0, 0]) == 220
+    assert int(cv2.imread(str(second))[0, 0, 0]) == 120
+    assert not list(first.parent.glob("*.tmp"))
+    store.delete(session_id)
 
 
 def test_session_reports_awaiting_more_photos(tmp_path: Path) -> None:

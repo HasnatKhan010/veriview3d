@@ -17,6 +17,7 @@ from veriview3d.session_store import CaptureSessionStore, MAX_IMAGE_BYTES  # noq
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
 session_path = re.compile(r"^/api/sessions/([0-9a-f]{32})(?:/photos)?$")
+session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$")
 static_files = {
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
@@ -113,6 +114,15 @@ class Handler(BaseHTTPRequestHandler):
             code = 500
         self._json(code, {"error": str(error) if code != 500 else "Internal server error"})
 
+    def _photo_body(self) -> bytes:
+        length = int(self.headers.get("Content-Length", "-1"))
+        if not 0 < length <= MAX_IMAGE_BYTES:
+            raise ValueError("Photo body must be nonempty and at most 15 MB")
+        data = self.rfile.read(length)
+        if len(data) != length:
+            raise ValueError("Incomplete photo upload")
+        return data
+
     def do_GET(self) -> None:
         if not self._allowed_origin():
             return
@@ -179,14 +189,20 @@ class Handler(BaseHTTPRequestHandler):
         if not match or not self.path.endswith("/photos"):
             return self._json(404, {"error": "Route not found"})
         try:
-            length = int(self.headers.get("Content-Length", "-1"))
-            if not 0 < length <= MAX_IMAGE_BYTES:
-                raise ValueError("Photo body must be nonempty and at most 15 MB")
-            data = self.rfile.read(length)
-            if len(data) != length:
-                raise ValueError("Incomplete photo upload")
-            saved = store.add_photo(match.group(1), data)
+            saved = store.add_photo(match.group(1), self._photo_body())
             self._json(201, {"saved": saved.name, "quality": store.quality_report(match.group(1))})
+        except Exception as error:
+            self._error(error)
+
+    def do_PUT(self) -> None:
+        if not self._allowed_origin():
+            return
+        match = session_photo_path.fullmatch(urlsplit(self.path).path)
+        if not match:
+            return self._json(404, {"error": "Route not found"})
+        try:
+            saved = store.replace_photo(match.group(1), int(match.group(2)), self._photo_body())
+            self._json(200, {"replaced": saved.name, "quality": store.quality_report(match.group(1))})
         except Exception as error:
             self._error(error)
 
