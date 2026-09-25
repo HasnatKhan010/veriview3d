@@ -47,6 +47,8 @@ The [CO3D apple eight-view extension](./CO3D_APPLE_EXTENSION.md) checks the exis
 
 The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
 
+A [second NAVI real-object check](./NAVI_SECOND_BENCHMARK.md) uses a decorative flower paperweight selected by source archive order, then freezes four input and eight reserved views from camera metadata only. Its four-mask hull scored **0.909** heldout IoU with annotated cameras versus **0.733** with VGGT cameras, a decline on all eight views. It adds one category of evidence, while still using oracle masks and input-center alignment rather than an end-to-end phone workflow.
+
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
