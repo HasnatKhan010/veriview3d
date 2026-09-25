@@ -1,4 +1,5 @@
 """Controlled replacement of input masks; cameras and evaluation stay frozen."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -14,21 +15,27 @@ from evaluate_navi_hull import carve, project
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--box-prompts', action='store_true')
+    args = parser.parse_args()
     spec = json.loads((ROOT / 'benchmarks/navi_predicted_mask_hull_v1.json').read_text())
-    prediction_root = ROOT / 'results/navi_foreground/gpu_v1'
+    prediction_root = ROOT / ('results/navi_foreground_box/gpu_v1' if args.box_prompts else 'results/navi_foreground/gpu_v1')
     run = json.loads((prediction_root / 'foreground_report.json').read_text())
     if run['status'] != 'ok' or run['reference_masks_used'] or run['heldout_images_used']:
         raise ValueError('Segmentation job failed or used reference data')
     # The foreground scorer checks source/prompt/model provenance before this job.
-    segmentation = json.loads((ROOT / 'results/navi_foreground/evaluation.json').read_text())
+    segmentation = json.loads((ROOT / ('results/navi_foreground_box/evaluation.json' if args.box_prompts else 'results/navi_foreground/evaluation.json')).read_text())
     if segmentation['gpu_report_sha256'] != hashlib.sha256((prediction_root / 'foreground_report.json').read_bytes()).hexdigest():
         raise ValueError('Mask report changed after segmentation scoring')
     predictions = {(row['scene'], row['frame_id']): row for row in run['frames']}
     axis = np.linspace(*spec['grid_bounds_each_axis'], spec['grid_resolution'], dtype=np.float32)
     grid = np.stack(np.meshgrid(axis, axis, axis, indexing='ij'), axis=-1).reshape(-1, 3)
-    output = ROOT / 'results/navi_foreground/hull_v1'
+    if segmentation.get('prompt_mode', 'center') != ('box' if args.box_prompts else 'center'):
+        raise ValueError('Scored prompt mode differs')
+    output = ROOT / ('results/navi_foreground_box/hull_v1' if args.box_prompts else 'results/navi_foreground/hull_v1')
     output.mkdir(parents=True, exist_ok=True)
-    report = {'protocol': 'benchmarks/navi_predicted_mask_hull_v1.json', 'scenes': {}, 'scope': spec['scope']}
+    report = {'protocol': 'benchmarks/navi_predicted_mask_hull_v1.json',
+              'prompt_mode': 'box' if args.box_prompts else 'center', 'scenes': {}, 'scope': spec['scope']}
     size = spec['prepared_size']
     for scene, config in spec['scenes'].items():
         prepared = ROOT / config['prepared_directory']
@@ -50,7 +57,8 @@ def main() -> None:
                 return np.asarray(image) > 127
 
         variants = {}
-        for variant in spec['variants']:
+        predicted_key = 'sam2_box_masks' if args.box_prompts else 'sam2_center_masks'
+        for variant in ('annotated_masks', predicted_key):
             inputs = []
             for frame in config['input_ids']:
                 if variant == 'annotated_masks':
@@ -82,7 +90,7 @@ def main() -> None:
                                  'mean_iou': round(float(np.mean([row['silhouette_iou'] for row in rows])), 5), 'per_view': rows}
         if abs(variants['annotated_masks']['mean_iou'] - config['control_mean_iou']) > 1e-5:
             raise ValueError(f'Annotated control did not reproduce: {scene}')
-        variants['predicted_minus_annotated_mean_iou'] = round(variants['sam2_center_masks']['mean_iou'] - variants['annotated_masks']['mean_iou'], 5)
+        variants['predicted_minus_annotated_mean_iou'] = round(variants[predicted_key]['mean_iou'] - variants['annotated_masks']['mean_iou'], 5)
         report['scenes'][scene] = variants
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
