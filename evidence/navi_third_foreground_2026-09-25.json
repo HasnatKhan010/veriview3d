@@ -1,0 +1,70 @@
+{
+  "input_package_sha256": "7cd3ab34220d324e131f00dd369a62262dba3013432703ac5a923b504348d675",
+  "gpu_report_sha256": "f76abcb8cc2eb3310aa6dbcaf4b6a1c768a6ccc296b1cd93cb9369f3ee113380",
+  "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "gpu": "Tesla T4",
+  "total_seconds": 25.934,
+  "peak_pytorch_allocated_vram_gb": 0.584,
+  "photos": [
+    {
+      "photo": 1,
+      "photo_sha256": "63e08108aab13b2a741b34fd502fb0f6fd412bb8bed33e60e73c4f176eb9d88a",
+      "mask_sha256": "551c1dbc28804aacee690932b8ec44c13b18af06ba17e2ffe29fa51dcf1ca848",
+      "predicted_iou_score": 0.9936913251876831,
+      "predicted_area_fraction": 0.188563,
+      "reference_mask_sha256": "9193c02bdd3dd39c7831870ecdea53790a54697babbacaf460d36f0145eb1842",
+      "iou": 0.969631,
+      "precision": 0.999122,
+      "recall": 0.970458
+    },
+    {
+      "photo": 2,
+      "photo_sha256": "21df03c6eef7377b6fc08cd24962a76cb0264e91cb7bff8d6537638d24ba2c00",
+      "mask_sha256": "d46d804ce94fd997eda42c743c20136be71f9bd0c963115c01ab622095750e14",
+      "predicted_iou_score": 0.9920708537101746,
+      "predicted_area_fraction": 0.269869,
+      "reference_mask_sha256": "3daf59014f1d49194d7778c7c2dd322b285032dde0fd0a62363971dcc1a29aba",
+      "iou": 0.968989,
+      "precision": 0.989893,
+      "recall": 0.978671
+    },
+    {
+      "photo": 3,
+      "photo_sha256": "5b13242c4aba5928c30c397af4d04d22f0075003ae9c5c588323035e5423ca93",
+      "mask_sha256": "85a8bbee474500edde3fe69cc197561d5a316a8ab89e956fd090f3c1c06421fe",
+      "predicted_iou_score": 0.9859280586242676,
+      "predicted_area_fraction": 0.134779,
+      "reference_mask_sha256": "d3d2c94b91800b146b2f9fa25f9a142fcbf342fc0a167bcfdeca97d794f5addd",
+      "iou": 0.968148,
+      "precision": 0.995586,
+      "recall": 0.972322
+    },
+    {
+      "photo": 4,
+      "photo_sha256": "cc69dc66347d977bd41c86d36ecb344c5d5dff683aa2da429469c851fbfc9e8d",
+      "mask_sha256": "01afbb369a11d8bb099e73cd86d4ddc1f86598f96ffcf3404f6f13cea0915c98",
+      "predicted_iou_score": 0.9864588379859924,
+      "predicted_area_fraction": 0.22436,
+      "reference_mask_sha256": "0aed0cadb1cf64e9417cf23ba5b618779d1f30015262dc00b7474684e997d9f7",
+      "iou": 0.975775,
+      "precision": 0.990252,
+      "recall": 0.985238
+    }
+  ],
+  "reference_masks_supplied_locally": true,
+  "uploaded_package_sha256": "7cd3ab34220d324e131f00dd369a62262dba3013432703ac5a923b504348d675",
+  "uploaded_package_content_matches": true,
+  "mean_iou": 0.970636,
+  "minimum_iou": 0.968148,
+  "protocol": "benchmarks/navi_third_foreground_protocol_v1.json",
+  "object_id": "box_multi_door_colored",
+  "scene": "multiview-02-pixel_6pro",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "gate_passed": true,
+  "scope": "one new NAVI object selected without image-quality inspection, four manually assisted inputs, mask quality only; not phone-photo or all-category reconstruction validation"
+}
