@@ -6,6 +6,7 @@ import sys
 import cv2
 import numpy as np
 import pytest
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from veriview3d.capture_quality import assess_photos  # noqa: E402
@@ -52,3 +53,24 @@ def test_transparent_background_is_not_dark_exposure(tmp_path: Path) -> None:
     assert report["photos"][0]["foreground_fraction"] == 0.25
     assert report["photos"][0]["dark_fraction"] < 0.01
     assert "large_dark_region" not in report["photos"][0]["warnings"]
+
+
+def test_standalone_checker_uses_displayed_phone_orientation(tmp_path: Path) -> None:
+    source = Image.new("RGB", (40, 80), (90, 120, 150))
+    exif = Image.Exif()
+    exif[274] = 6
+    path = tmp_path / "phone.jpg"
+    source.save(path, exif=exif)
+
+    report = assess_photos([path] * 4)
+
+    assert report["photos"][0]["width"] == 80
+    assert report["photos"][0]["height"] == 40
+
+
+def test_standalone_checker_rejects_16_bit_photo(tmp_path: Path) -> None:
+    path = tmp_path / "high_depth.png"
+    Image.fromarray(np.full((32, 32), 1024, dtype=np.uint16)).save(path)
+
+    with pytest.raises(ValueError, match="8-bit"):
+        assess_photos([path] * 4)
