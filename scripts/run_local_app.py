@@ -18,6 +18,7 @@ from veriview3d.session_store import CaptureSessionStore, MAX_IMAGE_BYTES  # noq
 store = CaptureSessionStore(ROOT / "data" / "sessions")
 session_path = re.compile(r"^/api/sessions/([0-9a-f]{32})(?:/photos)?$")
 session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$")
+session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
 static_files = {
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
@@ -173,6 +174,21 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
             return
         match = session_path.fullmatch(route)
+        photo_match = session_photo_path.fullmatch(route)
+        if photo_match:
+            try:
+                path = store.photo_path(photo_match.group(1), int(photo_match.group(2)))
+                data = path.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except Exception as error:
+                return self._error(error)
         if match and not route.endswith("/photos"):
             try:
                 return self._json(200, store.quality_report(match.group(1)))
@@ -197,6 +213,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:
         if not self._allowed_origin():
             return
+        box_match = session_box_path.fullmatch(urlsplit(self.path).path)
+        if box_match:
+            try:
+                if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+                    raise ValueError("Box body must be JSON")
+                length = int(self.headers.get("Content-Length", "-1"))
+                if not 0 < length <= 4096:
+                    raise ValueError("Box body must be nonempty and at most 4 KB")
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict) or set(payload) != {"box", "photo_sha256"}:
+                    raise ValueError("Expected box and photo_sha256 fields")
+                box = store.set_box(box_match.group(1), int(box_match.group(2)),
+                                    payload["box"], payload["photo_sha256"])
+                return self._json(200, {"box": box, "quality": store.quality_report(box_match.group(1))})
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                return self._error(ValueError(f"Invalid box JSON: {error}"))
+            except Exception as error:
+                return self._error(error)
         match = session_photo_path.fullmatch(urlsplit(self.path).path)
         if not match:
             return self._json(404, {"error": "Route not found"})
