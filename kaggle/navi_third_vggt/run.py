@@ -23,8 +23,11 @@ if len(ids) != 4 or manifest["heldout_images_packaged"] is not False:
     raise ValueError("Expected four RGB photos and no reserved photos")
 if [row["frame_id"] for row in manifest["frames"]] != ids:
     raise ValueError("Input frame order differs")
-if {path.name for path in data.iterdir() if path.is_file()} != {"manifest.json", "dataset-metadata.json"} | {row["file"] for row in manifest["frames"]}:
-    raise ValueError("Unexpected files in image-only Kaggle input")
+actual_files = {path.name for path in data.iterdir() if path.is_file()}
+expected_files = {"manifest.json"} | {row["file"] for row in manifest["frames"]}
+# Kaggle consumes dataset-metadata.json on upload and does not mount it.
+if actual_files not in (expected_files, expected_files | {"dataset-metadata.json"}):
+    raise ValueError(f"Unexpected files in image-only Kaggle input: {sorted(actual_files)}")
 for row in manifest["frames"]:
     if hashlib.sha256((data / row["file"]).read_bytes()).hexdigest() != row["sha256"]:
         raise ValueError(f"RGB checksum mismatch: {row['frame_id']}")
