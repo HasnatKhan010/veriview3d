@@ -1,0 +1,140 @@
+{
+  "protocol": "benchmarks/navi_third_vggt_camera_v1.json",
+  "gpu_report_sha256": "9584278f1dff447e45851db6902c28e700813b30eafc03a252850490ea71b9eb",
+  "input_manifest_sha256": "c7f286e645ccfce1d5c5380cee0ce7ae40a0bfc9542b5053b2ec1122f95f6f3a",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "gpu_rgb_only": true,
+  "oracle_input_center_alignment": true,
+  "input_center_normalized_rms": 0.03423,
+  "mean_input_forward_error_degrees": 1.505,
+  "per_input_forward_error_degrees": [
+    0.525,
+    2.612,
+    1.815,
+    1.067
+  ],
+  "predicted_mean_fx_px_518": 382.719,
+  "annotated_mean_fx_px_518": 345.333,
+  "annotated_camera_control": {
+    "surviving_voxels": 180344,
+    "empty_hull": false,
+    "mean_iou": 0.84206,
+    "per_view": [
+      {
+        "frame_id": 17,
+        "silhouette_iou": 0.82668,
+        "reference_mask_sha256": "6cfec297a104e89c6eaccf37514bb7b8926610d35031608cb06d9301378e3563"
+      },
+      {
+        "frame_id": 20,
+        "silhouette_iou": 0.81548,
+        "reference_mask_sha256": "f96e5d6f278cf661e772879169d93ec508f55482b83097809fcf7d26889525ca"
+      },
+      {
+        "frame_id": 18,
+        "silhouette_iou": 0.8213,
+        "reference_mask_sha256": "5f000ca1453e6ca9c19d5ea7958bba4bfd11cbe60c3558be786dc8d13a56383c"
+      },
+      {
+        "frame_id": 1,
+        "silhouette_iou": 0.87094,
+        "reference_mask_sha256": "f91e78d0d50f4b8ef4f50dcce5838c708c7fcb6da62745087062193ef13019e6"
+      },
+      {
+        "frame_id": 7,
+        "silhouette_iou": 0.81088,
+        "reference_mask_sha256": "b63ce95a271b0326ba55126b0a6ddfe7060f849a8d5b0518de5f4b492c796581"
+      },
+      {
+        "frame_id": 23,
+        "silhouette_iou": 0.90901,
+        "reference_mask_sha256": "a649b5f5800f2c985e69e98ff1dd1f7ca340a78cfb4d2b80979f78ba497f0b5d"
+      },
+      {
+        "frame_id": 13,
+        "silhouette_iou": 0.86056,
+        "reference_mask_sha256": "7b87a53ef56289778aefbcadcfb43cd093b3d5e35018a916bb6991aeb8045a4d"
+      },
+      {
+        "frame_id": 19,
+        "silhouette_iou": 0.82161,
+        "reference_mask_sha256": "74c3f380e4c884360fed4973b5fe28cf8f300e913cf06a7cbc8a059177d0a7cb"
+      }
+    ]
+  },
+  "estimated_camera": {
+    "surviving_voxels": 131649,
+    "empty_hull": false,
+    "mean_iou": 0.86353,
+    "per_view": [
+      {
+        "frame_id": 17,
+        "silhouette_iou": 0.8807,
+        "reference_mask_sha256": "6cfec297a104e89c6eaccf37514bb7b8926610d35031608cb06d9301378e3563"
+      },
+      {
+        "frame_id": 20,
+        "silhouette_iou": 0.85395,
+        "reference_mask_sha256": "f96e5d6f278cf661e772879169d93ec508f55482b83097809fcf7d26889525ca"
+      },
+      {
+        "frame_id": 18,
+        "silhouette_iou": 0.85003,
+        "reference_mask_sha256": "5f000ca1453e6ca9c19d5ea7958bba4bfd11cbe60c3558be786dc8d13a56383c"
+      },
+      {
+        "frame_id": 1,
+        "silhouette_iou": 0.87381,
+        "reference_mask_sha256": "f91e78d0d50f4b8ef4f50dcce5838c708c7fcb6da62745087062193ef13019e6"
+      },
+      {
+        "frame_id": 7,
+        "silhouette_iou": 0.86853,
+        "reference_mask_sha256": "b63ce95a271b0326ba55126b0a6ddfe7060f849a8d5b0518de5f4b492c796581"
+      },
+      {
+        "frame_id": 23,
+        "silhouette_iou": 0.89617,
+        "reference_mask_sha256": "a649b5f5800f2c985e69e98ff1dd1f7ca340a78cfb4d2b80979f78ba497f0b5d"
+      },
+      {
+        "frame_id": 13,
+        "silhouette_iou": 0.85181,
+        "reference_mask_sha256": "7b87a53ef56289778aefbcadcfb43cd093b3d5e35018a916bb6991aeb8045a4d"
+      },
+      {
+        "frame_id": 19,
+        "silhouette_iou": 0.83321,
+        "reference_mask_sha256": "74c3f380e4c884360fed4973b5fe28cf8f300e913cf06a7cbc8a059177d0a7cb"
+      }
+    ]
+  },
+  "estimated_minus_annotated_mean_iou": 0.02147,
+  "estimated_minus_annotated_per_view": {
+    "17": 0.05402,
+    "20": 0.03847,
+    "18": 0.02873,
+    "1": 0.00287,
+    "7": 0.05765,
+    "23": -0.01284,
+    "13": -0.00875,
+    "19": 0.0116
+  },
+  "estimated_views_improved": 6,
+  "scope": "post-mask-development exploratory camera diagnostic with oracle center alignment and official held-out evaluation; not product-time calibrated cameras, photorealistic appearance or complete 3D"
+}
