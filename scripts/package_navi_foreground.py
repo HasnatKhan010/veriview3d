@@ -32,7 +32,7 @@ def main() -> None:
                 'cameras_packaged': False, 'heldout_images_packaged': False}
     (OUTPUT / 'foreground_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     (OUTPUT / 'dataset-metadata.json').write_text(json.dumps({
-        'title': 'VeriView3D Private NAVI Fullframe Foreground Inputs',
+        'title': 'VeriView3D NAVI Foreground Inputs',
         'id': 'hasnatkhan010/veriview3d-navi-foreground-inputs-v1',
         'licenses': [{'name': 'unknown'}],
         'description': 'Private academic pilot: eight full-frame NAVI input photographs, no masks, cameras or reserved photos. Source https://github.com/google/navi. No redistribution rights asserted.',
