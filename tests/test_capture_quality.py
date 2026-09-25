@@ -30,6 +30,9 @@ def test_duplicate_and_bright_image_are_reported(tmp_path: Path) -> None:
     assert report["status"] == "review"
     assert "visually_similar_to_photo_1" in report["photos"][1]["warnings"]
     assert "large_bright_region" in report["photos"][2]["warnings"]
+    assert "different angle" in " ".join(report["photos"][1]["actions"])
+    assert "glare" in " ".join(report["photos"][2]["actions"])
+    assert "replace" in report["next_step"]
 
 
 def test_invalid_count_and_unreadable_photo_are_errors(tmp_path: Path) -> None:

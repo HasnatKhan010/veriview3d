@@ -21,6 +21,8 @@ python scripts/check_capture.py path/to/photo1.jpg path/to/photo2.jpg path/to/ph
 
 A private local capture session can be created with `python scripts/capture_session.py create`; then add photos with `python scripts/capture_session.py add SESSION_ID photo.jpg`, review after four or five photos with `python scripts/capture_session.py report SESSION_ID`, and remove all stored photos with `python scripts/capture_session.py delete SESSION_ID`. This is the storage/quality prototype behind the planned browser upload flow.
 
+The browser capture page now gives specific provisional retake advice and lets a student replace one photo without deleting the other four. Uploads lock conflicting controls, reject batches over the five-photo limit, and preserve the original if replacement decoding fails. See [the capture-flow verification record](./CAPTURE_RETAKE_FLOW.md) for the tests and remaining limits.
+
 Session uploads now apply phone EXIF rotation/mirroring before saving 8-bit PNGs, so a portrait JPEG is checked in its displayed orientation. The normalized session copy drops other EXIF fields; keep phone model, focal setting and calibration notes in the private capture log. High-bit-depth images are rejected instead of silently truncating them.
 
 The capture checker is an early quality gate, not a complete 3D reconstruction system. Its thresholds are provisional and must be calibrated on the pilot dataset. It needs `numpy` and `opencv-python`.
