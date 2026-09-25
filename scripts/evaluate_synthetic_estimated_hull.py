@@ -87,7 +87,8 @@ def main() -> None:
         camera_row = camera_report["scenes"][scene]
         if camera_row["status"] != "ok" or camera_row["input_ids"] != ids:
             raise ValueError(f"VGGT input mismatch for {scene}")
-        original = policy["scenes"][scene]["fixed_4"] if policy else None
+        policy_variant = spec.get("policy_variant", "fixed_4")
+        original = policy["scenes"][scene][policy_variant] if policy else None
         if original and (original["selected_ids"] != ids or original["status"] != "ok"):
             raise ValueError(f"Original policy mismatch for {scene}")
         metadata = json.loads((ROOT / "data" / "nerf_synthetic_policy" / scene / "transforms_train.json").read_text(encoding="utf-8"))
@@ -95,7 +96,7 @@ def main() -> None:
             int(Path(frame["file_path"]).name.split("_")[-1]): np.asarray(frame["transform_matrix"], dtype=np.float64)
             for frame in metadata["frames"]
         }
-        if args.recompute_policy and select_fixed(directions(poses), 4, select_start(directions(poses))) != ids:
+        if args.recompute_policy and select_fixed(directions(poses), len(ids), select_start(directions(poses))) != ids:
             raise ValueError(f"Frozen selection rule did not reproduce for {scene}")
         if not set(ids + spec["heldout_ids"]).issubset(poses):
             raise ValueError(f"Missing frozen frames for {scene}")
@@ -121,18 +122,21 @@ def main() -> None:
 
         extrinsics = np.asarray(camera_row["predicted_world_to_camera_opencv"], dtype=np.float64)
         intrinsics = np.asarray(camera_row["predicted_intrinsics_px"], dtype=np.float64)
-        if extrinsics.shape != (4, 3, 4) or intrinsics.shape != (4, 3, 3):
+        if extrinsics.shape != (len(ids), 3, 4) or intrinsics.shape != (len(ids), 3, 3):
             raise ValueError(f"Invalid predicted camera shapes for {scene}")
         if not np.isfinite(extrinsics).all() or not np.isfinite(intrinsics).all() or (intrinsics[:, (0, 1), (0, 1)] <= 0).any():
             raise ValueError(f"Invalid predicted camera values for {scene}")
-        target_centers = np.stack([poses[frame_id][:3, 3] for frame_id in ids])
-        predicted_centers = camera_centers(extrinsics)
+        gauge_count = spec.get("gauge_fit_count", len(ids))
+        if gauge_count < 3 or gauge_count > len(ids):
+            raise ValueError("Invalid input-center gauge count")
+        target_centers = np.stack([poses[frame_id][:3, 3] for frame_id in ids[:gauge_count]])
+        predicted_centers = camera_centers(extrinsics[:gauge_count])
         scale, rotation, predicted_mean, target_mean = fit_similarity(predicted_centers, target_centers)
         aligned_centers = scale * (predicted_centers - predicted_mean) @ rotation + target_mean
         radius = float(np.sqrt(np.mean(np.sum((target_centers - target_mean) ** 2, axis=1))))
         center_rms = float(np.sqrt(np.mean(np.sum((aligned_centers - target_centers) ** 2, axis=1))) / radius)
-        predicted_forward = np.stack([pose[:3, :3].T @ [0, 0, 1] for pose in extrinsics])
-        target_forward = np.stack([-poses[frame_id][:3, 2] for frame_id in ids])
+        predicted_forward = np.stack([pose[:3, :3].T @ [0, 0, 1] for pose in extrinsics[:gauge_count]])
+        target_forward = np.stack([-poses[frame_id][:3, 2] for frame_id in ids[:gauge_count]])
         forward_cosine = np.sum((predicted_forward @ rotation) * target_forward, axis=1)
         forward_error = float(np.degrees(np.arccos(np.clip(forward_cosine, -1, 1))).mean())
         if abs(center_rms - camera_row["normalized_input_center_rms"]) > 0.00001 or abs(forward_error - camera_row["mean_input_forward_error_degrees"]) > 0.001:

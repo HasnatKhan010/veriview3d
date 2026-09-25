@@ -33,6 +33,8 @@ A new three-category public-scene pilot on drums, ficus and ship is recorded in 
 
 An [exploratory replication](./SYNTHETIC_CAMERA_EXTENSION.md) adds chair, hotdog and mic with the same four-input camera and eight-view hull protocol. Estimated-camera IoU was **0.852/0.893/0.460** versus **0.869/0.963/0.817** with annotated cameras. All 24 reserved views lost silhouette IoU. These three scenes were used earlier for viewpoint-policy development; this extension is not an untouched final test.
 
+A [fifth-photo follow-up](./FIFTH_PHOTO_CAMERA_TEST.md) reran VGGT and the held-out hull on drums, ficus and ship with their previously selected fifth inputs. Estimated-camera IoU changed by **+0.033/+0.023/−0.007** respectively. Ficus remained a large failure and ship worsened even though its input pose fit improved, so another photo alone is not a reliable camera fix.
+
 A matched Gaussian appearance trial has now scored all eight reserved views of each scene. Annotated versus VGGT input cameras gave **17.61→16.75 dB** PSNR on drums, **19.76→14.48 dB** on ficus and **16.64→14.79 dB** on ship. All 24 paired held-out views declined in both PSNR and silhouette IoU. The annotated-camera previews also show blur and missing thin detail; these are research baselines, not finished assets. Source photos and all-view comparisons are kept in ignored local/private storage.
 
 [DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
