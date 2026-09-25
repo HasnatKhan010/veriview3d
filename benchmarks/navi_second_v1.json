@@ -1,0 +1,21 @@
+{
+  "dataset": "NAVI v1.0",
+  "source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "archive_scene_rule": "first non-rhino multiview scene in archive order",
+  "object_id": "paper_weight_flowers_showpiece",
+  "scene": "multiview-02-pixel_6pro",
+  "annotation_sha256": "883e89a098cdc0bf46db59a7d6eeb40fdf6e34709696b9f2b56b2905510b0be1",
+  "view_selection_rule": "lowest-ID non-occluded train start, greedily maximize minimum camera-center angular separation with lower-ID ties; reserve eight from remaining non-occluded frames using same rule",
+  "input_ids": [0, 11, 15, 13],
+  "heldout_ids": [10, 12, 4, 7, 9, 2, 19, 18],
+  "crop": {"method": "square about annotated mask bounding box", "side_scale": 1.5, "output_size": 512, "rgb_interpolation": "Lanczos", "mask_interpolation": "nearest"},
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "private_input_dataset": "hasnatkhan010/veriview3d-navi-second-four-view-v1",
+  "private_camera_kernel": "hasnatkhan010/veriview3d-navi-second-vggt",
+  "grid_resolution": 128,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "heldout_raster_dilation": 5,
+  "primary_outcome": "estimated-minus-annotated mean silhouette IoU across all eight reserved views",
+  "scope_note": "Oracle source masks and four annotated input centers; annotated heldout cameras/masks used only for scoring. One source-order-selected object after rhino development, not a final all-category or phone workflow validation."
+}
