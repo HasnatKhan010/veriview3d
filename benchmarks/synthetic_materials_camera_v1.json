@@ -1,0 +1,22 @@
+{
+  "purpose": "Single-category reflective-materials stress test of raw versus white-composited four-view cameras",
+  "source": "NeRF Synthetic materials via rishitdagli/nerf-gs-datasets",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "selection_rule": "fixed four-view orbit from scripts/benchmark_view_guidance.py, using annotated source cameras only",
+  "scenes": {"materials": [90, 1, 41, 76]},
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "camera_dataset": "hasnatkhan010/veriview3d-synthetic-materials-four-view-v1",
+  "camera_kernel": "hasnatkhan010/veriview3d-materials-camera-stress",
+  "variants": ["raw_rgb", "alpha_white"],
+  "gauge": "Sim(3) fitted only to four annotated input camera centers",
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "primary_outcome": "alpha-white minus raw-RGB estimated-camera mean silhouette IoU on all eight reserved views",
+  "secondary_outcomes": ["raw and white variants with annotated focal substituted post hoc", "white variant at 0.9x and 1.1x annotated focal to simulate calibration error"],
+  "scope_note": "Materials was unused in the previous three-scene background-camera ablation, but this is one synthetic category and its view policy uses annotated camera metadata. Oracle input masks, center gauge and held-out evaluation cameras remain; focal substitution is oracle simulation, not calibrated phone input."
+}
