@@ -67,6 +67,8 @@ def main() -> None:
     if (manifest["source"] != spec["source"] or manifest["object_id"] != spec["object_id"] or
             manifest["scene"] != spec["scene"] or manifest["annotation_sha256"] != spec["annotation_sha256"] or
             camera["overall_status"] != "ok" or camera["heldout_images_used"] or
+            camera["model"] != spec["camera_model"] or
+            camera["vggt_source_commit"] != spec["vggt_source_commit"] or
             camera["object_id"] != spec["object_id"] or camera["scene"] != spec["scene"] or
             camera["annotation_sha256"] != spec["annotation_sha256"] or
             manifest["input_ids"] != spec["input_ids"] or camera["input_ids"] != spec["input_ids"] or
