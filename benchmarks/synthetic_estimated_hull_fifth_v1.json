@@ -1,0 +1,24 @@
+{
+  "purpose": "Five-input VGGT versus annotated camera hulls, paired to frozen four-input results",
+  "camera_report": "results/synthetic_fifth_camera/gpu_v1/synthetic_camera_transfer_report.json",
+  "camera_report_kernel": "hasnatkhan010/veriview3d-fifth-photo-camera-test",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {
+    "drums": [66, 14, 6, 19, 3],
+    "ficus": [35, 17, 59, 36, 71],
+    "ship": [93, 29, 0, 36, 89]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "policy_variant": "fixed_5",
+  "gauge_fit_count": 4,
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "vggt_intrinsic_size": 518,
+  "primary_measure": "five-input estimated-camera mean silhouette IoU on eight reserved views; compare to frozen four-input estimated-camera result",
+  "comparison": "same visual-hull rasterization with one additional photo/mask and five newly predicted input cameras",
+  "gauge": "Sim(3) fitted only to the first four annotated input camera centers, identical information to four-photo branch",
+  "caveat": "Hypothesis-driven reused synthetic scenes. Oracle input masks and four-center gauge, annotated held-out evaluation cameras. The fifth photo changes both predicted cameras and hull constraints, so this does not isolate the fifth mask's effect."
+}

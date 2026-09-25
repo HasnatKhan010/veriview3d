@@ -1,0 +1,15 @@
+{
+  "id": "hasnatkhan010/veriview3d-fifth-photo-camera-test",
+  "title": "VeriView3D Fifth Photo Camera Test",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["hasnatkhan010/veriview3d-synthetic-fifth-camera-v1"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
