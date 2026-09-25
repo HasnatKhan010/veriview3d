@@ -1,0 +1,59 @@
+{
+  "input_package_sha256": "416e8926d24b56998afa0bfac1f3925e6280b2d72b63d4b0c57edcd76966a9d7",
+  "gpu_report_sha256": "4e7e6c39260a07eb2ce87c93df76fb29144f07eef0f04b41b0e1d8a3fd6c3c73",
+  "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "gpu": "Tesla T4",
+  "total_seconds": 28.143,
+  "peak_pytorch_allocated_vram_gb": 0.584,
+  "photos": [
+    {
+      "photo": 1,
+      "photo_sha256": "0b6ffb305794a2815d525153bae88323ce623a86c6e328581c3f6bd00e54618b",
+      "mask_sha256": "7dde7e200fd633aa9be6fae23b7f90af200860dc42592fb95cf5ef7ebee1a630",
+      "predicted_iou_score": 0.9849656820297241,
+      "predicted_area_fraction": 0.049308,
+      "reference_mask_sha256": "72198e0f0a8e3457a95629e6dab983967f1a8ae25869e9169bbd5211db4d4ca0",
+      "iou": 0.953477,
+      "precision": 0.985556,
+      "recall": 0.96699
+    },
+    {
+      "photo": 2,
+      "photo_sha256": "6cbf08a5b511a41b56ee4ec8b6292f9acd956c6ada7b2d8158356bc9f3b6b96c",
+      "mask_sha256": "d420d43458ac6e1062594575ed7e1d61f4b7e1a4bd907257bf3dcab9afb99553",
+      "predicted_iou_score": 0.9834914803504944,
+      "predicted_area_fraction": 0.049622,
+      "reference_mask_sha256": "85891b236b340763833285e3701806cd7955f31da23914580febd6aa8d607593",
+      "iou": 0.971566,
+      "precision": 0.994473,
+      "recall": 0.976841
+    },
+    {
+      "photo": 3,
+      "photo_sha256": "539ce2cdf06d8f8edca294596fabfb1da8240e3186ab57e1176e790646252f71",
+      "mask_sha256": "0e137661a9a58c636a21ef6d7b965d54949450ee61df703ad50b68ff113e902c",
+      "predicted_iou_score": 0.9871993660926819,
+      "predicted_area_fraction": 0.056667,
+      "reference_mask_sha256": "a50ee75f239bbac6b90fae6d2c69a164b4de1e7a64d8141b37b6690b4c35c60d",
+      "iou": 0.974553,
+      "precision": 0.989789,
+      "recall": 0.98445
+    },
+    {
+      "photo": 4,
+      "photo_sha256": "485c419f4bca5d636b7ea4f6daf77f1a8d64c109d281ca218dc4f869c3e2c575",
+      "mask_sha256": "8c4eb828249a106a2c7613e2e83c9b51c20910c7d46d990c99ce8aeb17ab6b05",
+      "predicted_iou_score": 0.9846745729446411,
+      "predicted_area_fraction": 0.029871,
+      "reference_mask_sha256": "0c1a9feabbd03bdba4257a93aac8e695c63fca015706a7ed7a7db5a859c4b385",
+      "iou": 0.957316,
+      "precision": 0.987257,
+      "recall": 0.969293
+    }
+  ],
+  "reference_masks_supplied_locally": true,
+  "uploaded_package_sha256": "bfe34f45d6dcc41ebed37852f34f9cc76178f3c0abe2587c37ae8ad9cfd1c3cb",
+  "uploaded_package_content_matches": true,
+  "mean_iou": 0.964228,
+  "minimum_iou": 0.953477
+}
