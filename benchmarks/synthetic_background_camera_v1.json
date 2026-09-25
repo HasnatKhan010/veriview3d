@@ -1,0 +1,27 @@
+{
+  "purpose": "Test transparent-background preprocessing as a cause of four-photo synthetic VGGT camera failure",
+  "source": "NeRF Synthetic scenes via rishitdagli/nerf-gs-datasets",
+  "source_commit": "ba2938ee53ed123b179e1fc1b1adad58ae83c97e",
+  "scenes": {
+    "drums": [66, 14, 6, 19],
+    "ficus": [35, 17, 59, 36],
+    "ship": [93, 29, 0, 36]
+  },
+  "heldout_ids": [10, 20, 30, 40, 50, 60, 70, 80],
+  "input_dataset": "hasnatkhan010/veriview3d-synthetic-camera-transfer-v1",
+  "camera_model": "facebook/VGGT-1B",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "variants": ["alpha_black", "alpha_white"],
+  "baseline": "original raw RGBA-to-RGB conversion without alpha compositing, previously reported",
+  "alpha_black": "RGB = alpha*source RGB, black background; removes RGB values hidden under transparent pixels",
+  "alpha_white": "RGB = alpha*source RGB + (1-alpha)*white; removes hidden RGB and changes background color",
+  "gauge": "Sim(3) fitted to the same four annotated input camera centers separately for each scene and variant",
+  "grid_size": 96,
+  "grid_bounds_each_axis": [-1.5, 1.5],
+  "input_mask_size": 400,
+  "render_size": 800,
+  "render_splat_size": 7,
+  "primary_outcome": "alpha_white minus original raw baseline mean eight-reserved-view estimated-camera hull IoU per scene",
+  "secondary_outcomes": ["alpha_black minus raw baseline", "alpha_white minus alpha_black", "four-input camera center and forward errors"],
+  "scope_note": "Post hoc follow-up on three reused synthetic scenes. Alpha is an oracle foreground mask. Hull scoring also uses oracle masks and four annotated input centers for gauge; reserved cameras/masks are evaluation only."
+}
