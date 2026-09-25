@@ -1,0 +1,17 @@
+{
+  "parent_boxes": "benchmarks/navi_third_boxes_v1.json",
+  "package_builder": "scripts/package_navi_third_foreground.py",
+  "private_dataset": "hasnatkhan010/veriview3d-navi-third-box-inputs-v1",
+  "zip_sha256": "7cd3ab34220d324e131f00dd369a62262dba3013432703ac5a923b504348d675",
+  "zip_bytes": 37324669,
+  "manifest_sha256": "bebde83333ed7039b251f8d8253b09337a24db2f0afaddadae7dd01f5ab4ddb1",
+  "photos": [
+    {"frame_id": 0, "file": "photo_1.png", "sha256": "63e08108aab13b2a741b34fd502fb0f6fd412bb8bed33e60e73c4f176eb9d88a", "size": [4080, 3072]},
+    {"frame_id": 10, "file": "photo_2.png", "sha256": "21df03c6eef7377b6fc08cd24962a76cb0264e91cb7bff8d6537638d24ba2c00", "size": [4080, 3072]},
+    {"frame_id": 5, "file": "photo_3.png", "sha256": "5b13242c4aba5928c30c397af4d04d22f0075003ae9c5c588323035e5423ca93", "size": [4080, 3072]},
+    {"frame_id": 4, "file": "photo_4.png", "sha256": "cc69dc66347d977bd41c86d36ecb344c5d5dff683aa2da429469c851fbfc9e8d", "size": [4080, 3072]}
+  ],
+  "reference_masks_packaged": false,
+  "cameras_packaged": false,
+  "heldout_images_packaged": false
+}
