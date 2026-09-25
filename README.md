@@ -35,6 +35,8 @@ A matched Gaussian appearance trial has now scored all eight reserved views of e
 
 [DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
 
+The [CO3D apple eight-view extension](./CO3D_APPLE_EXTENSION.md) checks the existing four-photo partial point cloud against eight reserved real views. It remains recognizable in some projections but clips badly in two and does not form a complete surface. Its 0.378 mean silhouette IoU uses an unvalidated red-pixel proxy, not official CO3D masks.
+
 The current real-photo benchmark uses a fixed rhino object from NAVI with four frozen input images and eight held-out views. See [NAVI_BENCHMARK.md](./NAVI_BENCHMARK.md) for source, crop/camera protocol, private GPU jobs, evaluation, and the distinction between estimated cameras and oracle annotated cameras.
 
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).

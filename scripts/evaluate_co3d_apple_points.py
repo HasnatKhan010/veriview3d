@@ -6,6 +6,7 @@ red-pixel heuristic. Neither is available in a generic phone-photo workflow.
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 from pathlib import Path
@@ -59,19 +60,40 @@ def project(points: np.ndarray, row: dict, width: int, height: int) -> tuple[np.
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", type=Path, help="Frozen alternate CO3D apple split")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
     dataset = ROOT / "data" / "co3d_apple"
-    output = ROOT / "results" / "co3d_apple_heldout"
+    output = args.output or ROOT / "results" / "co3d_apple_heldout"
     output.mkdir(parents=True, exist_ok=True)
+    input_ids, heldout_ids = INPUT_IDS, HELDOUT_IDS
+    spec = None
+    if args.spec:
+        spec = json.loads(args.spec.read_text(encoding="utf-8"))
+        if spec["sequence"] != SEQUENCE or spec["input_ids"] != list(INPUT_IDS):
+            raise ValueError("Benchmark sequence or original four inputs differ")
+        input_ids, heldout_ids = tuple(spec["input_ids"]), tuple(spec["heldout_ids"])
+        if set(input_ids) & set(heldout_ids) or len(set(heldout_ids)) != len(heldout_ids):
+            raise ValueError("Input and reserved frame IDs overlap or repeat")
     rows = json.load(gzip.open(dataset / "apple_test.jgz", "rt"))[SEQUENCE]
     by_id = {int(Path(row["filepath"]).stem.replace("frame", "")): row for row in rows}
+    if not set(input_ids + heldout_ids).issubset(by_id):
+        raise ValueError("Frozen CO3D split contains a missing camera annotation")
     report = json.loads((ROOT / "results" / "co3d_apple_trial" / "co3d_apple_report.json").read_text())
+    if report["sequence"] != SEQUENCE or report["input_ids"] != list(input_ids):
+        raise ValueError("Point-cloud run used a different CO3D sequence or inputs")
+    if spec and report["dataset_commit"] != spec["source_commit"]:
+        raise ValueError("Point-cloud run and frozen benchmark use different source revisions")
     extrinsics = np.asarray(report["predicted_world_to_camera_opencv"], dtype=np.float64)
     predicted_centers = np.stack([-matrix[:3, :3].T @ matrix[:3, 3] for matrix in extrinsics])
-    target_centers = np.stack([camera_center(by_id[index]) for index in INPUT_IDS])
+    target_centers = np.stack([camera_center(by_id[index]) for index in input_ids])
     points, colors = load_ply(ROOT / "results" / "co3d_apple_trial" / "apple_red_points.ply")
+    if len(points) != report["point_count"]:
+        raise ValueError("Point-cloud vertex count differs from the frozen run report")
     aligned = align_points(points, predicted_centers, target_centers)
     results = []
-    for frame_id in HELDOUT_IDS:
+    for frame_id in heldout_ids:
         path = dataset / SEQUENCE / f"frame{frame_id:06d}.jpg"
         reference = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
         if reference is None:
@@ -103,12 +125,14 @@ def main() -> None:
         cv2.imwrite(str(output / f"frame{frame_id:06d}_render.png"), canvas)
         cv2.imwrite(str(output / f"frame{frame_id:06d}_mask.png"), heuristic_mask.astype(np.uint8) * 255)
     summary = {
-        "input_ids": list(INPUT_IDS),
-        "heldout_ids": list(HELDOUT_IDS),
+        "input_ids": list(input_ids),
+        "heldout_ids": list(heldout_ids),
+        "protocol": str(args.spec) if args.spec else "original two-view pilot",
         "oracle": "Sim(3) fitted to annotated input camera centers",
         "mask": "unvalidated red-pixel heuristic",
         "renderer": "depth-sorted radius-2 colored points",
         "frame_results": results,
+        "mean_heuristic_silhouette_iou": round(float(np.mean([row["heuristic_silhouette_iou"] for row in results])), 5),
     }
     (output / "report.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))

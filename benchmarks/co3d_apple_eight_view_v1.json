@@ -1,0 +1,14 @@
+{
+  "purpose": "Expand the real CO3D apple partial-point-cloud pilot to eight reserved views",
+  "source": "CO3D apple images and camera annotations via happy8825/co3d-annotations unofficial Hugging Face mirror",
+  "source_commit": "fff2fa3a993cfe93d4534df44a0e85aaa477bae3",
+  "sequence": "110_13051_23361",
+  "input_ids": [40, 80, 120, 160],
+  "heldout_ids": [1, 20, 60, 100, 140, 180, 190, 200],
+  "candidate": "existing four-input VGGT red-filtered point cloud; no retraining or retake",
+  "alignment": "Sim(3) fitted only to four annotated input camera centers",
+  "renderer": "back-to-front colored point disks of radius two pixels at original image size",
+  "mask_proxy": "red-pixel threshold r-g>45, r-b>35, r>64; descriptive only, not validated CO3D ground-truth segmentation",
+  "metrics": ["projected_points_in_frame", "rendered_mask_pixels", "heuristic_red_pixels", "heuristic_silhouette_iou"],
+  "scope_note": "A single real apple sequence and incomplete colored points. Camera annotations and an oracle input-center gauge are used. This does not establish editable mesh, 3D completeness or all-category generalization."
+}
