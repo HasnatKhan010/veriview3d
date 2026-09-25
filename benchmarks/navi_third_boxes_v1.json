@@ -1,0 +1,22 @@
+{
+  "parent_split": "benchmarks/navi_third_split_v1.json",
+  "object_id": "box_multi_door_colored",
+  "scene": "multiview-02-pixel_6pro",
+  "input_ids": [0, 10, 5, 4],
+  "source_jpg_sha256": {
+    "000": "2443373f61c15a8390293047e123a8359d7de05caf78d659d639a3af68c82cb3",
+    "010": "55d4bc914a4a80de7a4e786546f8ecdf6660c4ad31e8c75c2344c632d57b72b9",
+    "005": "42064cb997f1822b7ec3eaf9eba3bc5d9c39fe9ba7a98e115a0d696cc6cde71a",
+    "004": "f3a0b4dc97e5ec8a3153a2a496dddb3f7e0206c5ca1915c520626681179453c2"
+  },
+  "coordinate_system": "normalized [left, top, right, bottom] in the orientation-corrected full RGB photo",
+  "boxes": {
+    "000": [0.30, 0.18, 0.74, 0.89],
+    "010": [0.28, 0.10, 0.82, 0.92],
+    "005": [0.35, 0.27, 0.77, 0.85],
+    "004": [0.14, 0.10, 0.64, 0.84]
+  },
+  "authoring": "agent visually estimated loose whole-object rectangles from only the four original RGB photos; no source masks, predicted masks, held-out photos or model outputs viewed before committing",
+  "retry_policy": "one first-run result; no box edits or new inputs after scoring",
+  "prompt": "single box, no points, multimask_output=False"
+}
