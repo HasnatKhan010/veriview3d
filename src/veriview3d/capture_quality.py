@@ -12,6 +12,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .image_io import decode_oriented_8bit
+
 
 @dataclass(frozen=True)
 class PhotoReport:
@@ -33,10 +35,7 @@ def _read_image(path: Path) -> np.ndarray:
     data = np.fromfile(str(path), dtype=np.uint8)
     if data.size == 0:
         raise ValueError(f"Empty image: {path}")
-    image = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
-    if image is None:
-        raise ValueError(f"Unreadable image: {path}")
-    return image
+    return decode_oriented_8bit(data.tobytes())
 
 
 def _dhash(gray: np.ndarray) -> int:

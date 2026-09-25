@@ -7,9 +7,9 @@ import re
 from uuid import uuid4
 
 import cv2
-import numpy as np
 
 from .capture_quality import assess_photos
+from .image_io import decode_oriented_8bit
 
 
 SESSION_ID = re.compile(r"^[0-9a-f]{32}$")
@@ -43,14 +43,7 @@ class CaptureSessionStore:
         directory = self._session_dir(session_id)
         if not data or len(data) > MAX_IMAGE_BYTES:
             raise ValueError("Image must be nonempty and at most 15 MB")
-        image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
-        if image is None or image.ndim not in (2, 3):
-            raise ValueError("Input is not a readable image")
-        height, width = image.shape[:2]
-        if width * height > MAX_IMAGE_PIXELS:
-            raise ValueError("Decoded image exceeds 36 million pixels")
-        if image.ndim == 3 and image.shape[2] not in (3, 4):
-            raise ValueError("Only grayscale, RGB and RGBA images are supported")
+        image = decode_oriented_8bit(data, max_pixels=MAX_IMAGE_PIXELS)
         encoded_ok, encoded = cv2.imencode(".png", image)
         if not encoded_ok:
             raise ValueError("Image could not be normalized to PNG")

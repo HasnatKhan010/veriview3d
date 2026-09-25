@@ -1,8 +1,10 @@
+from io import BytesIO
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
+from PIL import Image, ImageOps
 
 from veriview3d.session_store import CaptureSessionStore
 
@@ -46,3 +48,59 @@ def test_session_reports_awaiting_more_photos(tmp_path: Path) -> None:
     assert report["status"] == "awaiting_more_photos"
     assert report["photo_count"] == 1
     assert report["photos"][0]["path"] == "photo_1.png"
+
+
+@pytest.mark.parametrize("orientation", [2, 6])
+def test_session_applies_phone_exif_orientation_before_discarding_metadata(
+    tmp_path: Path, orientation: int,
+) -> None:
+    store = CaptureSessionStore(tmp_path / "sessions")
+    session_id = store.create()
+    pixels = np.zeros((24, 40, 3), dtype=np.uint8)
+    pixels[:, :20] = (240, 20, 30)
+    pixels[:12, 20:] = (10, 220, 40)
+    pixels[12:, 20:] = (30, 40, 220)
+    source = Image.fromarray(pixels)
+    exif = Image.Exif()
+    exif[274] = orientation
+    encoded = BytesIO()
+    source.save(encoded, format="JPEG", quality=95, exif=exif)
+
+    with Image.open(BytesIO(encoded.getvalue())) as reopened:
+        expected = np.asarray(ImageOps.exif_transpose(reopened).convert("RGB"))
+    saved = store.add_photo(session_id, encoded.getvalue())
+
+    with Image.open(saved) as normalized:
+        assert normalized.size == (expected.shape[1], expected.shape[0])
+        np.testing.assert_array_equal(np.asarray(normalized), expected)
+        assert normalized.getexif().get(274) is None
+
+
+def test_session_rejects_16_bit_image_instead_of_silently_truncating(tmp_path: Path) -> None:
+    store = CaptureSessionStore(tmp_path / "sessions")
+    session_id = store.create()
+    source = Image.fromarray(np.full((16, 16), 1024, dtype=np.uint16))
+    encoded = BytesIO()
+    source.save(encoded, format="PNG")
+
+    with pytest.raises(ValueError, match="8-bit"):
+        store.add_photo(session_id, encoded.getvalue())
+    assert store.photos(session_id) == []
+
+
+def test_session_keeps_png_transparency_for_capture_report(tmp_path: Path) -> None:
+    store = CaptureSessionStore(tmp_path / "sessions")
+    session_id = store.create()
+    pixels = np.zeros((800, 800, 4), dtype=np.uint8)
+    pixels[200:600, 200:600, :3] = (170, 80, 40)
+    pixels[200:600, 200:600, 3] = 255
+    encoded = BytesIO()
+    Image.fromarray(pixels).save(encoded, format="PNG")
+
+    saved = store.add_photo(session_id, encoded.getvalue())
+
+    with Image.open(saved) as normalized:
+        assert normalized.mode == "RGBA"
+        assert normalized.getpixel((0, 0))[3] == 0
+    report = store.quality_report(session_id)
+    assert report["photos"][0]["foreground_fraction"] == 0.25
