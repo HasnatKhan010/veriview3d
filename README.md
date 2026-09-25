@@ -4,6 +4,8 @@
 
 **Status:** proposal plus early feasibility trials (25 September 2026). No final reconstruction-quality claim is made yet.
 
+The [evidence audit](./EVIDENCE_AUDIT.md) independently rescored 104 saved Gaussian render pairs, checked 136 aggregate values and reproduced the rhino scan geometry result. Its versioned numeric snapshot records exactly what was checked and what remains unverified.
+
 Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
 Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
