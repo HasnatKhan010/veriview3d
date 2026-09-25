@@ -49,6 +49,8 @@ The current real-photo benchmark uses a fixed rhino object from NAVI with four f
 
 A [second NAVI real-object check](./NAVI_SECOND_BENCHMARK.md) uses a decorative flower paperweight selected by source archive order, then freezes four input and eight reserved views from camera metadata only. Its four-mask hull scored **0.909** heldout IoU with annotated cameras versus **0.733** with VGGT cameras, a decline on all eight views. It adds one category of evidence, while still using oracle masks and input-center alignment rather than an end-to-end phone workflow.
 
+On that same paperweight, a [focal-only diagnostic](./NAVI_PAPERWEIGHT_FOCAL.md) substituted annotated input focal length while keeping VGGT poses fixed. Heldout hull IoU rose only **0.733→0.744**, leaving most of the camera gap. The annotated focal is an oracle, so this does not validate phone calibration.
+
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.

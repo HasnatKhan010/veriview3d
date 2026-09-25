@@ -21,7 +21,7 @@ def main() -> None:
     paths = {
         "predicted": BASE / "hull_v1" / "report.json",
         "oracle_0p9": BASE / "hull_oracle_focal_0p9" / "report.json",
-        "oracle_1p0": BASE / "hull_oracle_focal_1p0" / "report.json",
+        "oracle_1p0": BASE / "hull_oracle_focal_1" / "report.json",
         "oracle_1p1": BASE / "hull_oracle_focal_1p1" / "report.json",
     }
     reports = {name: read(path) for name, path in paths.items()}
