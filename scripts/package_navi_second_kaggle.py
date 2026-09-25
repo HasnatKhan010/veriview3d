@@ -46,6 +46,12 @@ def main() -> None:
         "licenses": [{"name": "unknown"}],
         "description": "Private research-only four frozen RGB crops and input cameras from one official NAVI v1.0 multiview scene. No reserved photos or annotations for reconstruction. Original source: https://github.com/google/navi. Dataset redistribution rights are not asserted.",
     }, indent=2) + "\n", encoding="utf-8")
+    expected = {"manifest.json", "dataset-metadata.json"} | {
+        f"rgb_{frame_id:03}.png" for frame_id in spec["input_ids"]
+    }
+    actual = {path.relative_to(OUTPUT).as_posix() for path in OUTPUT.rglob("*") if path.is_file()}
+    if actual != expected:
+        raise ValueError(f"Unexpected files in private input package: {sorted(actual ^ expected)}")
     print(json.dumps({"dataset_id": DATASET_ID, "input_ids": spec["input_ids"],
                       "heldout_images_packaged": False, "file_count": len(frames)}, indent=2))
 
