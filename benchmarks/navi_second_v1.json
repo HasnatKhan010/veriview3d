@@ -12,7 +12,7 @@
   "camera_model": "facebook/VGGT-1B",
   "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
   "private_input_dataset": "hasnatkhan010/veriview3d-navi-second-four-view-v1",
-  "private_camera_kernel": "hasnatkhan010/veriview3d-navi-second-vggt",
+  "private_camera_kernel": "hasnatkhan010/veriview3d-navi-second-object-vggt",
   "grid_resolution": 128,
   "grid_bounds_each_axis": [-1.5, 1.5],
   "heldout_raster_dilation": 5,
