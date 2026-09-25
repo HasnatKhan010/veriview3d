@@ -1,0 +1,40 @@
+{
+  "source": "https://storage.googleapis.com/gresearch/navi-dataset/navi_v1.0.tar.gz",
+  "object_id": "box_multi_door_colored",
+  "scene": "multiview-02-pixel_6pro",
+  "annotation_sha256": "20bf9c8470d27ce35558489d614940dfa5594b68977cdb4ed085fb3328aff1cb",
+  "selection_rule": "lowest-ID non-occluded train start, then maximize minimum camera-center angular separation with lower-ID ties; reserve eight from remaining non-occluded frames with the same rule",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "input_splits": [
+    "train",
+    "train",
+    "train",
+    "train"
+  ],
+  "heldout_splits": [
+    "train",
+    "val",
+    "train",
+    "train",
+    "train",
+    "val",
+    "train",
+    "train"
+  ],
+  "images_used_for_selection": false
+}
