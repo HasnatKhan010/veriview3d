@@ -56,6 +56,7 @@ A [second NAVI real-object check](./NAVI_SECOND_BENCHMARK.md) uses a decorative 
 On that same paperweight, a [focal-only diagnostic](./NAVI_PAPERWEIGHT_FOCAL.md) substituted annotated input focal length while keeping VGGT poses fixed. Heldout hull IoU rose only **0.733→0.744**, leaving most of the camera gap. The annotated focal is an oracle, so this does not validate phone calibration.
 
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
+An [image-only foreground pilot](./NAVI_FOREGROUND.md) tested SAM 2.1 Tiny with fixed center prompts on eight original NAVI inputs. Mean mask IoU was **0.312**, and both four-mask hulls became empty. Whole-object prompting and mask review are needed before this baseline can replace the current oracle masks.
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
 The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
