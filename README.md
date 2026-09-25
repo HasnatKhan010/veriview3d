@@ -53,6 +53,8 @@ The camera-centered crop diagnostic on the existing NAVI development scene is fr
 The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
 An exploratory four-input generative mesh baseline, its input-only alignment, held-out shape check and failed vertex-color pilot are recorded in [MESH_BASELINE.md](./MESH_BASELINE.md). The mesh is a sharper, untextured shape preview; it is not a faithful or watertight recovered object.
 
+A [registered-scan geometry check](./NAVI_SCAN_GEOMETRY.md) now compares that same frozen four-view rhino mesh with the official NAVI surface. Its mean bidirectional sampled distance is **2.80% of the scan bounding-box diagonal** and its F-score is **0.274 at 1% / 0.462 at 2%**. This confirms substantial missing or misplaced surface despite the sharp preview; it remains an oracle-aligned, one-object diagnostic.
+
 The first four-view synthetic object trial has completed on Kaggle. It confirms that VGGT can provide a camera/point-cloud initializer within a single T4's memory, while its sparse output still needs a separate rendering or surface reconstruction stage. The preview is at `results/lego_object_trial/preview.png` in this workspace.
 
 If the private Kaggle link says “page not found,” use [ACCESS_RESULTS.md](./ACCESS_RESULTS.md) to open the downloaded local outputs. The first held-out, known-camera silhouette baseline is also recorded there and in [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
