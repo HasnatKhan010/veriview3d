@@ -26,6 +26,11 @@
     li p { margin: 5px 0 9px; }
     li input[type=file] { margin: 8px 0; }
     code { color: #d6e7ef; word-break: break-all; }
+    .box-state { color: #bce2c1; }
+    .box-editor { position: fixed; inset: 0; z-index: 10; overflow: auto; background: #071018e8; padding: 20px; }
+    .box-panel { max-width: 850px; margin: 2vh auto; padding: 20px; border-radius: 12px; background: #1b2a35; border: 1px solid #5d879d; }
+    #box-canvas { display: block; max-width: 100%; height: auto; border: 1px solid #8ba8b8; cursor: crosshair; touch-action: none; margin: 12px 0; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -52,6 +57,14 @@
       <ul id="photos"></ul>
       <p>This early check flags possible blur, exposure problems, low resolution and similar images. Its thresholds still need calibration. It does not yet verify that every photo shows the same object or that the angles cover the full surface.</p>
     </section>
+    <section id="box-editor" class="box-editor" role="dialog" aria-modal="true" aria-labelledby="box-title" hidden>
+      <div class="box-panel">
+        <h2 id="box-title">Mark the whole object</h2>
+        <p>Drag from one corner to the opposite corner. Include the entire visible object, including thin parts. This is a prompt for later segmentation, not a checked object mask.</p>
+        <canvas id="box-canvas" aria-label="Photo preview for drawing the object box"></canvas>
+        <div class="row"><button id="save-box" type="button" disabled>Save object box</button><button id="cancel-box" type="button">Cancel</button></div>
+      </div>
+    </section>
     <div class="row"><button id="delete" class="danger" type="button" disabled>Delete session and photos</button><a class="link" href="/viewer/">Open 3D viewer</a></div>
   </main>
   <script>
@@ -64,9 +77,20 @@
     const photoList = document.querySelector("#photos");
     const remove = document.querySelector("#delete");
     const create = document.querySelector("#new");
+    const boxEditor = document.querySelector("#box-editor");
+    const boxTitle = document.querySelector("#box-title");
+    const boxCanvas = document.querySelector("#box-canvas");
+    const saveBox = document.querySelector("#save-box");
+    const cancelBox = document.querySelector("#cancel-box");
+    const boxContext = boxCanvas.getContext("2d");
     let sessionId = null;
     let busy = false;
     let photoCount = 0;
+    let boxPhoto = null;
+    let boxImage = null;
+    let boxCoordinates = null;
+    let boxPhotoVersion = null;
+    let dragStart = null;
 
     function updateControls() {
       create.disabled = busy || !!sessionId;
@@ -74,10 +98,13 @@
       upload.disabled = busy || !sessionId || photoCount >= 5 || !fileInput.files.length;
       remove.disabled = busy || !sessionId;
       for (const item of photoList.children) {
-        const input = item.querySelector("input");
+        const input = item.querySelector(".replacement");
         input.disabled = busy;
-        item.querySelector("button").disabled = busy || !input.files.length;
+        item.querySelector(".replace-button").disabled = busy || !input.files.length;
+        item.querySelector(".mark-button").disabled = busy;
       }
+      saveBox.disabled = busy || !boxCoordinates;
+      cancelBox.disabled = busy;
     }
     function setBusy(value) { busy = value; updateControls(); }
     fileInput.addEventListener("change", updateControls);
@@ -92,6 +119,72 @@
       status.textContent = text;
       status.classList.toggle("error", isError);
     }
+    function closeBoxEditor() {
+      boxEditor.hidden = true;
+      boxPhoto = null;
+      boxImage = null;
+      boxCoordinates = null;
+      boxPhotoVersion = null;
+      dragStart = null;
+      updateControls();
+    }
+    function canvasPoint(event) {
+      const rect = boxCanvas.getBoundingClientRect();
+      return [
+        Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+        Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+      ];
+    }
+    function drawBox(preview = null) {
+      if (!boxImage) return;
+      boxContext.clearRect(0, 0, boxCanvas.width, boxCanvas.height);
+      boxContext.drawImage(boxImage, 0, 0, boxCanvas.width, boxCanvas.height);
+      const box = preview || boxCoordinates;
+      if (!box) return;
+      const [left, top, right, bottom] = box;
+      boxContext.lineWidth = 3;
+      boxContext.strokeStyle = "#ffdf40";
+      boxContext.strokeRect(left * boxCanvas.width, top * boxCanvas.height,
+        (right - left) * boxCanvas.width, (bottom - top) * boxCanvas.height);
+    }
+    boxCanvas.addEventListener("pointerdown", event => {
+      if (!boxImage || busy) return;
+      dragStart = canvasPoint(event);
+      boxCanvas.setPointerCapture(event.pointerId);
+    });
+    boxCanvas.addEventListener("pointermove", event => {
+      if (!dragStart || busy) return;
+      const [x, y] = canvasPoint(event);
+      drawBox([Math.min(x, dragStart[0]), Math.min(y, dragStart[1]),
+        Math.max(x, dragStart[0]), Math.max(y, dragStart[1])]);
+    });
+    boxCanvas.addEventListener("pointerup", event => {
+      if (!dragStart || busy) return;
+      const [x, y] = canvasPoint(event);
+      const candidate = [Math.min(x, dragStart[0]), Math.min(y, dragStart[1]),
+        Math.max(x, dragStart[0]), Math.max(y, dragStart[1])];
+      dragStart = null;
+      if (candidate[2] - candidate[0] >= 0.005 && candidate[3] - candidate[1] >= 0.005) boxCoordinates = candidate;
+      drawBox();
+      updateControls();
+    });
+    boxCanvas.addEventListener("pointercancel", () => { dragStart = null; drawBox(); });
+    cancelBox.addEventListener("click", () => { if (!busy) closeBoxEditor(); });
+    saveBox.addEventListener("click", async () => {
+      if (busy || !sessionId || !boxPhoto || !boxCoordinates) return;
+      setBusy(true);
+      try {
+        const photoNumber = boxPhoto;
+        const body = await api(`/api/sessions/${sessionId}/photos/${photoNumber}/box`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ box: boxCoordinates, photo_sha256: boxPhotoVersion }),
+        });
+        closeBoxEditor();
+        render(body.quality);
+        message(`Object box saved for photo ${photoNumber}.`);
+      } catch (error) { message(error.message, true); }
+      finally { setBusy(false); }
+    });
     function render(report) {
       photoCount = report.photo_count;
       summary.textContent = `${report.photo_count}/5 photos · ${report.status.replaceAll("_", " ")}`;
@@ -103,6 +196,10 @@
         const heading = document.createElement("strong");
         heading.textContent = `Photo ${index + 1}: ${photo.width}×${photo.height} · ${warning}`;
         item.append(heading);
+        const boxState = document.createElement("p");
+        boxState.className = "box-state";
+        boxState.textContent = photo.box ? "Object box saved for this photo." : "Object box needed for segmentation.";
+        item.append(boxState);
         for (const action of photo.actions) {
           const advice = document.createElement("p");
           advice.textContent = action;
@@ -110,10 +207,12 @@
         }
         const replacement = document.createElement("input");
         replacement.type = "file";
+        replacement.className = "replacement";
         replacement.accept = "image/jpeg,image/png";
         replacement.setAttribute("aria-label", `Replacement for photo ${index + 1}`);
         const replaceButton = document.createElement("button");
         replaceButton.type = "button";
+        replaceButton.className = "replace-button";
         replaceButton.textContent = `Replace photo ${index + 1}`;
         replaceButton.disabled = true;
         replacement.addEventListener("change", updateControls);
@@ -132,7 +231,34 @@
             message(error.message, true);
           } finally { setBusy(false); }
         });
-        item.append(replacement, replaceButton);
+        const markButton = document.createElement("button");
+        markButton.type = "button";
+        markButton.className = "mark-button";
+        markButton.textContent = `Mark object in photo ${index + 1}`;
+        markButton.addEventListener("click", async () => {
+          if (busy || !sessionId) return;
+          const requestedSession = sessionId;
+          const requestedPhoto = index + 1;
+          setBusy(true);
+          try {
+            const preview = new Image();
+            preview.src = `/api/sessions/${requestedSession}/photos/${requestedPhoto}`;
+            await preview.decode();
+            if (sessionId !== requestedSession) return;
+            boxImage = preview;
+            boxPhoto = requestedPhoto;
+            boxPhotoVersion = photo.photo_sha256;
+            boxCoordinates = photo.box || null;
+            const scale = Math.min(1, 800 / preview.naturalWidth, 600 / preview.naturalHeight);
+            boxCanvas.width = Math.max(1, Math.round(preview.naturalWidth * scale));
+            boxCanvas.height = Math.max(1, Math.round(preview.naturalHeight * scale));
+            boxTitle.textContent = `Mark the whole object in photo ${requestedPhoto}`;
+            boxEditor.hidden = false;
+            drawBox();
+          } catch (error) { message(`Could not preview photo ${requestedPhoto}: ${error.message}`, true); }
+          finally { setBusy(false); }
+        });
+        item.append(replacement, replaceButton, markButton);
         photoList.append(item);
       }
       updateControls();
@@ -179,6 +305,7 @@
     });
     remove.addEventListener("click", async () => {
       if (!sessionId || busy) return;
+      closeBoxEditor();
       setBusy(true);
       try {
         await api(`/api/sessions/${sessionId}`, { method: "DELETE" });

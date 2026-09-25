@@ -76,6 +76,37 @@ def test_session_reports_awaiting_more_photos(tmp_path: Path) -> None:
     assert report["photos"][0]["path"] == "photo_1.png"
 
 
+def test_object_box_binds_to_photo_bytes_and_replacement_invalidates_it(tmp_path: Path) -> None:
+    store = CaptureSessionStore(tmp_path / "sessions")
+    session_id = store.create()
+    first = store.add_photo(session_id, _png_bytes(60))
+    store.add_photo(session_id, _png_bytes(120))
+    assert store.quality_report(session_id)["photos"][0]["box"] is None
+    version = store.quality_report(session_id)["photos"][0]["photo_sha256"]
+    box = [0.1, 0.2, 0.9, 0.8]
+    assert store.set_box(session_id, 1, box, version) == box
+    assert store.quality_report(session_id)["photos"][0]["box"] == box
+    assert store.quality_report(session_id)["photos"][1]["box"] is None
+    with pytest.raises(ValueError, match="inside the photo"):
+        store.set_box(session_id, 1, [0.1, 0.2, 1.1, 0.8], version)
+    assert store.get_box(session_id, 1) == box
+    with pytest.raises(ValueError, match="finite numbers"):
+        store.set_box(session_id, 1, [0.1, 0.2, float("nan"), 0.8], version)
+    with pytest.raises(ValueError, match="readable image"):
+        store.replace_photo(session_id, 1, b"broken")
+    assert store.get_box(session_id, 1) == box
+    store.replace_photo(session_id, 1, _png_bytes(220))
+    assert store.get_box(session_id, 1) is None
+    assert not (first.parent / "box_1.json").exists()
+    with pytest.raises(ValueError, match="Photo changed"):
+        store.set_box(session_id, 1, box, version)
+    next_version = store.quality_report(session_id)["photos"][0]["photo_sha256"]
+    assert store.set_box(session_id, 1, [0.05, 0.05, 0.95, 0.95], next_version)
+    assert not list(first.parent.glob(".*.tmp"))
+    store.delete(session_id)
+    assert not first.parent.exists()
+
+
 @pytest.mark.parametrize("orientation", [2, 6])
 def test_session_applies_phone_exif_orientation_before_discarding_metadata(
     tmp_path: Path, orientation: int,
