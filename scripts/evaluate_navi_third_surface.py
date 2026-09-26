@@ -40,6 +40,10 @@ def main() -> None:
     OUTPUT = args.source_workspace / "results/navi_third/surface_evaluation_v1"
     spec_path = ROOT / "benchmarks/navi_third_surface_v1.json"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    addendum_path = ROOT / "benchmarks/navi_third_surface_protocol_addendum_v1.json"
+    addendum = json.loads(addendum_path.read_text(encoding="utf-8"))
+    if addendum["parent_protocol_sha256"] != protocol_sha(spec_path):
+        raise ValueError("Protocol correction refers to another frozen study")
     package = json.loads((ROOT / "benchmarks/navi_third_surface_package_v1.json").read_text(encoding="utf-8"))
     split = json.loads((ROOT / "benchmarks/navi_third_split_v1.json").read_text(encoding="utf-8"))
     gpu_path = GPU / "navi_third_surface_report.json"
@@ -107,15 +111,15 @@ def main() -> None:
                 filename = f"r_{frame_id:03}.png"
                 white_composite(GPU / name / f"step_{step:04}" / filename, True).save(display / filename)
     contrasts = {}
-    control = results["volume_average"][str(spec["steps"])]
-    for name in ("surface_average", "surface_visible"):
+    for name, control_name in (("surface_average", "volume_average"), ("surface_visible", "surface_average"), ("surface_visible", "volume_average")):
+        control = results[control_name][str(spec["steps"])]
         estimated = results[name][str(spec["steps"])]
         metrics = ("psnr_db", "foreground_psnr_db", "ssim", "silhouette_iou")
         deltas = [{"image": a["image"], **{key: round(b[key] - a[key], 5) for key in metrics}}
                   for a, b in zip(control["per_view"], estimated["per_view"])]
         if any(a["image"] != b["image"] for a, b in zip(control["per_view"], estimated["per_view"])):
             raise ValueError("Paired evaluation filenames differ")
-        contrasts[name + "_minus_volume"] = {
+        contrasts[name + "_minus_" + control_name] = {
             "mean_delta": {key: round(estimated["mean"][key] - control["mean"][key], 5) for key in metrics},
             "views_improved": {key: sum(row[key] > 0 for row in deltas) for key in metrics},
             "per_view_delta": deltas}
@@ -124,7 +128,8 @@ def main() -> None:
               "heldout_ids": split["heldout_ids"], "reference_hashes": source_hashes,
               "alpha_semantics": "prediction RGB premultiplied; white composite RGB+(1-alpha); reference RGB straight alpha",
               "primary_step": spec["steps"], "diagnostic_step_selected_as_primary": False,
-              "results": results, "final_step_contrasts": contrasts, "scope": spec["scope"]}
+              "results": results, "final_step_contrasts": contrasts, "scope": addendum["scope"],
+              "protocol_addendum": addendum, "protocol_addendum_normalized_sha256": protocol_sha(addendum_path)}
     (OUTPUT / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     # Show all reserved views and all three branches, never only a chosen best view.
     tile, header = 256, 30
