@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from veriview3d.session_store import CaptureSessionStore, MAX_IMAGE_BYTES  # noqa: E402
 from veriview3d.capture_package import build_foreground_package  # noqa: E402
+from veriview3d.viewer_navigation import object_orbit_script  # noqa: E402
 
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
@@ -118,10 +119,11 @@ def photo_only_demo_url(host: str) -> str:
     matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
     for axis in range(3):
         matrix[axis][3] *= 1.5
+    matrix[0][3] = matrix[1][3] = 0.0
     column_major = [matrix[row][column] for column in range(4) for row in range(4)]
     asset = quote(f"http://{host}/assets/photo-only-box.splat", safe="")
     view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
-    return f"/viewer/splat/?url={asset}#{view}"
+    return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
 
 def navi_splat_demo_url(asset: str, host: str) -> str:
@@ -251,6 +253,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
+            return
+        if route == "/viewer/splat/main.js":
+            path = static_files[route][0]
+            try:
+                data = object_orbit_script(path.read_text(encoding="utf-8")).encode("utf-8")
+            except (FileNotFoundError, ValueError):
+                return self._json(404, {"error": "Pinned viewer source unavailable or differs"})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
             return
         if route in static_files:
             path, content_type = static_files[route]

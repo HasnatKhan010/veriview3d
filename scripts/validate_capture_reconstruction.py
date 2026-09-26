@@ -71,8 +71,19 @@ def validate(capture, output):
     with tempfile.TemporaryDirectory() as temporary:
         exported = Path(temporary) / 'check.splat'
         export_capture_splat(saved, exported)
-        if file_sha(exported) != file_sha(output / 'preview.splat'):
-            raise ValueError('Splat does not match saved checkpoint')
+        exact_export = file_sha(exported) == file_sha(output / 'preview.splat')
+        dtype = np.dtype([('xyz', '<f4', (3,)), ('scale', '<f4', (3,)), ('rgba', 'u1', (4,)), ('rotation', 'u1', (4,))])
+        original = np.sort(np.fromfile(output / 'preview.splat', dtype=dtype), order='xyz')
+        recreated = np.sort(np.fromfile(exported, dtype=dtype), order='xyz')
+        if len(original) != 20000 or len(recreated) != 20000:
+            raise ValueError('Splat record count differs')
+        # Record ordering uses scale*opacity and can differ at tied float priorities.
+        # Torch 2.10 (GPU host) versus 2.14 (local CPU) exp differed by one float32 ULP.
+        # Require exact geometry/color/rotation and bound only that numerical operation.
+        for name in ('xyz', 'rgba', 'rotation'):
+            np.testing.assert_array_equal(original[name], recreated[name])
+        np.testing.assert_array_max_ulp(original['scale'], recreated['scale'], maxulp=2)
+        max_scale_ulps = int(np.max(np.abs(original['scale'].copy().view(np.uint32).astype(np.int64) - recreated['scale'].copy().view(np.uint32).astype(np.int64))))
     input_fit = []
     for i, (image, mask) in enumerate(zip(rgb, masks512), 1):
         rgba = np.asarray(Image.open(output / f'input_{i}_render.png').convert('RGBA'), dtype=np.float64) / 255
@@ -87,6 +98,9 @@ def validate(capture, output):
     return {'status': 'verified_saved_artifacts', 'quality_status': 'unverified', 'input_manifest_sha256': capture_manifest_hash(capture),
             'gpu_report_sha256': file_sha(report_path), 'files_checked': len(expected), 'hull_voxels': voxels,
             'gaussian_count': 20000, 'training_input_fit': input_fit,
+            'splat_validation': {'original_bytes_match_gpu_hash': True, 'local_reexport_byte_identical': exact_export,
+                                 'canonical_centers_colors_rotations_exact': True, 'max_scale_float32_ulps': max_scale_ulps,
+                                 'scale_tolerance_ulps': 2, 'gpu_torch_version': report['torch_version'], 'local_torch_version': torch.__version__},
             'caveat': 'Recomputed normalization/initialization with the same CPU helpers; not an independent algorithm audit. Input fit is not unseen-view quality.'}
 
 

@@ -115,4 +115,4 @@ To calculate and inspect photo support on the downloaded point cloud, run `pytho
 
 ## Integrated photo-only baseline
 
-[Capture reconstruction](./CAPTURE_RECONSTRUCTION.md) connects the private photo-and-box export to pinned SAM2, VGGT camera/depth inference, input-only hull initialization and Gaussian training. Its GPU trial is pending verification. It has no annotated-camera initialization during inference and no measured real-phone quality pass.
+[Capture reconstruction](./CAPTURE_RECONSTRUCTION.md) connects the private photo-and-box export to pinned SAM2, VGGT camera/depth inference, input-only hull initialization and Gaussian training. Its first four-photo GPU trial produced a rotatable 20,000-Gaussian asset in 22.2 minutes; saved artifact provenance and initialization were checked locally. Training fit is not unseen-view quality, and blur/warping remain visible. It has no annotated-camera initialization during inference and no measured real-phone quality pass.
