@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -11,7 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from veriview3d.depth_initialization import sample_foreground_depth, projected_average_colors
+from veriview3d.depth_initialization import sample_foreground_depth, projected_average_colors, DepthSamplingError
 from evaluate_navi_third_mask_hull import letterbox_mask
 from package_navi_third_appearance import protocol_sha
 
@@ -51,9 +52,20 @@ def main():
         if (not np.array_equal(prediction['views'], np.asarray(run['cameras']['raw_world_to_camera'])) or
                 not np.array_equal(prediction['intrinsics'], np.asarray(run['cameras']['raw_intrinsics_518']))):
             raise ValueError('Saved depth cameras differ from frozen report')
-        xyz, average, direct, sampling = sample_foreground_depth(prediction['depth'], prediction['confidence'], prediction['views'],
-                                                               prediction['intrinsics'], views, intrinsics, masks, rgb, run['normalization'],
-                                                               count=spec['gaussian_count'], seed=spec['seed'])
+        try:
+            xyz, average, direct, sampling = sample_foreground_depth(prediction['depth'], prediction['confidence'], prediction['views'],
+                                                                   prediction['intrinsics'], views, intrinsics, masks, rgb, run['normalization'],
+                                                                   count=spec['gaussian_count'], seed=spec['seed'])
+        except DepthSamplingError as error:
+            failure = {'status': 'failed_input_preflight', 'gpu_submitted': False, 'protocol': 'benchmarks/photo_only_depth_v1.json',
+                       'protocol_sha256': protocol_sha(spec_path), 'source_inference_report_sha256': spec['source_inference_report_sha256'],
+                       'diagnostic': error.diagnostic, 'error': str(error),
+                       'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                       'scope': 'Input-only eligibility failure under frozen pooled cutoff. No candidate held-out scores observed and no fallback applied.'}
+            destination = args.source_workspace / 'results/navi_third/photo_only_depth_preflight_v1.json'
+            destination.write_text(json.dumps(failure, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+            print(json.dumps(failure, indent=2))
+            raise
     # Verify the geometry contrast retains the original color rule exactly.
     with np.load(source / 'initialization.npz', allow_pickle=False) as original:
         if not np.array_equal(projected_average_colors(original['means'], views, intrinsics, masks, rgb), original['colors']):
