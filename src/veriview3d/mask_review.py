@@ -37,6 +37,21 @@ def checked_mask(data, size, allow_empty=False):
     return pixels
 
 
+def enclosed_hole_preview(data):
+    """Candidate only: real openings may also be filled and must be inspected."""
+    import cv2
+    with Image.open(BytesIO(data)) as image:
+        size = image.size
+    pixels = checked_mask(data, size, allow_empty=True)
+    padded = np.pad(pixels, 1, constant_values=0)
+    flooded = padded.copy()
+    cv2.floodFill(flooded, None, (0, 0), 128, flags=4)
+    filled = np.where(flooded[1:-1, 1:-1] == 0, 255, pixels).astype(np.uint8)
+    stream = BytesIO()
+    Image.fromarray(filled).save(stream, format='PNG')
+    return stream.getvalue()
+
+
 class MaskReviews:
     def __init__(self, root):
         self.root = Path(root).resolve()
@@ -141,6 +156,14 @@ class MaskReviews:
             row['approved_revision'] = revision
             atomic_json(path / 'review.json', record)
             return record
+
+    def preview_holes(self, review_id, index, revision):
+        with _lock:
+            row = self.row(self.read(review_id), index)
+            if revision != row['revision']:
+                raise ValueError('Mask version changed; reload before preview')
+            data = self.image(review_id, index, 'mask')
+        return enclosed_hole_preview(data)
 
     def export(self, review_id):
         with _lock:

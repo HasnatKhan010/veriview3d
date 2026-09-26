@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from veriview3d.mask_review import MaskReviews, checked_mask
+from veriview3d.mask_review import MaskReviews, checked_mask, enclosed_hole_preview
 from veriview3d.capture_input import capture_manifest_hash
 from veriview3d.approved_masks import load_approved_masks
 from veriview3d.reconstruction_jobs import ReconstructionJobs
@@ -89,3 +89,12 @@ def test_empty_predicted_mask_can_be_repaired_but_not_approved(tmp_path):
     pixels=np.zeros((80,64),dtype=np.uint8);pixels[20:40,20:40]=255
     reviews.save(rid,1,1,png(pixels));reviews.approve(rid,1,2)
     assert reviews.read(rid)['photos'][0]['approved_revision']==2
+
+
+def test_hole_preview_fills_enclosed_regions_but_not_border_background():
+    pixels=np.zeros((80,64),dtype=np.uint8);pixels[10:70,10:54]=255;pixels[25:35,25:35]=0
+    data=png(pixels);candidate=checked_mask(enclosed_hole_preview(data),(64,80))
+    assert np.all(candidate[25:35,25:35]==255)
+    assert not candidate[:10].any()
+    assert np.array_equal(checked_mask(data,(64,80)),pixels)
+    # This also fills a real handle opening: preview is explicitly not automatic approval.
