@@ -71,6 +71,19 @@ static_files = {
 }
 
 THIRD_BRANCHES = ("annotated_shared_init", "estimated_shared_init", "estimated_own_init")
+SURFACE_BRANCHES = ("volume_average", "surface_average", "surface_visible")
+static_files["/experiments/navi-surface/"] = (ROOT / "viewer/navi_third_surface.html", "text/html; charset=utf-8")
+static_files["/experiments/navi-surface/report.json"] = (ROOT / "results/navi_third/surface_evaluation_v1/report.json", "application/json")
+for branch in SURFACE_BRANCHES:
+    static_files[f"/assets/navi-surface-{branch}.splat"] = (ROOT / "results/navi_third/surface_gpu_v1" / branch / "preview.splat", "application/octet-stream")
+    for step in (500, 3000):
+        for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+            filename = f"r_{frame_id:03}.png"
+            static_files[f"/experiments/navi-surface/images/{branch}/{step}/{filename}"] = (
+                ROOT / "results/navi_third/surface_evaluation_v1/display" / branch / f"step_{step:04}" / filename, "image/png")
+for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+    filename = f"r_{frame_id:03}.png"
+    static_files[f"/experiments/navi-surface/images/reference/{filename}"] = (ROOT / "results/navi_third/surface_evaluation_v1/display/reference" / filename, "image/png")
 PHOTO_ONLY_ROOT = ROOT / "results/navi_third/photo_only_gpu_v1"
 static_files["/experiments/photo-only/"] = (ROOT / "viewer/photo_only.html", "text/html; charset=utf-8")
 static_files["/experiments/photo-only/report.json"] = (PHOTO_ONLY_ROOT / "capture_reconstruction_report.json", "application/json")
@@ -122,6 +135,19 @@ def photo_only_demo_url(host: str) -> str:
     matrix[0][3] = matrix[1][3] = 0.0
     column_major = [matrix[row][column] for column in range(4) for row in range(4)]
     asset = quote(f"http://{host}/assets/photo-only-box.splat", safe="")
+    view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
+    return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
+
+
+def navi_surface_demo_url(branch: str, host: str) -> str:
+    if branch not in SURFACE_BRANCHES or host not in {"127.0.0.1:8000", "localhost:8000"}:
+        raise ValueError("Unexpected surface variant or local host")
+    manifest = json.loads((ROOT / "data/navi_third_surface_upload/manifest.json").read_text(encoding="utf-8"))
+    matrix = [list(row) for row in manifest["branches"][branch]["views"][0]]
+    matrix[0][3] = matrix[1][3] = 0.0
+    matrix[2][3] *= 1.5
+    column_major = [matrix[row][column] for column in range(4) for row in range(4)]
+    asset = quote(f"http://{host}/assets/navi-surface-{branch}.splat", safe="")
     view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
     return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
@@ -194,6 +220,22 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if route.startswith("/demo/navi-surface-"):
+            branch = route.removeprefix("/demo/navi-surface-")
+            if branch not in SURFACE_BRANCHES or not static_files[f"/assets/navi-surface-{branch}.splat"][0].is_file():
+                return self._json(404, {"error": "Surface variant or asset unavailable"})
+            if not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Pinned viewer unavailable"})
+            try:
+                location = navi_surface_demo_url(branch, self.headers["Host"])
+            except (FileNotFoundError, ValueError, KeyError):
+                return self._json(404, {"error": "Surface metadata unavailable or invalid"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
         if route == "/demo/photo-only-box":

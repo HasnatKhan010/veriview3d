@@ -1,0 +1,26 @@
+{
+  "dataset_id": "hasnatkhan010/veriview3d-navi-third-surface-v1",
+  "manifest_sha256": "de52d0d4202815a92489869d3e4107ee00c238d1d8fe5a8dabf0952b7c236e5a",
+  "protocol_sha256": "bfb5a1b44d4d39cfd615b00030d49b0f0c0559e0c4c3b06febe891e4ff6b60ab",
+  "file_sha256": {
+    "volume_init.npz": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+    "surface_average_init.npz": "b65a9c71a8c09195eebd173a7b8fde01d7f738e118ca11044fb4882c6c014b66",
+    "surface_visible_init.npz": "c9a80bd8f337f72e0157ca5d56f838cd9c7723766833e9dcc645e5ca081596f7",
+    "input_000.png": "59084c89014d732b13204f10fc19b07d9415fb9d6c6d6d13a20d128fd9c4ddb2",
+    "input_010.png": "a09426534a228bf0f528f2c48c3e43513825ae7f84b149b656c1051bbd8dc589",
+    "input_005.png": "b4936e933f3aeb5fcd1e8cbcc67871b28a1cbd6be7e5f94f21b5bdbb4a2e9e96",
+    "input_004.png": "5c8782533411b4391009c9a6972546eb528801779063311fdb2f008d3082cd97"
+  },
+  "visibility_color_diagnostic": {
+    "points_with_no_near_front_input": 4449,
+    "points_using_fallback_all_input_average": 4449,
+    "front_depth_tolerance_world_units": 0.08182917201112805,
+    "near_front_input_count_histogram": {
+      "1": 6599,
+      "2": 5480,
+      "3": 2550,
+      "4": 922
+    }
+  },
+  "surface_positions_sha256": "88b189c7ab13816215703628524c0bc0d5934be9542505957cff68a19b8a3abf"
+}
