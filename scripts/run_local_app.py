@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from veriview3d.session_store import CaptureSessionStore, MAX_IMAGE_BYTES  # noqa: E402
 from veriview3d.capture_package import build_foreground_package  # noqa: E402
+from veriview3d.viewer_navigation import object_orbit_script  # noqa: E402
 
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
@@ -70,6 +71,13 @@ static_files = {
 }
 
 THIRD_BRANCHES = ("annotated_shared_init", "estimated_shared_init", "estimated_own_init")
+PHOTO_ONLY_ROOT = ROOT / "results/navi_third/photo_only_gpu_v1"
+static_files["/experiments/photo-only/"] = (ROOT / "viewer/photo_only.html", "text/html; charset=utf-8")
+static_files["/experiments/photo-only/report.json"] = (PHOTO_ONLY_ROOT / "capture_reconstruction_report.json", "application/json")
+static_files["/assets/photo-only-box.splat"] = (PHOTO_ONLY_ROOT / "preview.splat", "application/octet-stream")
+for index in range(1, 6):
+    for kind, filename in (("rgb", f"input_{index}_rgb512.png"), ("mask", f"photo_{index}_mask.png"), ("render", f"input_{index}_render.png")):
+        static_files[f"/experiments/photo-only/images/{index}/{kind}.png"] = (PHOTO_ONLY_ROOT / filename, "image/png")
 THIRD_HELDOUT_IDS = (17, 20, 18, 1, 7, 23, 13, 19)
 for branch in THIRD_BRANCHES:
     static_files[f"/assets/navi-third-{branch}.splat"] = (
@@ -100,6 +108,22 @@ def navi_third_demo_url(branch: str, host: str) -> str:
     asset = quote(f"http://{host}/assets/navi-third-{branch}.splat", safe="")
     view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
     return f"/viewer/splat/?url={asset}#{view}"
+
+
+def photo_only_demo_url(host: str) -> str:
+    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+        raise ValueError("Unexpected local host")
+    report = json.loads((PHOTO_ONLY_ROOT / "capture_reconstruction_report.json").read_text(encoding="utf-8"))
+    if report["status"] != "artifact_produced":
+        raise ValueError("Photo-only reconstruction is incomplete")
+    matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
+    for axis in range(3):
+        matrix[axis][3] *= 1.5
+    matrix[0][3] = matrix[1][3] = 0.0
+    column_major = [matrix[row][column] for column in range(4) for row in range(4)]
+    asset = quote(f"http://{host}/assets/photo-only-box.splat", safe="")
+    view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
+    return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
 
 def navi_splat_demo_url(asset: str, host: str) -> str:
@@ -172,6 +196,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if route == "/demo/photo-only-box":
+            if not static_files["/assets/photo-only-box.splat"][0].is_file() or not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Photo-only asset or local viewer unavailable"})
+            try:
+                location = photo_only_demo_url(self.headers["Host"])
+            except (FileNotFoundError, ValueError, KeyError):
+                return self._json(404, {"error": "Photo-only reconstruction report unavailable or incomplete"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if route.startswith("/demo/navi-third-"):
             branch = route.removeprefix("/demo/navi-third-")
             if branch not in THIRD_BRANCHES:
@@ -216,6 +253,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
+            return
+        if route == "/viewer/splat/main.js":
+            path = static_files[route][0]
+            try:
+                data = object_orbit_script(path.read_text(encoding="utf-8")).encode("utf-8")
+            except (FileNotFoundError, ValueError):
+                return self._json(404, {"error": "Pinned viewer source unavailable or differs"})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
             return
         if route in static_files:
             path, content_type = static_files[route]
