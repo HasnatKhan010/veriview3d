@@ -1,0 +1,182 @@
+{
+  "protocol": "benchmarks/photo_only_reserved_v1.json",
+  "protocol_sha256": "c6a3fb94d27ccca85ce8126cf05ff4c25f940ae74a9027bc802c580349d567c1",
+  "gpu_report_sha256": "6663e03977e4a08dc93a97427e92dbae660b6b34b407b8c40f7cab17635b4075",
+  "manifest_sha256": "e7754b130c03dd9763362251de7d15aaf5e068e1097b7d5503e336615e8bf324",
+  "checkpoint_sha256": "3dc383ca0614fbfe9d4ee46da4cce4facb8d92a92d4274694aa0165f1985d0b7",
+  "checkpoint_modified": false,
+  "training_performed": false,
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "alignment": {
+    "scale": 1.9248143939146838,
+    "row_rotation": [
+      [
+        -0.856966755724724,
+        -0.0413065576346426,
+        -0.513713682783531
+      ],
+      [
+        0.2534985803597657,
+        -0.9016491494464921,
+        -0.3503816220323256
+      ],
+      [
+        -0.4487164464761966,
+        -0.4304910911956207,
+        0.7831545001230473
+      ]
+    ],
+    "source_mean": [
+      0.13665386687007075,
+      -0.5332603648708065,
+      -0.4934885845566147
+    ],
+    "target_mean": [
+      -0.1421692070992308,
+      1.357775458510157,
+      -0.47941543489405736
+    ],
+    "input_center_rms": 0.07178692992613428,
+    "fit_input_ids": [
+      0,
+      10,
+      5,
+      4
+    ],
+    "heldout_used_for_fit": false
+  },
+  "reference_hashes": [
+    {
+      "frame_id": 17,
+      "original_rgb_sha256": "2f97cab9157cd790388e2f46b356e5c3c92cc093c76c1d85951f44c0cccee3c0",
+      "original_mask_sha256": "6cfec297a104e89c6eaccf37514bb7b8926610d35031608cb06d9301378e3563",
+      "reference_rgba_sha256": "68f9a97a3eb86c26207d9879f4298f130526de9a3b4c6797f14bae673aab62ce"
+    },
+    {
+      "frame_id": 20,
+      "original_rgb_sha256": "761cf7971e522a572dc7e366869c652b420375bcfe96f04485406a58d3c32df0",
+      "original_mask_sha256": "f96e5d6f278cf661e772879169d93ec508f55482b83097809fcf7d26889525ca",
+      "reference_rgba_sha256": "2e9516d445f07bc762ceacad11fbbb108ed2c577149f25bc9e5f98e3cc43b405"
+    },
+    {
+      "frame_id": 18,
+      "original_rgb_sha256": "769f0583a4973ba396c6d3ebb560e8865d3d4b8da78e8c23a603f8fcbab31fa2",
+      "original_mask_sha256": "5f000ca1453e6ca9c19d5ea7958bba4bfd11cbe60c3558be786dc8d13a56383c",
+      "reference_rgba_sha256": "ec6abb0852bb246ef4b43a88b26b9196dc165e2e165b1b45493adc9285af02f8"
+    },
+    {
+      "frame_id": 1,
+      "original_rgb_sha256": "7bc62aac9ca0c114af3b68af0d7ddbab533763e76881c7cb7fa17b2141763cc6",
+      "original_mask_sha256": "f91e78d0d50f4b8ef4f50dcce5838c708c7fcb6da62745087062193ef13019e6",
+      "reference_rgba_sha256": "ad17c40c7a67b867bbb10120d0df2af01e38060788067ae8266a1ca6feb31855"
+    },
+    {
+      "frame_id": 7,
+      "original_rgb_sha256": "cae21e3cb81753e69daaf3584946d9a8f6a80632b8076e3740854c0b36c7fd67",
+      "original_mask_sha256": "b63ce95a271b0326ba55126b0a6ddfe7060f849a8d5b0518de5f4b492c796581",
+      "reference_rgba_sha256": "eab516e8933a130fd953b7cdb7ae51c79ea488b151aae9940249084b28772418"
+    },
+    {
+      "frame_id": 23,
+      "original_rgb_sha256": "d1f19f302ff77f38da57c5588971d24db29fff20e24fbde00c893416bdfb0e4b",
+      "original_mask_sha256": "a649b5f5800f2c985e69e98ff1dd1f7ca340a78cfb4d2b80979f78ba497f0b5d",
+      "reference_rgba_sha256": "108d031216c9d0585813e80fd95e513f55799c19f8442b5ff854ce5108a7f0cb"
+    },
+    {
+      "frame_id": 13,
+      "original_rgb_sha256": "264490303c687c124123eb52e60e75a678af48db567000d64126f8fe893907de",
+      "original_mask_sha256": "7b87a53ef56289778aefbcadcfb43cd093b3d5e35018a916bb6991aeb8045a4d",
+      "reference_rgba_sha256": "be89f650d33a95b660a2f4a66256f2f701412c452a4dde863bf3539eb1d8f1af"
+    },
+    {
+      "frame_id": 19,
+      "original_rgb_sha256": "8bc05d4eca6ac5d009a80990b4e4f05ac448bc3d4c97d483c695ab870680d36d",
+      "original_mask_sha256": "74c3f380e4c884360fed4973b5fe28cf8f300e913cf06a7cbc8a059177d0a7cb",
+      "reference_rgba_sha256": "54f011d449fd3a557986fce39210bb14e57ae9f00a7af5b1374d8b82cde5e85c"
+    }
+  ],
+  "metrics": {
+    "view_count": 8,
+    "per_view": [
+      {
+        "image": "r_001.png",
+        "psnr_db": 19.0102,
+        "foreground_psnr_db": 11.7726,
+        "ssim": 0.87024,
+        "silhouette_iou": 0.82715
+      },
+      {
+        "image": "r_007.png",
+        "psnr_db": 20.1887,
+        "foreground_psnr_db": 11.2133,
+        "ssim": 0.91897,
+        "silhouette_iou": 0.83974
+      },
+      {
+        "image": "r_013.png",
+        "psnr_db": 23.0678,
+        "foreground_psnr_db": 13.6742,
+        "ssim": 0.92923,
+        "silhouette_iou": 0.84051
+      },
+      {
+        "image": "r_017.png",
+        "psnr_db": 23.1537,
+        "foreground_psnr_db": 13.5023,
+        "ssim": 0.92932,
+        "silhouette_iou": 0.87062
+      },
+      {
+        "image": "r_018.png",
+        "psnr_db": 19.4015,
+        "foreground_psnr_db": 11.6814,
+        "ssim": 0.88683,
+        "silhouette_iou": 0.84525
+      },
+      {
+        "image": "r_019.png",
+        "psnr_db": 20.0491,
+        "foreground_psnr_db": 11.3257,
+        "ssim": 0.90561,
+        "silhouette_iou": 0.83045
+      },
+      {
+        "image": "r_020.png",
+        "psnr_db": 20.6652,
+        "foreground_psnr_db": 13.8395,
+        "ssim": 0.87985,
+        "silhouette_iou": 0.84453
+      },
+      {
+        "image": "r_023.png",
+        "psnr_db": 19.051,
+        "foreground_psnr_db": 12.5013,
+        "ssim": 0.85176,
+        "silhouette_iou": 0.84826
+      }
+    ],
+    "mean": {
+      "psnr_db": 20.5734,
+      "foreground_psnr_db": 12.43879,
+      "ssim": 0.89648,
+      "silhouette_iou": 0.84331
+    }
+  },
+  "alpha_semantics": "prediction RGB premultiplied, RGB+(1-alpha); reference RGB straight alpha",
+  "scope": "Evaluation-only oracle coordinate alignment on an already studied development object; inference remains photo-only. Not a blind benchmark or independent real-phone gate pass."
+}

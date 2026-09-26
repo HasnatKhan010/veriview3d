@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "independently_rescored_render_pairs": 8,
+  "verified_means": {
+    "psnr_db": 20.5734,
+    "foreground_psnr_db": 12.43879,
+    "ssim": 0.89648,
+    "silhouette_iou": 0.84331
+  },
+  "ordered_pixel_sources_sha256": "60332b0d8a4675e9a5e2154eac3e72bd292af1f1f85395d2b3935c10895fb05a",
+  "evaluation_report_sha256": "67d9d5d340a60aaaff017d00ab1e144b573af3bfe253d497a5a2ac16c3d1a188",
+  "code_commit": "6b68540d7df46d8dc01f66dd13030019bf896957",
+  "auditor_sha256": "a3c5b4e59a7edb3e5948203527f5d0be0689bb2e382adb38ce784a938fdd2a30",
+  "pixel_metric_source_sha256": "4f6986bec99f65231b626ab9d809219136ca8d6c272c39551495bc3a832e49f1",
+  "scope": "Independent saved-image PSNR, foreground PSNR and IoU; SSIM arithmetic. Evaluation-only annotated input-center alignment.",
+  "limitations": "No independent inference rerun, blind benchmark, human ratings, hidden-surface geometry validation or real-phone gate pass."
+}

@@ -2,7 +2,7 @@
 
 **Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
 
-**Status:** proposal plus early feasibility trials (25 September 2026). No final reconstruction-quality claim is made yet.
+**Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (26 September 2026). No final reconstruction-quality claim is made yet.
 
 The [evidence audit](./EVIDENCE_AUDIT.md) independently rescored 104 saved Gaussian render pairs, checked 136 aggregate values and reproduced the rhino scan geometry result. Its versioned numeric snapshot records exactly what was checked and what remains unverified.
 
@@ -25,7 +25,7 @@ A private local capture session can be created with `python scripts/capture_sess
 
 The browser capture page now gives specific provisional retake advice and lets a student replace one photo without deleting the other four. Uploads lock conflicting controls, reject batches over the five-photo limit, and preserve the original if replacement decoding fails. See [the capture-flow verification record](./CAPTURE_RETAKE_FLOW.md) for the tests and remaining limits.
 
-The page also lets the student [draw one rough object box per photo](./CAPTURE_OBJECT_BOX.md). Each box is tied to the exact stored photo version, and a retake clears it. These are manual prompts for future segmentation, not masks or a working reconstruction pipeline.
+The page also lets the student [draw one rough object box per photo](./CAPTURE_OBJECT_BOX.md). Each box is tied to the exact stored photo version, and a retake clears it. These are manual prompts used by the integrated experimental SAM2/VGGT/Gaussian pipeline; the boxes themselves are not masks.
 
 The private [capture-to-foreground package](./CAPTURE_SEGMENTATION_PACKAGE.md) exports four or five photo/box pairs for a pinned SAM 2.1 Tiny cloud job. On four reused NAVI rhino development photos, the real T4 run returned four masks with **0.964 mean IoU** against locally held official masks. This verifies the package-to-mask path for that object; new-object, real-phone and downstream 3D validation remain open.
 
@@ -64,7 +64,7 @@ On that same paperweight, a [focal-only diagnostic](./NAVI_PAPERWEIGHT_FOCAL.md)
 The next predeclared real-phone feasibility gate and two-person work split are in [NEXT_EXPERIMENT.md](./NEXT_EXPERIMENT.md).
 An [image-only foreground pilot](./NAVI_FOREGROUND.md) tested SAM 2.1 Tiny with fixed center prompts on eight original NAVI inputs. Mean mask IoU was **0.312**, and both four-mask hulls became empty. Whole-object prompting and mask review are needed before this baseline can replace the current oracle masks.
 A [prompted follow-up](./NAVI_BOX_FOREGROUND.md) used rough whole-object boxes on those same images and reached **0.963 mean mask IoU**; the fixed-camera four-mask hulls were close to the annotated-mask controls. The boxes were manually placed after seeing the first failure, so this is assisted development evidence, not proof of automatic segmentation or new-object performance.
-An independently selected [third NAVI object](./NAVI_THIRD_FOREGROUND.md) then tested the frozen capture-to-SAM 2 box workflow once: four manually boxed photos scored **0.971 mean mask IoU**, with every image above **0.968**. It passed the predeclared mask gate, while fine openings, camera estimation and 3D quality remain unverified.
+An independently selected [third NAVI object](./NAVI_THIRD_FOREGROUND.md) then tested the frozen capture-to-SAM 2 box workflow once: four manually boxed photos scored **0.971 mean mask IoU**, with every image above **0.968**. It passed the predeclared mask gate. Foreground evidence alone cannot establish fine openings, camera accuracy or 3D quality.
 A [mask-only eight-view hull diagnostic](./NAVI_THIRD_MASK_HULL.md) on that object scored **0.830→0.842** mean silhouette IoU when replacing annotated input masks with frozen SAM 2 masks under the same oracle annotated cameras. A subsequent [four-RGB camera diagnostic](./NAVI_THIRD_VGGT_CAMERA.md) scored **0.864** with VGGT cameras versus **0.842** with annotated cameras after oracle input-center alignment; six of eight views improved. These are exploratory silhouette results. The separate [matched appearance experiment](./NAVI_THIRD_APPEARANCE.md) completed at **21.337→20.194 dB** full-frame PSNR with shared initialization; foreground PSNR fell **16.372→12.223 dB**, with zero of eight views improved. Rotation exposes distorted surfaces and blur. It preserves the oracle assumptions explicitly; the FYP quality gate remains open.
 The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
@@ -116,3 +116,13 @@ To calculate and inspect photo support on the downloaded point cloud, run `pytho
 ## Integrated photo-only baseline
 
 [Capture reconstruction](./CAPTURE_RECONSTRUCTION.md) connects the private photo-and-box export to pinned SAM2, VGGT camera/depth inference, input-only hull initialization and Gaussian training. Its first four-photo GPU trial produced a rotatable 20,000-Gaussian asset in 22.2 minutes; saved artifact provenance and initialization were checked locally. Training fit is not unseen-view quality, and blur/warping remain visible. It has no annotated-camera initialization during inference and no measured real-phone quality pass.
+
+## Integrated capture and current quality result
+
+The [photo-only engineering baseline](./CAPTURE_RECONSTRUCTION.md) accepts a validated four/five-photo box package and produces a Gaussian asset through pinned SAM2 and VGGT, depth-bounded hull initialization and fixed training. Its actual four-photo T4 trial produced a checked 20,000-Gaussian rotatable asset without annotated masks, cameras or geometry during inference. Five-photo schema support is tested locally; a five-photo integrated GPU run remains untested.
+
+The [eight reserved-view evaluation](./PHOTO_ONLY_RESERVED.md) scored that unchanged asset at **20.57 dB full-frame / 12.44 dB foreground PSNR / 0.843 IoU**, with explicit evaluation-only annotated input-center alignment. All eight pixel rescores passed. Warped faces and blurry fine hardware remain; the independent three-object phone-photo quality gate remains open.
+
+A [surface initialization experiment](./NAVI_THIRD_SURFACE.md) lost quality and was rejected. A [controlled intrinsic-matrix diagnostic](./NAVI_THIRD_INTRINSICS.md) recovered foreground PSNR but worsened SSIM and still trailed annotated cameras. These failures and oracle assumptions are part of the evidence, not completed product improvements.
+
+Use the local app's `/experiments/photo-only/`, `/experiments/photo-only-reserved/` and `/experiments/navi-intrinsics/` pages to inspect actual images and scores. Source photos, weights, checkpoints and binary assets remain private and excluded from Git.
