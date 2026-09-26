@@ -1,0 +1,110 @@
+from io import BytesIO
+from pathlib import Path
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from PIL import Image
+
+from veriview3d.session_store import CaptureSessionStore
+from veriview3d.reconstruction_jobs import ReconstructionJobs
+
+
+def session(tmp_path):
+    store = CaptureSessionStore(tmp_path / 'sessions')
+    session_id = store.create()
+    for index in range(4):
+        stream = BytesIO()
+        Image.new('RGB', (96, 96), (30 * index, 80, 170)).save(stream, format='PNG')
+        photo = store.add_photo(session_id, stream.getvalue())
+        store.set_box(session_id, index + 1, [.1, .1, .9, .9], hashlib.sha256(photo.read_bytes()).hexdigest())
+    return store, session_id
+
+
+def test_job_freezes_inputs_after_retake_and_session_deletion(tmp_path):
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    with pytest.raises(ValueError, match='consent'):
+        jobs.create(store, sid, {}, False)
+    assert not list(jobs.root.iterdir())
+    record = jobs.create(store, sid, {'steps': 3000}, True)
+    path = jobs.directory(record['job_id'])
+    snapshot = (path / 'capture.zip').read_bytes()
+    stream = BytesIO()
+    Image.new('RGB', (96, 96), 'red').save(stream, format='PNG')
+    store.replace_photo(sid, 1, stream.getvalue())
+    store.delete(sid)
+    assert (path / 'capture.zip').read_bytes() == snapshot
+    assert jobs.read(record['job_id'])['capture_zip_sha256'] == hashlib.sha256(snapshot).hexdigest()
+    frozen = json.loads((path / 'protocol.json').read_text(encoding='utf-8'))
+    assert frozen['input_manifest_sha256'] == record['input_manifest_sha256']
+    with pytest.raises(ValueError, match='active'):
+        jobs.delete(record['job_id'])
+    jobs.update(record['job_id'], state='failed', message='Test-only failure')
+    with pytest.raises(ValueError, match='Terminal'):
+        jobs.update(record['job_id'], state='running')
+    jobs.delete(record['job_id'])
+    assert not path.exists()
+
+
+def test_simultaneous_requests_create_only_one_active_snapshot(tmp_path):
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    def request():
+        try:
+            return jobs.create(store, sid, {}, True)['job_id']
+        except ValueError:
+            return None
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: request(), range(2)))
+    assert sum(value is not None for value in results) == 1
+    assert len(list(jobs.root.iterdir())) == 1
+
+
+def test_job_paths_and_public_fields_do_not_expose_local_records(tmp_path):
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    record = jobs.create(store, sid, {}, True)
+    jobs.update(record['job_id'], internal_path='/private/local/path', error_type='InternalError')
+    public = jobs.public(record['job_id'])
+    assert 'internal_path' not in public and 'error_type' not in public and 'cloud_consent' not in public
+    for bad in ('../sessions', '/tmp', 'a' * 31, 'A' * 32):
+        with pytest.raises(ValueError):
+            jobs.directory(bad)
+
+
+def test_worker_rejects_unverified_remote_privacy_before_kernel_submission(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+    from types import ModuleType, SimpleNamespace
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    record = jobs.create(store, sid, {}, True)
+    calls = []
+    class FakeAPI:
+        def authenticate(self):
+            pass
+        def dataset_create_new(self, folder, **kwargs):
+            calls.append(('dataset', kwargs['public']))
+            return SimpleNamespace(error=None)
+        def dataset_list(self, **kwargs):
+            return [SimpleNamespace(ref='testowner/' + kwargs['search'], is_private=False)]
+        def kernels_push(self, folder):
+            calls.append(('kernel', folder))
+            raise AssertionError('Private dataset verification must precede kernel submission')
+    for name in ('kaggle', 'kaggle.api'):
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+    fake = ModuleType('kaggle.api.kaggle_api_extended')
+    fake.KaggleApi = FakeAPI
+    monkeypatch.setitem(sys.modules, fake.__name__, fake)
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('job_worker_test', root / 'scripts/kaggle_capture_worker.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with pytest.raises(RuntimeError, match='privacy'):
+        module.run(jobs.root, record['job_id'], 'testowner', sys.executable)
+    assert calls == [('dataset', False)]
+    saved = jobs.read(record['job_id'])
+    assert saved['state'] == 'failed' and saved['quality_status'] == 'unverified'
+    assert 'kernel_ref' not in saved
