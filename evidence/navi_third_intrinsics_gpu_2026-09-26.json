@@ -1,0 +1,245 @@
+{
+  "overall_status": "ok",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "manifest_sha256": "1ffcb77f2b2ad6d88613884e066b2349e9fe4c9173035d4784d77140fae0d63b",
+  "protocol_sha256": "c6e766013868412e5c65cacd26476de86a9573b915fb52680fe0cffd06822694",
+  "heldout_rgb_masks_used_for_training": false,
+  "heldout_rgb_masks_packaged": false,
+  "oracle_assistance": "annotated input-center alignment and shared hull; annotated input intrinsics in oracle arm; held-out cameras for rendering only",
+  "gsplat_version": "1.3.0",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "Tesla T4",
+  "gaussian_count": 20000,
+  "steps": 3000,
+  "seed": 42,
+  "branches": {
+    "annotated_shared_init": {
+      "status": "ok",
+      "initialization": "shared_init.npz",
+      "initialization_sha256": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.031231,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007212,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.005281,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004533,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.004103,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.00367,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.003409,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1217.06
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1226.68
+        }
+      },
+      "checkpoint_sha256": "336cf9cfb870e8b987548cdcc6fa038f7ea263b67ca70e1f9644639992c54da3",
+      "peak_pytorch_allocated_vram_gib": 0.043,
+      "training_seconds": 1226.71
+    },
+    "estimated_shared_init": {
+      "status": "ok",
+      "initialization": "shared_init.npz",
+      "initialization_sha256": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.060625,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007436,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.005538,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004748,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.004181,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.003927,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.003589,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 2.32
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 12.82
+        }
+      },
+      "checkpoint_sha256": "a1164e897261c6fc0aed423080aadcbc9b82bb14253f9c56ebc0fecab1a2eb8c",
+      "peak_pytorch_allocated_vram_gib": 0.044,
+      "training_seconds": 12.83
+    },
+    "estimated_oracle_intrinsics": {
+      "status": "ok",
+      "initialization": "shared_init.npz",
+      "initialization_sha256": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.033284,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007747,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.005695,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004772,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.00419,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.003869,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.003522,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 2.26
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 11.86
+        }
+      },
+      "checkpoint_sha256": "a1716661161257593790d1b042293e3c0b4b88e43db69197a342e141a3c42a29",
+      "peak_pytorch_allocated_vram_gib": 0.043,
+      "training_seconds": 11.87
+    }
+  },
+  "total_seconds": 1263.6,
+  "output_file_sha256": {
+    "annotated_shared_init/checkpoint.pt": "336cf9cfb870e8b987548cdcc6fa038f7ea263b67ca70e1f9644639992c54da3",
+    "estimated_shared_init/checkpoint.pt": "a1164e897261c6fc0aed423080aadcbc9b82bb14253f9c56ebc0fecab1a2eb8c",
+    "estimated_oracle_intrinsics/checkpoint.pt": "a1716661161257593790d1b042293e3c0b4b88e43db69197a342e141a3c42a29",
+    "annotated_shared_init/step_3000/r_013.png": "567df004d9beaebda2bc67f27b4c36f1fae170083191c5f0894c64da5d83dcef",
+    "annotated_shared_init/step_3000/r_001.png": "dbc2349bd7de797512c0aea552c05afba1172f58599ec0b3dfe1430703c4adcb",
+    "annotated_shared_init/step_3000/r_020.png": "ee661ba7a13bbe2545134dd1d4b055a45d8089b951d56fc0a00537509b027c0d",
+    "annotated_shared_init/step_3000/r_019.png": "64bb1d9d917d90e6d37bc486ab64c9188a5ea912a1dd40f6fab9c42fec0899df",
+    "annotated_shared_init/step_3000/r_017.png": "5d88813e7a636122b2ac522c506ca64cab7569abb5d3cbced514b612990dad15",
+    "annotated_shared_init/step_3000/r_007.png": "7345e4d247cd8b703bc208b642070925d7a1f1b7f7795a5bc750d0886bd8fcf9",
+    "annotated_shared_init/step_3000/r_023.png": "fa9e2970ae0ca480c327a4bd63a47c9af042a3b0d6a503a5423b697acc0f93eb",
+    "annotated_shared_init/step_3000/r_018.png": "b5606c1398d5e5011f95f8d8b0b7edb334e7439860e9d85fe8e8fee87225e5b3",
+    "annotated_shared_init/step_0500/r_013.png": "6c686ae662f7fd0f25924d28a20550aeeb599f8488c1f59cf0dec0ac786347b7",
+    "annotated_shared_init/step_0500/r_001.png": "d82756f01822ea08cf5686fc588420be2d77c3df2edd033525569bae11fbe872",
+    "annotated_shared_init/step_0500/r_020.png": "2464aee6f5a951e90c03c7c570c858300cc76f54e222c583f08a679275100c95",
+    "annotated_shared_init/step_0500/r_019.png": "07c679d8a8f23140cc115215a6a1a876b88582816eb8ff60bb3a004d264ba2fb",
+    "annotated_shared_init/step_0500/r_017.png": "b294ab19bc47f1d702b00ede57b7c434597ae6b2028e6711d021c31d5a2914a4",
+    "annotated_shared_init/step_0500/r_007.png": "296b31e880d237223c44719869d1d8d59c860ed4d74fdcf0d174a23d37a512b5",
+    "annotated_shared_init/step_0500/r_023.png": "87a839270616e3a3e900bb99dcc8e228d71d4a03577021f1a57dadec5ad6d552",
+    "annotated_shared_init/step_0500/r_018.png": "dc558d5d6bb89bd639a7f90411e3c5dded7fd26f97a1a0f7d06b0c93e7aaf614",
+    "estimated_shared_init/step_3000/r_013.png": "dc85196edb660e4e975a372764b8ca33fff1ad4ef5fa2ba7da9cf769215dda9a",
+    "estimated_shared_init/step_3000/r_001.png": "d3d82c56d6d0d7b8ea3709facaa26f2e85a450a7b0903e369baa9796328b9105",
+    "estimated_shared_init/step_3000/r_020.png": "2e0297fc0b5c20de96918971b72634f89945791d8472deaa3ebc07603881511f",
+    "estimated_shared_init/step_3000/r_019.png": "99d1542438b5778753219556b29991800dde5fddeeed234fb1ccd495389f8221",
+    "estimated_shared_init/step_3000/r_017.png": "eabfd43bd80dbc8612e82afc51f0639dd236d5903dc60fc31beaef60ae1d7781",
+    "estimated_shared_init/step_3000/r_007.png": "9e6c2ef9db0fc10848b27c4b752270a64db7ffefd8fefb6674713fc74736b2c2",
+    "estimated_shared_init/step_3000/r_023.png": "837e3dd1c16a7e94cc04e2ffc7a770bb15b11940a1ab3a3fe23ddf58c09116ff",
+    "estimated_shared_init/step_3000/r_018.png": "14e46812790b1a2cdef679aa45dedefe36d3e79c169936ebea5a41db437c0bdd",
+    "estimated_shared_init/step_0500/r_013.png": "3788cd2df6e9d1f6b6a329f76e7e4a080ef9e47c75e8d58ea2e24951b00aa5d1",
+    "estimated_shared_init/step_0500/r_001.png": "247e95d3214bee97a70b540db7dc11a450f8315176e8be58d98b65a93e48e5cc",
+    "estimated_shared_init/step_0500/r_020.png": "d706a8e3b68a74f8b3dcad3a2ce7ca08547759144c3def9c6795dbf092528c74",
+    "estimated_shared_init/step_0500/r_019.png": "d4c70f0c4be29f6a49a98bda796fed9cf588f42ded0b1c737fde302d5691f635",
+    "estimated_shared_init/step_0500/r_017.png": "ec5a14bd2c86a476e25e475e1cd39ccf7c45fcc255c60ccc85d709698b863462",
+    "estimated_shared_init/step_0500/r_007.png": "0ff1c9c72016971013935d24edf0eaa7c6169b78f8eb82b0596878009288ec43",
+    "estimated_shared_init/step_0500/r_023.png": "3ce9950da77344c7caaeb1a4fbbd251a8ea68f151baa613bccfe178affa4bec8",
+    "estimated_shared_init/step_0500/r_018.png": "858a70d4f2c748059cefa3c61df5a77a6287eecf16df2f5e5d8f9462b1e35357",
+    "estimated_oracle_intrinsics/step_3000/r_013.png": "fab4553a1ff660a4f902334f71d575aeca44567fcab6b9782f2d4cd76db34298",
+    "estimated_oracle_intrinsics/step_3000/r_001.png": "a2d506ee3b49ba6fec28bb752fc0c7f7c4dd0175be256fbb167be263003df089",
+    "estimated_oracle_intrinsics/step_3000/r_020.png": "c899de54ea554ba6d084ab774ae7efce4f480d4ed5fd00cf3d0988891f56b92c",
+    "estimated_oracle_intrinsics/step_3000/r_019.png": "d3262c8864b9f75453323bb429d553216dbf2660c165c1f10ab77efb0b43fe68",
+    "estimated_oracle_intrinsics/step_3000/r_017.png": "75314d30e1ba13bdd49b043ecd6dc166e569a6e4969bc74e0cc95a731cec4122",
+    "estimated_oracle_intrinsics/step_3000/r_007.png": "5a2f57ec0cbe6d4c64318801808e4cce8c8dde6873c4d8640e403f4e82b0dbab",
+    "estimated_oracle_intrinsics/step_3000/r_023.png": "5ba945ff43241b9db9048152f61f18ddd2d58159b384eafadb2871c0e283d595",
+    "estimated_oracle_intrinsics/step_3000/r_018.png": "8e08e22b99260dcb62651ee5ed73a8843c6ab1113c837b1f211b5ed4fda0e0fa",
+    "estimated_oracle_intrinsics/step_0500/r_013.png": "ffd51b5b942bb8b4387896e4208f5f9ffb4bffb6bed4a32a29c7924e6a819999",
+    "estimated_oracle_intrinsics/step_0500/r_001.png": "55d41936ad3fdee024657cadd40deb21f5573557ac2c42f23f209bcd8d803680",
+    "estimated_oracle_intrinsics/step_0500/r_020.png": "fa6284c8f18c44cd99e8d6139038e4dc64c68dd8f1324ac9c2e49c463e8d054a",
+    "estimated_oracle_intrinsics/step_0500/r_019.png": "db1b6cd65850016739f63c8abfaa7ac84ff61918cee16f59a349d6ff4a2f0523",
+    "estimated_oracle_intrinsics/step_0500/r_017.png": "475d83b7cdc6429c0251d7d65b77135882168e15fba175cd989c52f6156df499",
+    "estimated_oracle_intrinsics/step_0500/r_007.png": "001bd0e71b65f37377e4cad199de1d993b6670bd1fc7825f6c17f2183707bd09",
+    "estimated_oracle_intrinsics/step_0500/r_023.png": "837d5307b69412f0fc17a243be62025046db168f13d2e2b63d6105db1b3773aa",
+    "estimated_oracle_intrinsics/step_0500/r_018.png": "95e7973fa9518ed70883e48bb0060bf835da54286bc5b3ce5049060ce514341e"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "dataset_id": "hasnatkhan010/veriview3d-navi-third-intrinsics-v1",
+  "manifest_sha256": "1ffcb77f2b2ad6d88613884e066b2349e9fe4c9173035d4784d77140fae0d63b",
+  "protocol_sha256": "c6e766013868412e5c65cacd26476de86a9573b915fb52680fe0cffd06822694",
+  "file_sha256": {
+    "shared_init.npz": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+    "input_000.png": "59084c89014d732b13204f10fc19b07d9415fb9d6c6d6d13a20d128fd9c4ddb2",
+    "input_010.png": "a09426534a228bf0f528f2c48c3e43513825ae7f84b149b656c1051bbd8dc589",
+    "input_005.png": "b4936e933f3aeb5fcd1e8cbcc67871b28a1cbd6be7e5f94f21b5bdbb4a2e9e96",
+    "input_004.png": "5c8782533411b4391009c9a6972546eb528801779063311fdb2f008d3082cd97"
+  }
+}
