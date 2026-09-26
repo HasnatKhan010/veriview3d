@@ -22,6 +22,9 @@ from veriview3d.viewer_navigation import object_orbit_script  # noqa: E402
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
 from veriview3d.reconstruction_jobs import ReconstructionJobs
+from veriview3d.mask_review import MaskReviews
+mask_reviews = MaskReviews(ROOT / 'data/mask_reviews')
+mask_review_path = re.compile(r'^/api/mask-reviews/([0-9a-f]{32})(?:/(?:photos/([1-5])/(photo|mask|approve)|(approved\.zip)))?$')
 jobs = ReconstructionJobs(ROOT / "data" / "reconstruction_jobs")
 job_path = re.compile(r"^/api/reconstructions/([0-9a-f]{32})(?:/(asset\.splat|preview))?$")
 
@@ -42,6 +45,7 @@ session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$"
 session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
 session_package_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/foreground-package$")
 static_files = {
+    "/mask-review/": (ROOT / "viewer/mask_review.html", "text/html; charset=utf-8"),
     "/reconstruction/": (ROOT / "viewer/reconstruction_job.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/": (ROOT / "viewer" / "navi_third_appearance.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/report.json": (
@@ -283,6 +287,22 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed_origin():
             return
         route = urlsplit(self.path).path
+        review_match = mask_review_path.fullmatch(route)
+        if review_match:
+            try:
+                review_id, index, kind, export = review_match.groups()
+                if not index and not export:
+                    return self._json(200, mask_reviews.read(review_id))
+                data = mask_reviews.export(review_id) if export else mask_reviews.image(review_id, int(index), kind)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/zip' if export else 'image/png')
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                if export: self.send_header('Content-Disposition', 'attachment; filename="approved-masks.zip"')
+                self.end_headers(); self.wfile.write(data); return
+            except Exception as error:
+                return self._error(error)
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
@@ -507,6 +527,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/sessions":
             return self._json(201, {"session_id": store.create()})
+        if self.path == '/api/mask-reviews':
+            try:
+                if self.headers.get('Content-Type', '').split(';')[0] != 'application/json': raise ValueError('Expected JSON')
+                length = int(self.headers.get('Content-Length', '-1'))
+                if not 0 < length <= 4096: raise ValueError('Invalid review request size')
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict) or set(payload) != {'job_id'}: raise ValueError('Expected one job ID')
+                record = jobs.read(payload['job_id'])
+                if record['state'] != 'verified': raise ValueError('Mask review requires a verified saved job')
+                directory = jobs.directory(payload['job_id'])
+                return self._json(201, mask_reviews.create(directory / 'capture.zip', directory / 'output'))
+            except Exception as error:
+                return self._error(error)
         if self.path == "/api/reconstructions":
             try:
                 owner, python = cloud_config()
@@ -539,6 +572,23 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:
         if not self._allowed_origin():
             return
+        review_match = mask_review_path.fullmatch(urlsplit(self.path).path)
+        if review_match and review_match.group(2):
+            try:
+                review_id, index, kind, _ = review_match.groups()
+                revision = int(self.headers.get('X-Mask-Revision', '-1'))
+                if kind == 'approve':
+                    if int(self.headers.get('Content-Length', '0')) != 0: raise ValueError('Approval body must be empty')
+                    record = mask_reviews.approve(review_id, int(index), revision)
+                elif kind == 'mask':
+                    if self.headers.get('Content-Type', '').split(';')[0] != 'image/png': raise ValueError('Expected PNG')
+                    length = int(self.headers.get('Content-Length', '-1'))
+                    if not 0 < length <= MAX_IMAGE_BYTES: raise ValueError('Mask exceeds upload limit')
+                    record = mask_reviews.save(review_id, int(index), revision, self.rfile.read(length))
+                else: raise ValueError('Review photos are immutable')
+                return self._json(200, record)
+            except Exception as error:
+                return self._error(error)
         box_match = session_box_path.fullmatch(urlsplit(self.path).path)
         if box_match:
             try:
