@@ -57,3 +57,20 @@ def test_per_input_median_retains_low_scale_photo_without_v1_fallback():
     result = sample_foreground_depth(*args, count=20, confidence_rule='per_input_foreground_median')
     assert [row['effective_confidence_cutoff'] for row in result[3]['rows']] == [10, 1]
     assert [row['selected_points'] for row in result[3]['rows']] == [10, 10]
+
+
+def test_depth_samples_and_colors_preserve_world_normalization_with_rotated_cameras():
+    args = inputs()
+    for index, angle in enumerate((.35, -.7)):
+        rotation = np.array([[np.cos(angle), 0, np.sin(angle)], [0, 1, 0], [-np.sin(angle), 0, np.cos(angle)]])
+        args[2][index, :3, :3] = rotation
+        args[4][index, :3, :3] = rotation
+    args[8]['raw_lower'], args[8]['raw_upper'] = [-5., -5., -5.], [5., 5., 5.]
+    original = sample_foreground_depth(*args, count=20)
+    center, radius = np.array([.2, -.3, .5]), 2.3
+    args[8]['raw_center'], args[8]['raw_radius'] = center.tolist(), radius
+    args[4][:, :3, 3] = np.einsum('nij,j->ni', args[2][:, :3, :3], center) / radius
+    normalized = sample_foreground_depth(*args, count=20)
+    np.testing.assert_allclose(normalized[0], (original[0] - center) / radius, atol=1e-7)
+    np.testing.assert_array_equal(normalized[1], original[1])
+    np.testing.assert_array_equal(normalized[2], original[2])
