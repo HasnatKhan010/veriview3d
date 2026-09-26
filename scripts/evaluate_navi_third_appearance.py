@@ -121,18 +121,19 @@ def main() -> None:
     (OUTPUT / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     # Show all reserved views and all three branches, never only a chosen best view.
     tile, header = 256, 30
-    sheet = Image.new("RGB", (tile * 4, (tile + header) * 9), "white")
+    sheet = Image.new("RGB", (tile * 4, header + (tile + header) * 8), "white")
     draw = ImageDraw.Draw(sheet)
     labels = ["Reference", *spec["branches"]]
     for column, label in enumerate(labels):
         draw.text((column * tile + 4, 8), label, fill="black")
-    for row_index, frame_id in enumerate(split["heldout_ids"], 1):
+    for row_index, frame_id in enumerate(split["heldout_ids"]):
         filename = f"r_{frame_id:03}.png"
         for column in range(4):
             path = references / filename if column == 0 else GPU / spec["branches"][column - 1] / f"step_{spec['steps']:04}" / filename
             image = white_composite(path, column != 0)
-            sheet.paste(image.resize((tile, tile), Image.Resampling.LANCZOS), (column * tile, row_index * (tile + header)))
-            draw.text((column * tile + 4, row_index * (tile + header) + tile + 4), f"view {frame_id}", fill="black")
+            top = header + row_index * (tile + header)
+            sheet.paste(image.resize((tile, tile), Image.Resampling.LANCZOS), (column * tile, top))
+            draw.text((column * tile + 4, top + tile + 4), f"view {frame_id}", fill="black")
     sheet.save(OUTPUT / "all_heldout_views.png")
     print(json.dumps({"final_means": {name: row[str(spec["steps"])]["mean"] for name, row in results.items()},
                       "contrasts": contrasts}, indent=2, allow_nan=False))

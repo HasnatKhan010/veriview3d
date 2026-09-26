@@ -1,0 +1,245 @@
+{
+  "overall_status": "ok",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "manifest_sha256": "83cc4c3e15d8eaa9be9cb11902cc20457554cc3f34955507a8dce474b1206a8d",
+  "protocol_sha256": "2b8006e2e479eb297be6ecf05775b93837f422b7ef2cbf71d47719e9b787774f",
+  "heldout_rgb_masks_used_for_training": false,
+  "heldout_rgb_masks_packaged": false,
+  "oracle_assistance": "annotated input-center alignment; annotated hull in shared initialization; held-out cameras for rendering only",
+  "gsplat_version": "1.3.0",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "Tesla T4",
+  "gaussian_count": 20000,
+  "steps": 3000,
+  "seed": 42,
+  "branches": {
+    "annotated_shared_init": {
+      "status": "ok",
+      "initialization": "shared_init.npz",
+      "initialization_sha256": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.031231,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007194,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.005348,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004485,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.004117,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.003823,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.003516,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1266.11
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1275.76
+        }
+      },
+      "checkpoint_sha256": "047e33b910a208ef174c2f5e8d9024112b50468aa0e1ece2e4bb662b8c0a84b8",
+      "peak_pytorch_allocated_vram_gib": 0.043,
+      "training_seconds": 1275.8
+    },
+    "estimated_shared_init": {
+      "status": "ok",
+      "initialization": "shared_init.npz",
+      "initialization_sha256": "ed2541971c6bf09126a0c24579a929e050289b43bbb373c237db04c66ea192ef",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.060625,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007453,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.005583,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004639,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.004293,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.003856,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.00367,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 2.28
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 12.39
+        }
+      },
+      "checkpoint_sha256": "4b53b247d92d0adecdd5aae25e139148f8cc3f5091fdcb411c5b6311cafd1378",
+      "peak_pytorch_allocated_vram_gib": 0.043,
+      "training_seconds": 12.4
+    },
+    "estimated_own_init": {
+      "status": "ok",
+      "initialization": "estimated_init.npz",
+      "initialization_sha256": "3b04a1dcc02c3be74a301842673af2c702181a8a060fe2071d720e6f2e694884",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.033287,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.007479,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.00566,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.004781,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.004384,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.00394,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.003709,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 2.24
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 12.09
+        }
+      },
+      "checkpoint_sha256": "a15cfc0dad70e52cb208989e7941ee087cab424120108ac90669f1f70145ef73",
+      "peak_pytorch_allocated_vram_gib": 0.044,
+      "training_seconds": 12.1
+    }
+  },
+  "total_seconds": 1313.03,
+  "output_file_sha256": {
+    "estimated_own_init/checkpoint.pt": "a15cfc0dad70e52cb208989e7941ee087cab424120108ac90669f1f70145ef73",
+    "estimated_shared_init/checkpoint.pt": "4b53b247d92d0adecdd5aae25e139148f8cc3f5091fdcb411c5b6311cafd1378",
+    "annotated_shared_init/checkpoint.pt": "047e33b910a208ef174c2f5e8d9024112b50468aa0e1ece2e4bb662b8c0a84b8",
+    "estimated_own_init/step_0500/r_023.png": "f10f0569d9eee2474abcf466d7a2baf1a91e0ff5ea1a01c19a53d597990c9855",
+    "estimated_own_init/step_0500/r_017.png": "4a4a4758bc991b19dc6dea5f07f584500250c2d9b3e4a7752bd58c1064c50a91",
+    "estimated_own_init/step_0500/r_020.png": "e2922c39070c7994b2cedcb3d864c1e4ebf4c869fb8ad6d4dc8281be2520b8c7",
+    "estimated_own_init/step_0500/r_018.png": "a69cbbc40cb4e974fa868927f9db3c7f3cf337e3f95ec4dc9776a6f359f1354f",
+    "estimated_own_init/step_0500/r_001.png": "09a7e33ab777fe1c1df4c4614b5e149cdb4a623eb466c60ce69b45af902941bd",
+    "estimated_own_init/step_0500/r_013.png": "0b117d70b6407f1debdab08bb3e492b347d85105c5bff7ffb54b92faebe4719f",
+    "estimated_own_init/step_0500/r_007.png": "77a191df8383bd2d15135d64c53718b9927f8876611bc990354fb5ebb98c1d81",
+    "estimated_own_init/step_0500/r_019.png": "e8810c0abc53aac3628e9143d2a7de262548395ba1ac4f8ab1e9fbeb31d65d49",
+    "estimated_own_init/step_3000/r_023.png": "64122bd71400e505c2e076a83a677dfef9a5838809b68ac02e80c19e9cb05fc3",
+    "estimated_own_init/step_3000/r_017.png": "c2b4d6b35cd233b62cece50c4204e70fb62e9b83a0498d50e57d2ddcce3fa0c7",
+    "estimated_own_init/step_3000/r_020.png": "066ba3351927ba59217cbc440b839c4392521937497a97ba59ac25d3bf41f09f",
+    "estimated_own_init/step_3000/r_018.png": "02b009a9b271e127f9d6448a58b0df7098988c68c7cf71ac6fe7c21fa305a5e1",
+    "estimated_own_init/step_3000/r_001.png": "c811cf15e7775f77a1cfd162eae7a4ce5d8583998569c2a756c7fad32a29d30f",
+    "estimated_own_init/step_3000/r_013.png": "1fc4adeb69a9c068f3ef7f148cbde35250e17cb48778a57469486e10fb9f3452",
+    "estimated_own_init/step_3000/r_007.png": "09d9adc89b2802417be712549c54dfc0625da322d6c0c527298347a7119ea70f",
+    "estimated_own_init/step_3000/r_019.png": "e8c39c513817e6c38ddff2dd1f89dc99977deeb3b9bcbb64a168fc273c01bf61",
+    "estimated_shared_init/step_0500/r_023.png": "7d3e490323ff4a3fb40c49374fd2182bf60ffeba3788a95243e700c554762c26",
+    "estimated_shared_init/step_0500/r_017.png": "a1f77c67babecc2e2ece2b69149ea86aa9d27c5690495a5bd17c2e74b98325c7",
+    "estimated_shared_init/step_0500/r_020.png": "3f66a0def38136791117560dfd3397991af06f518dec7b95d5958bfa47e911c3",
+    "estimated_shared_init/step_0500/r_018.png": "143c17ba1b60abab8190d4e81f22a3773f43afdb6a73221d1be23f7895b0ce73",
+    "estimated_shared_init/step_0500/r_001.png": "92b8150413e0658073b0c43dbdb25938ca127c960ea6f8204d75a7afda370945",
+    "estimated_shared_init/step_0500/r_013.png": "05e8621bc12e6cfd064bbdafd83bc6d532a4d299e077347f6016bbf78f40f902",
+    "estimated_shared_init/step_0500/r_007.png": "fd40229415f486b6e40aea76eba832703e20003e900340ec757d85368e89056e",
+    "estimated_shared_init/step_0500/r_019.png": "3e5c34ba54f1c23099fc6907ea3c248caf2d3edc8bc9cb42dcacdda9a734e944",
+    "estimated_shared_init/step_3000/r_023.png": "650419da110b18f3c260393780beea7d02a289309d5238f190670c39cbccf1aa",
+    "estimated_shared_init/step_3000/r_017.png": "df6900eab2e1cce718ec86e48f088a6b2b8eb04b847f9719a27389a54c898b5d",
+    "estimated_shared_init/step_3000/r_020.png": "6ab7a05d58733575eb0273b0f98ef02fbd14b3712188aed207cb7e50dc790e99",
+    "estimated_shared_init/step_3000/r_018.png": "5fb766f31992aa47f8c68f43d31dddb18a6b134300af5813508ec126e075056f",
+    "estimated_shared_init/step_3000/r_001.png": "3a213501fc7ddd93a2a7e9537a21f1388a1db7d90682512fabb81c74fb146316",
+    "estimated_shared_init/step_3000/r_013.png": "6afadaff197b00502e06d994908feb966c0f707d2a3caff5d10e5cc3cca55571",
+    "estimated_shared_init/step_3000/r_007.png": "a3cae69df748ed3b1449f1951c7e9cdc3977dcb3d5f8b2edd3ec7a579baa3e7a",
+    "estimated_shared_init/step_3000/r_019.png": "cf53f59a9d82e4f67673d6044b261076ef83f7087e110394ce6c7ad01f63b7ab",
+    "annotated_shared_init/step_0500/r_023.png": "e636a00663f669f99371fa5fa167d016c810139d7bb101b4026774effc666c94",
+    "annotated_shared_init/step_0500/r_017.png": "4d8fa4ba071b39ae0b3f7bad6c1316c689b870506191ad0301b7e122a70d536e",
+    "annotated_shared_init/step_0500/r_020.png": "b9007f1157362d3186e4e89049a9704048864c2e19b691f41be5fbca7f37f338",
+    "annotated_shared_init/step_0500/r_018.png": "b85a97e7a95fd6ddbf6407957ade13ec2f62e041a8e019d22345da618a3cfc01",
+    "annotated_shared_init/step_0500/r_001.png": "88eb973a534a03549edbe045378db0dbb2660fc006d3d2f618fd1e49a3f7fee0",
+    "annotated_shared_init/step_0500/r_013.png": "74255075b9b4817d324017417e339d3f3f399c2aaaa3454b9cce897a40932d78",
+    "annotated_shared_init/step_0500/r_007.png": "ecca73efdd451cf4a1d2f51314ba4fb477316b977e9470c9b2d2dfa47f025a6e",
+    "annotated_shared_init/step_0500/r_019.png": "41a3c35dd8f418b90b7f38c127d40583c9a7e2bd4d3a0226142227056b0cb561",
+    "annotated_shared_init/step_3000/r_023.png": "01d327837784685ac89db2b38d23fee15cd71d00fc963ef6f745a87f882cb2ba",
+    "annotated_shared_init/step_3000/r_017.png": "66bb92f285e130bb1541eecbfe74e91ef374889c3bb4c98c05065159f95cb87e",
+    "annotated_shared_init/step_3000/r_020.png": "340b7f9a053956d1407d6b8d8256010c98e0d73903fb5cbc9fe110beb42433e2",
+    "annotated_shared_init/step_3000/r_018.png": "b2334abc37b78639db18c1edc66621bc0f801243594e64496a2f1cb54faa451c",
+    "annotated_shared_init/step_3000/r_001.png": "28eab5c55406ae9482f7a2629145a93c7bf8c7643b00b463d39d6355b8ee6dfe",
+    "annotated_shared_init/step_3000/r_013.png": "292140a04bb7a45b8ee1214de6aa220e5df4c3c2376535ea8660d05c7a07b6a2",
+    "annotated_shared_init/step_3000/r_007.png": "a7b25d7b75ec10f408eb2447d3f37a4b692fa2b82a40dbb07b4c64884404a9dd",
+    "annotated_shared_init/step_3000/r_019.png": "d007177674536a6d53be5e6a841233271117232d9bbf8377b79f4344ab09ca98"
+  }
+}

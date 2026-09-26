@@ -34,4 +34,18 @@ After evaluation and checkpoint export, open `http://127.0.0.1:8000/experiments/
 
 ## Result status
 
-The GPU job is running. No appearance score or visual-quality conclusion is available yet.
+The private version-1 GPU job completed on a Tesla T4. The primary 3,000-step results are means over all eight frozen reserved views:
+
+| Branch | Full-frame PSNR (dB) | Foreground PSNR (dB) | SSIM | Silhouette IoU |
+| --- | ---: | ---: | ---: | ---: |
+| Annotated cameras, shared initialization | 21.33685 | 16.37155 | 0.90034 | 0.90364 |
+| Estimated cameras, shared initialization | 20.19366 | 12.22339 | 0.88745 | 0.84505 |
+| Estimated cameras, own initialization | 20.24970 | 12.27533 | 0.88834 | 0.84117 |
+
+With shared initialization, estimated cameras lost 1.14319 dB full-frame and 4.14816 dB foreground PSNR. Their own initialization lost 1.08715 and 4.09622 dB respectively. Both estimated branches improved full-frame PSNR in only two of eight views and improved foreground PSNR, SSIM and silhouette IoU in **zero of eight**. The earlier mask-hull improvement did not transfer to appearance.
+
+The independent audit passed for all 48 saved rendering pairs and 24 metric means. Browser inspection loaded all 48 branch/checkpoint/view selections at their actual 512-pixel dimensions. The estimated-own final splat loaded and responded to orbit dragging. Rotation exposed distorted planes, smeared hardware and spiky edges; the input-camera starting view looks cleaner than unseen directions. All branches remain experimental outputs with poor fine detail. No human quality ratings or real-phone gate pass are claimed.
+
+Total job time was 1,313.03 seconds. The first branch took 1,275.8 seconds including initial CUDA compilation; the later branches took approximately 12 seconds each. These unequal times are not a method-speed comparison. Reported peak allocated memory is PyTorch allocation, not total GPU memory.
+
+Committed evidence: `evidence/navi_third_appearance_gpu_2026-09-26.json`, `evidence/navi_third_appearance_evaluation_2026-09-26.json`, and `evidence/navi_third_appearance_audit_2026-09-26.json`. These record hashes and measurements; large private assets remain ignored. The next engineering task is a separate photo-only pipeline using SAM2 and VGGT depth/cameras without annotated initialization or pose alignment during reconstruction.
