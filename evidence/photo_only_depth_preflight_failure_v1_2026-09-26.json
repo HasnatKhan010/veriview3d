@@ -1,0 +1,48 @@
+{
+  "status": "failed_input_preflight",
+  "gpu_submitted": false,
+  "protocol": "benchmarks/photo_only_depth_v1.json",
+  "protocol_sha256": "3fe81d2371e3e5af6e7dd0c51aa3abe9e55dad18d3fa53405414341143d83943",
+  "source_inference_report_sha256": "4b4b0a8ffcfb4b0bb0195d03b535f4b49438a5049c2d400be1a2f20c86c4b5c5",
+  "diagnostic": {
+    "confidence_rule": "frozen_pooled_median",
+    "frozen_pooled_cutoff": 2.649689197540283,
+    "rows": [
+      {
+        "input_index": 1,
+        "finite_foreground_points": 38079,
+        "foreground_confidence_median": 2.7802560329437256,
+        "effective_confidence_cutoff": 2.649689197540283,
+        "eligible_points": 28638,
+        "requested_points": 5000
+      },
+      {
+        "input_index": 2,
+        "finite_foreground_points": 54604,
+        "foreground_confidence_median": 2.687286138534546,
+        "effective_confidence_cutoff": 2.649689197540283,
+        "eligible_points": 30814,
+        "requested_points": 5000
+      },
+      {
+        "input_index": 3,
+        "finite_foreground_points": 27272,
+        "foreground_confidence_median": 2.3393654823303223,
+        "effective_confidence_cutoff": 2.649689197540283,
+        "eligible_points": 271,
+        "requested_points": 5000
+      },
+      {
+        "input_index": 4,
+        "finite_foreground_points": 45445,
+        "foreground_confidence_median": 2.6521949768066406,
+        "effective_confidence_cutoff": 2.649689197540283,
+        "eligible_points": 22977,
+        "requested_points": 5000
+      }
+    ]
+  },
+  "error": "Insufficient eligible depth samples (input: count): 3: 271; need 5000 per input",
+  "code_commit": "cda00a812bc81886ae10aad94fcacd6076b3fc5e",
+  "scope": "Input-only eligibility failure under frozen pooled cutoff. No candidate held-out scores observed and no fallback applied."
+}

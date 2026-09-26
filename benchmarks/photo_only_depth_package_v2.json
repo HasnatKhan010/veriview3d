@@ -1,0 +1,60 @@
+{
+  "dataset_id": "hasnatkhan010/veriview3d-photo-only-depth-v2",
+  "manifest_sha256": "140b6fdc65fac464ae70e1173d4d1f096d007eb0b3e64567255e01d971356967",
+  "protocol_sha256": "1107f4def5093dabcbd840e01efefe0d039b6316e18b9af6b3250b584f5d10a8",
+  "file_sha256": {
+    "hull_init.npz": "0e4d5da0a92c0379c75507489608e88e837625d57f6cc67cdfb69c887ff8a160",
+    "depth_average_init.npz": "09e8f6b3d6a9b7438c20cec425b96816bc93ee765ea4c77b5dbfbdd0aa530b4b",
+    "depth_source_init.npz": "56f3fcdf6a362ebd9c7efca931213baef8674eb9597739b84192c8d50728d18c",
+    "input_000.png": "59084c89014d732b13204f10fc19b07d9415fb9d6c6d6d13a20d128fd9c4ddb2",
+    "input_010.png": "a09426534a228bf0f528f2c48c3e43513825ae7f84b149b656c1051bbd8dc589",
+    "input_005.png": "b4936e933f3aeb5fcd1e8cbcc67871b28a1cbd6be7e5f94f21b5bdbb4a2e9e96",
+    "input_004.png": "5c8782533411b4391009c9a6972546eb528801779063311fdb2f008d3082cd97"
+  },
+  "depth_sampling": {
+    "sampling": "seeded without replacement within each input, equal counts per input; cross-input geometric overlap allowed",
+    "rows": [
+      {
+        "input_index": 1,
+        "finite_foreground_points": 38079,
+        "foreground_confidence_median": 2.7802560329437256,
+        "effective_confidence_cutoff": 2.7802560329437256,
+        "eligible_points": 19040,
+        "requested_points": 5000,
+        "selected_points": 5000
+      },
+      {
+        "input_index": 2,
+        "finite_foreground_points": 54604,
+        "foreground_confidence_median": 2.687286138534546,
+        "effective_confidence_cutoff": 2.687286138534546,
+        "eligible_points": 27302,
+        "requested_points": 5000,
+        "selected_points": 5000
+      },
+      {
+        "input_index": 3,
+        "finite_foreground_points": 27272,
+        "foreground_confidence_median": 2.3393654823303223,
+        "effective_confidence_cutoff": 2.3393654823303223,
+        "eligible_points": 13636,
+        "requested_points": 5000,
+        "selected_points": 5000
+      },
+      {
+        "input_index": 4,
+        "finite_foreground_points": 45445,
+        "foreground_confidence_median": 2.6521949768066406,
+        "effective_confidence_cutoff": 2.6521949768066406,
+        "eligible_points": 22723,
+        "requested_points": 5000,
+        "selected_points": 5000
+      }
+    ],
+    "point_count": 20000,
+    "frozen_pooled_cutoff": 2.649689197540283,
+    "confidence_rule": "per_input_foreground_median",
+    "source_colors": "nearest RGB pixel in the depth point source photo, within its predicted foreground; not proof of exact surface or unseen texture"
+  },
+  "depth_positions_sha256": "8dacbdead0d1abcff4a854217628c2523275e8e875a49570b16b2e66133dfb02"
+}

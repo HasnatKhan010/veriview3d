@@ -1,0 +1,24 @@
+{
+  "torch_version": "2.14.0+cpu",
+  "export": "Local CPU export from hash-checked checkpoint, not a GPU-produced splat.",
+  "branches": {
+    "hull_average": {
+      "checkpoint_sha256": "61f49912b141dccb08f8b812217163442e46356faa566ab288d98578bfeea570",
+      "splat_sha256": "f9e48735f39d5682067c128ee74e96bee6eacc26bdee71857d157172552168dc",
+      "records": 20000,
+      "bytes": 640000
+    },
+    "depth_average": {
+      "checkpoint_sha256": "0a5847f99d818efbe90651e47e6f86ea50884766a6a1ea47643769c5f915e3a2",
+      "splat_sha256": "fdf1ff6653dd15f400257c3672cd33d55ba21514f4eb00a4d2dff3104068cf07",
+      "records": 20000,
+      "bytes": 640000
+    },
+    "depth_source": {
+      "checkpoint_sha256": "3bdff9b47d36368646200a8ffc2a6119d5f523109dcb8971d3a74d208d4e122a",
+      "splat_sha256": "90fe4ebc9e90d69f23e50550d0f24265066f4ca2fdf7e4f5ca28bed2477eecb1",
+      "records": 20000,
+      "bytes": 640000
+    }
+  }
+}
