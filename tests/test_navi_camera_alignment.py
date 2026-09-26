@@ -2,7 +2,14 @@
 
 import numpy as np
 
-from scripts.package_navi_third_appearance import aligned_camera
+from scripts.package_navi_third_appearance import aligned_camera, protocol_sha
+
+
+def test_protocol_hash_survives_git_windows_line_endings(tmp_path):
+    lf, crlf = tmp_path / "lf.json", tmp_path / "crlf.json"
+    lf.write_bytes(b'{\n  "seed": 42\n}\n')
+    crlf.write_bytes(b'{\r\n  "seed": 42\r\n}\r\n')
+    assert protocol_sha(lf) == protocol_sha(crlf)
 
 
 def test_similarity_camera_transform_preserves_projection():

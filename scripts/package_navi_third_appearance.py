@@ -24,6 +24,11 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def protocol_sha(path: Path) -> str:
+    # Git may check text out with CRLF on Windows; protocol content is unchanged.
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
 def aligned_camera(view: np.ndarray, alignment: tuple) -> np.ndarray:
     """Move a camera through a row-vector Sim(3), preserving projection."""
     scale, rotation, predicted_mean, target_mean = alignment
@@ -126,7 +131,7 @@ def main() -> None:
     manifest = {"object_id": split["object_id"], "scene": split["scene"],
                 "input_ids": split["input_ids"], "heldout_ids": split["heldout_ids"],
                 "annotation_sha256": split["annotation_sha256"], "vggt_report_sha256": sha(gpu_path),
-                "protocol_sha256": sha(protocol_path), "protocol": protocol,
+                "protocol_sha256": protocol_sha(protocol_path), "protocol": protocol,
                 "branches": branch_rows, "heldout_render_cameras": heldout,
                 "heldout_rgb_masks_packaged": False, "file_sha256": file_hashes,
                 "hull_voxels": {"annotated": int(len(annotated_hull)), "estimated": int(len(estimated_hull))}}
