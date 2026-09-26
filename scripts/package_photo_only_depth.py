@@ -118,6 +118,7 @@ with np.load(DATA / "depth_average_init.npz", allow_pickle=False) as a, np.load(
 ''' + runner[last:]
     runner = runner.replace('annotated input-center alignment; annotated hull in shared initialization; held-out cameras for rendering only',
                             'evaluation-only input-center Sim(3) to transform reserved render cameras; no annotated geometry, masks or cameras for initialization/training')
+    runner = runner.replace('"oracle_assistance":', '"initialization_training_oracle_inputs_used": False, "evaluation_only_alignment": manifest["evaluation_only_alignment"], "oracle_assistance":')
     runner = runner.replace('navi_third_appearance_report.json', 'photo_only_depth_report.json')
     directory = ROOT / ('kaggle/photo_only_depth' if args.version == 1 else 'kaggle/photo_only_depth_v2')
     directory.mkdir(parents=True, exist_ok=True)
