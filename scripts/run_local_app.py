@@ -70,6 +70,21 @@ static_files = {
     ),
 }
 
+DEPTH_BRANCHES = ('hull_average', 'depth_average', 'depth_source')
+static_files['/experiments/photo-only-depth/'] = (ROOT / 'viewer/photo_only_depth.html', 'text/html; charset=utf-8')
+static_files['/experiments/photo-only-depth/report.json'] = (ROOT / 'results/navi_third/depth_evaluation_v2/report.json', 'application/json')
+for branch in DEPTH_BRANCHES:
+    static_files[f'/assets/photo-only-depth-{branch}.splat'] = (ROOT / 'results/navi_third/depth_gpu_v2' / branch / 'preview.splat', 'application/octet-stream')
+    for step in (500, 3000):
+        for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+            filename = f'r_{frame_id:03}.png'
+            static_files[f'/experiments/photo-only-depth/images/{branch}/{step}/{filename}'] = (
+                ROOT / 'results/navi_third/depth_evaluation_v2/display' / branch / f'step_{step:04}' / filename, 'image/png')
+for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+    filename = f'r_{frame_id:03}.png'
+    static_files[f'/experiments/photo-only-depth/images/reference/{filename}'] = (
+        ROOT / 'results/navi_third/depth_evaluation_v2/display/reference' / filename, 'image/png')
+
 INTRINSICS_BRANCHES = ('annotated_shared_init', 'estimated_shared_init', 'estimated_oracle_intrinsics')
 static_files['/experiments/navi-intrinsics/'] = (ROOT / 'viewer/navi_third_intrinsics.html', 'text/html; charset=utf-8')
 static_files['/experiments/navi-intrinsics/report.json'] = (ROOT / 'results/navi_third/intrinsics_evaluation_v1/report.json', 'application/json')
@@ -145,9 +160,11 @@ def navi_third_demo_url(branch: str, host: str) -> str:
     return f"/viewer/splat/?url={asset}#{view}"
 
 
-def photo_only_demo_url(host: str) -> str:
+def photo_only_demo_url(host: str, asset_name: str = 'photo-only-box') -> str:
     if host not in {"127.0.0.1:8000", "localhost:8000"}:
         raise ValueError("Unexpected local host")
+    if asset_name not in {'photo-only-box', *(f'photo-only-depth-{branch}' for branch in DEPTH_BRANCHES)}:
+        raise ValueError('Unexpected photo-only asset')
     report = json.loads((PHOTO_ONLY_ROOT / "capture_reconstruction_report.json").read_text(encoding="utf-8"))
     if report["status"] != "artifact_produced":
         raise ValueError("Photo-only reconstruction is incomplete")
@@ -156,7 +173,7 @@ def photo_only_demo_url(host: str) -> str:
         matrix[axis][3] *= 1.5
     matrix[0][3] = matrix[1][3] = 0.0
     column_major = [matrix[row][column] for column in range(4) for row in range(4)]
-    asset = quote(f"http://{host}/assets/photo-only-box.splat", safe="")
+    asset = quote(f"http://{host}/assets/{asset_name}.splat", safe="")
     view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
     return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
@@ -242,6 +259,22 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if route.startswith('/demo/photo-only-depth-'):
+            branch = route.removeprefix('/demo/photo-only-depth-')
+            if branch not in DEPTH_BRANCHES or not static_files[f'/assets/photo-only-depth-{branch}.splat'][0].is_file():
+                return self._json(404, {'error': 'Depth variant or asset unavailable'})
+            if not static_files['/viewer/splat/main.js'][0].is_file():
+                return self._json(404, {'error': 'Pinned viewer unavailable'})
+            try:
+                location = photo_only_demo_url(self.headers['Host'], f'photo-only-depth-{branch}')
+            except (FileNotFoundError, ValueError, KeyError):
+                return self._json(404, {'error': 'Depth preview metadata unavailable or invalid'})
+            self.send_response(302)
+            self.send_header('Location', location)
+            self.send_header('Content-Length', '0')
+            self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             return
         if route.startswith("/demo/navi-surface-"):
