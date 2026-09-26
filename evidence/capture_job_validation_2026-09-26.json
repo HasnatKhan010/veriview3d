@@ -1,0 +1,41 @@
+{
+  "status": "verified_saved_artifacts",
+  "quality_status": "unverified",
+  "input_manifest_sha256": "d0dc4db8cb16e76e403c067c2918becd35a38e3882e289971ba05f0b5da366b0",
+  "gpu_report_sha256": "60f48b44a67ce4e2090632ab195cfcf515fb4fa383ce63bda946da40c728b0d3",
+  "files_checked": 16,
+  "hull_voxels": 321798,
+  "gaussian_count": 20000,
+  "training_input_fit": [
+    {
+      "input_index": 1,
+      "training_view_psnr_db": 31.085174272615586,
+      "training_view_silhouette_iou": 0.9897763578274761
+    },
+    {
+      "input_index": 2,
+      "training_view_psnr_db": 31.124196739029934,
+      "training_view_silhouette_iou": 0.9903889137237372
+    },
+    {
+      "input_index": 3,
+      "training_view_psnr_db": 30.414060468360915,
+      "training_view_silhouette_iou": 0.9702900954697925
+    },
+    {
+      "input_index": 4,
+      "training_view_psnr_db": 31.30534166743741,
+      "training_view_silhouette_iou": 0.991309801110912
+    }
+  ],
+  "splat_validation": {
+    "original_bytes_match_gpu_hash": true,
+    "local_reexport_byte_identical": false,
+    "canonical_centers_colors_rotations_exact": true,
+    "max_scale_float32_ulps": 1,
+    "scale_tolerance_ulps": 2,
+    "gpu_torch_version": "2.10.0+cu128",
+    "local_torch_version": "2.14.0+cpu"
+  },
+  "caveat": "Recomputed normalization/initialization with the same CPU helpers; not an independent algorithm audit. Input fit is not unseen-view quality."
+}

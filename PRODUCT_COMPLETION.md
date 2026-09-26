@@ -15,7 +15,7 @@ The deliverable is a usable BSCS application with a measured reconstruction engi
 | Deliverable | Evidence needed | Current state |
 | --- | --- | --- |
 | Capture and boxes | Upload, retake, version-linked boxes, session restore | Implemented; actual browser restored four uploaded photos and all four boxes after reload |
-| Reconstruction jobs | Real private submission, status, validated result attached to the original snapshot | Browser started job `415cc41688e74de59e4e0fecd9b7475c`; private upload observed; GPU return and validation still pending |
+| Reconstruction jobs | Real private submission, status, validated result attached to the original snapshot | Browser started job `415cc41688e74de59e4e0fecd9b7475c`; existing notebook recovered after SDK identity failure; 16 outputs validated; actual result page and rotating asset inspected. Normal uninterrupted path still needs another check. |
 | Mask reliability | User can inspect/correct incorrect masks before accepting reconstruction | Missing |
 | Useful 3D asset | Multiple directions preserve object structure and meaningful detail | Current baseline fails on box hardware and paperweight body |
 | Viewer/export | Actual saved model loads, rotates and matches verified checkpoint | Verified public baseline assets |
