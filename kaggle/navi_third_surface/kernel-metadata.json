@@ -1,0 +1,17 @@
+{
+  "id": "hasnatkhan010/veriview3d-navi-third-surface",
+  "title": "VeriView3D NAVI Third Surface",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "hasnatkhan010/veriview3d-navi-third-surface-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
