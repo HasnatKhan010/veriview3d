@@ -1,0 +1,25 @@
+{
+  "object": "paper_weight_flowers_showpiece",
+  "scene": "multiview-02-pixel_6pro",
+  "input_ids": [
+    0,
+    11,
+    15,
+    13,
+    1
+  ],
+  "reserved_ids": [
+    10,
+    12,
+    4,
+    7,
+    9,
+    2,
+    19,
+    18
+  ],
+  "selection": "Retain previously declared four input IDs; append lowest-ID nonoccluded train frame outside inputs/reserved (1). Selected before new full RGB inspection.",
+  "purpose": "Five-input integrated engineering test on an already studied second object, not a paired four-vs-five efficacy study.",
+  "prompt_policy": "Manual normalized bounding boxes chosen from full RGB only. No annotated masks or input camera parameters in capture package or inference.",
+  "annotation_sha256": "883e89a098cdc0bf46db59a7d6eeb40fdf6e34709696b9f2b56b2905510b0be1"
+}
