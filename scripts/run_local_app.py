@@ -70,6 +70,13 @@ static_files = {
 }
 
 THIRD_BRANCHES = ("annotated_shared_init", "estimated_shared_init", "estimated_own_init")
+PHOTO_ONLY_ROOT = ROOT / "results/navi_third/photo_only_gpu_v1"
+static_files["/experiments/photo-only/"] = (ROOT / "viewer/photo_only.html", "text/html; charset=utf-8")
+static_files["/experiments/photo-only/report.json"] = (PHOTO_ONLY_ROOT / "capture_reconstruction_report.json", "application/json")
+static_files["/assets/photo-only-box.splat"] = (PHOTO_ONLY_ROOT / "preview.splat", "application/octet-stream")
+for index in range(1, 6):
+    for kind, filename in (("rgb", f"input_{index}_rgb512.png"), ("mask", f"photo_{index}_mask.png"), ("render", f"input_{index}_render.png")):
+        static_files[f"/experiments/photo-only/images/{index}/{kind}.png"] = (PHOTO_ONLY_ROOT / filename, "image/png")
 THIRD_HELDOUT_IDS = (17, 20, 18, 1, 7, 23, 13, 19)
 for branch in THIRD_BRANCHES:
     static_files[f"/assets/navi-third-{branch}.splat"] = (
@@ -98,6 +105,21 @@ def navi_third_demo_url(branch: str, host: str) -> str:
         matrix[axis][3] *= 1.5
     column_major = [matrix[row][column] for column in range(4) for row in range(4)]
     asset = quote(f"http://{host}/assets/navi-third-{branch}.splat", safe="")
+    view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
+    return f"/viewer/splat/?url={asset}#{view}"
+
+
+def photo_only_demo_url(host: str) -> str:
+    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+        raise ValueError("Unexpected local host")
+    report = json.loads((PHOTO_ONLY_ROOT / "capture_reconstruction_report.json").read_text(encoding="utf-8"))
+    if report["status"] != "artifact_produced":
+        raise ValueError("Photo-only reconstruction is incomplete")
+    matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
+    for axis in range(3):
+        matrix[axis][3] *= 1.5
+    column_major = [matrix[row][column] for column in range(4) for row in range(4)]
+    asset = quote(f"http://{host}/assets/photo-only-box.splat", safe="")
     view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
     return f"/viewer/splat/?url={asset}#{view}"
 
@@ -170,6 +192,19 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if route == "/demo/photo-only-box":
+            if not static_files["/assets/photo-only-box.splat"][0].is_file() or not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Photo-only asset or local viewer unavailable"})
+            try:
+                location = photo_only_demo_url(self.headers["Host"])
+            except (FileNotFoundError, ValueError, KeyError):
+                return self._json(404, {"error": "Photo-only reconstruction report unavailable or incomplete"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
         if route.startswith("/demo/navi-third-"):
