@@ -128,6 +128,13 @@ static_files["/assets/photo-only-box.splat"] = (PHOTO_ONLY_ROOT / "preview.splat
 for index in range(1, 6):
     for kind, filename in (("rgb", f"input_{index}_rgb512.png"), ("mask", f"photo_{index}_mask.png"), ("render", f"input_{index}_render.png")):
         static_files[f"/experiments/photo-only/images/{index}/{kind}.png"] = (PHOTO_ONLY_ROOT / filename, "image/png")
+PAPERWEIGHT_FIVE_ROOT = ROOT / "results/paperweight_five/gpu_v1"
+static_files["/experiments/paperweight-five/"] = (ROOT / "viewer/paperweight_five.html", "text/html; charset=utf-8")
+static_files["/experiments/paperweight-five/report.json"] = (PAPERWEIGHT_FIVE_ROOT / "capture_reconstruction_report.json", "application/json")
+static_files["/assets/paperweight-five.splat"] = (PAPERWEIGHT_FIVE_ROOT / "preview.splat", "application/octet-stream")
+for index in range(1, 6):
+    for kind, filename in (("rgb", f"input_{index}_rgb512.png"), ("mask", f"photo_{index}_mask.png"), ("render", f"input_{index}_render.png")):
+        static_files[f"/experiments/paperweight-five/images/{index}/{kind}.png"] = (PAPERWEIGHT_FIVE_ROOT / filename, "image/png")
 THIRD_HELDOUT_IDS = (17, 20, 18, 1, 7, 23, 13, 19)
 for branch in THIRD_BRANCHES:
     static_files[f"/assets/navi-third-{branch}.splat"] = (
@@ -163,9 +170,10 @@ def navi_third_demo_url(branch: str, host: str) -> str:
 def photo_only_demo_url(host: str, asset_name: str = 'photo-only-box') -> str:
     if host not in {"127.0.0.1:8000", "localhost:8000"}:
         raise ValueError("Unexpected local host")
-    if asset_name not in {'photo-only-box', *(f'photo-only-depth-{branch}' for branch in DEPTH_BRANCHES)}:
+    if asset_name not in {'photo-only-box', 'paperweight-five', *(f'photo-only-depth-{branch}' for branch in DEPTH_BRANCHES)}:
         raise ValueError('Unexpected photo-only asset')
-    report = json.loads((PHOTO_ONLY_ROOT / "capture_reconstruction_report.json").read_text(encoding="utf-8"))
+    report_root = PAPERWEIGHT_FIVE_ROOT if asset_name == "paperweight-five" else PHOTO_ONLY_ROOT
+    report = json.loads((report_root / "capture_reconstruction_report.json").read_text(encoding="utf-8"))
     if report["status"] != "artifact_produced":
         raise ValueError("Photo-only reconstruction is incomplete")
     matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
@@ -287,6 +295,19 @@ class Handler(BaseHTTPRequestHandler):
                 location = navi_surface_demo_url(branch, self.headers["Host"])
             except (FileNotFoundError, ValueError, KeyError):
                 return self._json(404, {"error": "Surface metadata unavailable or invalid"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+        if route == "/demo/paperweight-five":
+            if not static_files["/assets/paperweight-five.splat"][0].is_file() or not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Photo-only asset or local viewer unavailable"})
+            try:
+                location = photo_only_demo_url(self.headers["Host"], "paperweight-five")
+            except (FileNotFoundError, ValueError, KeyError):
+                return self._json(404, {"error": "Photo-only reconstruction report unavailable or incomplete"})
             self.send_response(302)
             self.send_header("Location", location)
             self.send_header("Content-Length", "0")
