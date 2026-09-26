@@ -124,7 +124,7 @@ with np.load(DATA / "depth_average_init.npz", allow_pickle=False) as a, np.load(
     directory.mkdir(parents=True, exist_ok=True)
     (directory / 'run.py').write_text(runner, encoding='utf-8')
     metadata = json.loads((ROOT / 'kaggle/navi_third_appearance/kernel-metadata.json').read_text(encoding='utf-8'))
-    metadata.update(id=f'hasnatkhan010/veriview3d-photo-only-depth-v{args.version}', title=f'VeriView3D Depth Initialization Trial V{args.version}', dataset_sources=[dataset_id])
+    metadata.update(id=f'hasnatkhan010/veriview3d-depth-initialization-trial-v{args.version}', title=f'VeriView3D Depth Initialization Trial V{args.version}', dataset_sources=[dataset_id])
     (directory / 'kernel-metadata.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(package, indent=2))
 
