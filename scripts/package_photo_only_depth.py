@@ -24,11 +24,12 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-workspace', type=Path, required=True)
+    parser.add_argument('--version', type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     source = args.source_workspace / 'results/navi_third/photo_only_gpu_v1'
     evaluation = args.source_workspace / 'data/photo_only_reserved_upload/manifest.json'
-    output = args.source_workspace / 'data/photo_only_depth_upload'
-    spec_path = ROOT / 'benchmarks/photo_only_depth_v1.json'
+    output = args.source_workspace / ('data/photo_only_depth_upload' if args.version == 1 else 'data/photo_only_depth_upload_v2')
+    spec_path = ROOT / f'benchmarks/photo_only_depth_v{args.version}.json'
     spec = json.loads(spec_path.read_text(encoding='utf-8'))
     if (sha(source / 'capture_reconstruction_report.json') != spec['source_inference_report_sha256'] or
             sha(evaluation) != spec['source_evaluation_manifest_sha256']):
@@ -55,14 +56,15 @@ def main():
         try:
             xyz, average, direct, sampling = sample_foreground_depth(prediction['depth'], prediction['confidence'], prediction['views'],
                                                                    prediction['intrinsics'], views, intrinsics, masks, rgb, run['normalization'],
-                                                                   count=spec['gaussian_count'], seed=spec['seed'])
+                                                                   count=spec['gaussian_count'], seed=spec['seed'],
+                                                                   confidence_rule=spec.get('depth_confidence_rule', 'frozen_pooled_median'))
         except DepthSamplingError as error:
-            failure = {'status': 'failed_input_preflight', 'gpu_submitted': False, 'protocol': 'benchmarks/photo_only_depth_v1.json',
+            failure = {'status': 'failed_input_preflight', 'gpu_submitted': False, 'protocol': f'benchmarks/photo_only_depth_v{args.version}.json',
                        'protocol_sha256': protocol_sha(spec_path), 'source_inference_report_sha256': spec['source_inference_report_sha256'],
                        'diagnostic': error.diagnostic, 'error': str(error),
                        'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-                       'scope': 'Input-only eligibility failure under frozen pooled cutoff. No candidate held-out scores observed and no fallback applied.'}
-            destination = args.source_workspace / 'results/navi_third/photo_only_depth_preflight_v1.json'
+                       'scope': 'Input-only eligibility failure under declared confidence rule. No candidate held-out scores observed and no fallback applied.'}
+            destination = args.source_workspace / f'results/navi_third/photo_only_depth_preflight_v{args.version}.json'
             destination.write_text(json.dumps(failure, indent=2, allow_nan=False) + '\n', encoding='utf-8')
             print(json.dumps(failure, indent=2))
             raise
@@ -87,8 +89,8 @@ def main():
                 'depth_sampling': sampling, 'depth_positions_sha256': hashlib.sha256(xyz.tobytes()).hexdigest(),
                 'file_sha256': {name: sha(output / name) for name in filenames}}
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    dataset_id = 'hasnatkhan010/veriview3d-photo-only-depth-v1'
-    (output / 'dataset-metadata.json').write_text(json.dumps({'title': 'VeriView3D Photo Only Depth V1', 'id': dataset_id,
+    dataset_id = f'hasnatkhan010/veriview3d-photo-only-depth-v{args.version}'
+    (output / 'dataset-metadata.json').write_text(json.dumps({'title': f'VeriView3D Photo Only Depth V{args.version}', 'id': dataset_id,
                                                            'licenses': [{'name': 'other'}],
                                                            'description': 'Private research-only derived NAVI input package. No reserved RGB or masks; no redistribution rights asserted.'}, indent=2), encoding='utf-8')
     expected_files = set(filenames) | {'manifest.json', 'dataset-metadata.json'}
@@ -96,7 +98,7 @@ def main():
         raise ValueError('Unexpected GPU input files')
     package = {'dataset_id': dataset_id, 'manifest_sha256': sha(output / 'manifest.json'), 'protocol_sha256': protocol_sha(spec_path),
                'file_sha256': manifest['file_sha256'], 'depth_sampling': sampling, 'depth_positions_sha256': manifest['depth_positions_sha256']}
-    (ROOT / 'benchmarks/photo_only_depth_package_v1.json').write_text(json.dumps(package, indent=2) + '\n', encoding='utf-8')
+    (ROOT / f'benchmarks/photo_only_depth_package_v{args.version}.json').write_text(json.dumps(package, indent=2) + '\n', encoding='utf-8')
     runner = (ROOT / 'kaggle/navi_third_appearance/run.py').read_text(encoding='utf-8')
     runner = runner.replace('Frozen three-arm Gaussian appearance diagnostic; no held-out RGBs or masks.',
                             'Frozen input-only depth initialization comparison; evaluation cameras only, no reserved RGB/masks.')
@@ -117,11 +119,11 @@ with np.load(DATA / "depth_average_init.npz", allow_pickle=False) as a, np.load(
     runner = runner.replace('annotated input-center alignment; annotated hull in shared initialization; held-out cameras for rendering only',
                             'evaluation-only input-center Sim(3) to transform reserved render cameras; no annotated geometry, masks or cameras for initialization/training')
     runner = runner.replace('navi_third_appearance_report.json', 'photo_only_depth_report.json')
-    directory = ROOT / 'kaggle/photo_only_depth'
+    directory = ROOT / ('kaggle/photo_only_depth' if args.version == 1 else 'kaggle/photo_only_depth_v2')
     directory.mkdir(parents=True, exist_ok=True)
     (directory / 'run.py').write_text(runner, encoding='utf-8')
     metadata = json.loads((ROOT / 'kaggle/navi_third_appearance/kernel-metadata.json').read_text(encoding='utf-8'))
-    metadata.update(id='hasnatkhan010/veriview3d-photo-only-depth', title='VeriView3D Photo Only Depth', dataset_sources=[dataset_id])
+    metadata.update(id=f'hasnatkhan010/veriview3d-photo-only-depth-v{args.version}', title=f'VeriView3D Photo Only Depth V{args.version}', dataset_sources=[dataset_id])
     (directory / 'kernel-metadata.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(package, indent=2))
 

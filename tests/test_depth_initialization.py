@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from veriview3d.depth_initialization import sample_foreground_depth
+from veriview3d.depth_initialization import sample_foreground_depth, DepthSamplingError
 
 
 def inputs():
@@ -44,3 +44,16 @@ def test_empty_foreground_and_invalid_confidence_fail_instead_of_fallback():
 def test_unbalanced_budget_rejected():
     with pytest.raises(ValueError, match='divide evenly'):
         sample_foreground_depth(*inputs(), count=21)
+
+
+def test_per_input_median_retains_low_scale_photo_without_v1_fallback():
+    args = inputs()
+    args[1][0] = 10
+    args[1][1] = 1
+    args[8]['depth_confidence_median_cutoff'] = 5.5
+    with pytest.raises(DepthSamplingError) as caught:
+        sample_foreground_depth(*args, count=20)
+    assert [row['eligible_points'] for row in caught.value.diagnostic['rows']] == [144, 0]
+    result = sample_foreground_depth(*args, count=20, confidence_rule='per_input_foreground_median')
+    assert [row['effective_confidence_cutoff'] for row in result[3]['rows']] == [10, 1]
+    assert [row['selected_points'] for row in result[3]['rows']] == [10, 10]
