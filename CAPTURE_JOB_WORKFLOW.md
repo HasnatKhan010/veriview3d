@@ -1,0 +1,11 @@
+# Application job workflow verification
+
+The browser created a capture session, uploaded four full public NAVI box photos, saved four manual boxes, restored the same photos and boxes after reload, and submitted one private Kaggle job with explicit upload consent. This verifies a public development example, not an independent phone study.
+
+The first real run exposed an SDK identity bug: the notebook was created but the response's `ref` field was absent. The worker marked the submission unconfirmed and withheld output. The correction accepts an owner-matching reference or an HTTPS URL with the official Kaggle hostname and exact code path. Tests reject another owner, an external hostname and malformed paths. Unconfirmed submission records block duplicate requests.
+
+The notebook `hasnatkhan010/veriview3d-capture-run-415cc41688e74de5` completed. The local snapshot was subsequently unavailable. Recovery downloaded the private dataset, verified the exact original manifest hash `d0dc4db8cb16e76e403c067c2918becd35a38e3882e289971ba05f0b5da366b0`, every photo hash and the original submitted runner's normalized source hash `cb7e5b702e2e44b6018c0e19c7bbdad7dfb1f42d1689c0995a2e4fa5fcb6fd00`. The downloaded ZIP encoding differs from the original archive; this is content recovery, not a byte-identical ZIP claim. The reconstructed local job record explicitly records this recovery. No second notebook was submitted.
+
+The recovery command verifies notebook identity, privacy, GPU configuration, input dataset and exact source before resuming monitoring. It downloaded and validated 16 artifacts, 20,000 Gaussians and 321,798 hull voxels. The browser showed the verified result, opened the actual saved asset and rotated it. The new view shows substantial blur and warped hardware, so fidelity remains unverified and fails the intended useful-asset requirement. Input training fit is not held-out reconstruction accuracy.
+
+Evidence: `evidence/capture_job_gpu_2026-09-26.json` and `evidence/capture_job_validation_2026-09-26.json`. The corrected ordinary submission path has structural tests; another uninterrupted application run remains a regression check. Mask review before expensive training, calibrated quality gates, generalization and independent captures remain outstanding. Source/checkpoint hashing verifies artifact consistency, not model correctness.

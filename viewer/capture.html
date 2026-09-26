@@ -42,7 +42,7 @@
     <section class="card">
       <h2>1 · Start a private session</h2>
       <div class="row"><button id="new" type="button">New session</button><span id="session"></span></div>
-      <p>Photos stay on this computer. JPG and PNG uploads keep their displayed orientation; other camera details should be recorded separately. Delete the session when finished.</p>
+      <p>Photos stay on this computer until you explicitly start a private cloud reconstruction. JPG and PNG uploads keep their displayed orientation; other camera details should be recorded separately.</p>
     </section>
     <section class="card">
       <h2>2 · Add four or five photos</h2>
@@ -81,6 +81,15 @@
       <button id="export" type="button" disabled>Download segmentation package</button>
       <p>The ZIP contains your photos and object boxes. Keep it private. A separate GPU job can turn the boxes into masks; this download does not create a 3D model.</p>
     </section>
+    <section class="card">
+      <h2>4 · Reconstruct and inspect</h2>
+      <p>This experimental reconstruction sends a saved copy of these photos and boxes to your private Kaggle account. The result may contain blur, holes or guessed surfaces. It is a rotatable Gaussian preview, not a verified editable mesh.</p>
+      <label><input id="cloud-consent" type="checkbox"> Send these photos and boxes to my private Kaggle dataset and notebook.</label>
+      <p id="cloud-status" role="status">Checking the cloud worker…</p>
+      <button id="reconstruct" type="button" disabled>Start 3D reconstruction</button>
+      <p id="job-link"></p>
+      <p>Reconstruction keeps its own photo snapshot. Deleting the capture session does not delete job copies or private Kaggle data. The result page lets you delete finished local job files; remote copies must be removed in Kaggle.</p>
+    </section>
     <div class="row"><button id="delete" class="danger" type="button" disabled>Delete session and photos</button><a class="link" href="/viewer/">Open 3D viewer</a></div>
   </main>
   <script>
@@ -100,6 +109,8 @@
     const saveBox = document.querySelector("#save-box");
     const cancelBox = document.querySelector("#cancel-box");
     const boxContext = boxCanvas.getContext("2d");
+    const reconstruct = document.querySelector("#reconstruct"), cloudConsent = document.querySelector("#cloud-consent");
+    let cloudAvailable = false;
     let sessionId = null;
     let busy = false;
     let photoCount = 0;
@@ -116,6 +127,8 @@
       upload.disabled = busy || !sessionId || photoCount >= 5 || !fileInput.files.length;
       remove.disabled = busy || !sessionId;
       exportButton.disabled = busy || !sessionId || !exportReady;
+      reconstruct.disabled = busy || !sessionId || !exportReady || !cloudAvailable || !cloudConsent.checked;
+      cloudConsent.disabled = busy;
       for (const item of photoList.children) {
         const input = item.querySelector(".replacement");
         input.disabled = busy;
@@ -297,6 +310,7 @@
       try {
         const body = await api("/api/sessions", { method: "POST" });
         sessionId = body.session_id;
+        localStorage.setItem('veriview3d-session', sessionId);
         sessionLabel.textContent = `Session ${sessionId}`;
         fileInput.disabled = false;
         upload.disabled = false;
@@ -353,6 +367,42 @@
       } catch (error) { message(error.message, true); }
       finally { setBusy(false); }
     });
+    cloudConsent.addEventListener("change", updateControls);
+    const savedSession = localStorage.getItem('veriview3d-session');
+    if (savedSession && /^[0-9a-f]{32}$/.test(savedSession)) {
+      setBusy(true);
+      api(`/api/sessions/${savedSession}`).then(report => {
+        sessionId = savedSession;
+        sessionLabel.textContent = `Session ${sessionId}`;
+        render(report);
+        message('Saved capture session restored.');
+      }).catch(error => {
+        localStorage.removeItem('veriview3d-session');
+        message(error.message, true);
+      }).finally(() => setBusy(false));
+    }
+    api('/api/reconstruction-config').then(config => {
+      cloudAvailable = config.cloud_available;
+      document.querySelector('#cloud-status').textContent = cloudAvailable ? 'Private cloud worker configured. Add 4–5 photos and an object box for each, then accept the upload above.' : 'Cloud worker is not configured on this server. Local capture and package export remain available.';
+      updateControls();
+    }).catch(error => { document.querySelector('#cloud-status').textContent = error.message; });
+    function displayJob(jobId) {
+      if (!/^[0-9a-f]{32}$/.test(jobId)) return;
+      const link = document.createElement('a'); link.href = `/reconstruction/?job=${jobId}`; link.textContent = 'Open reconstruction status and result';
+      document.querySelector('#job-link').replaceChildren(link);
+    }
+    const previousJob = localStorage.getItem('veriview3d-last-job');
+    if (previousJob) displayJob(previousJob);
+    reconstruct.addEventListener('click', async () => {
+      if (reconstruct.disabled) return;
+      setBusy(true);
+      try {
+        const job = await api('/api/reconstructions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session_id:sessionId,cloud_consent:cloudConsent.checked})});
+        localStorage.setItem('veriview3d-last-job',job.job_id); displayJob(job.job_id);
+        message('Reconstruction job saved and started. Open its status page to inspect progress.');
+      } catch(error) { message(error.message,true); }
+      finally { setBusy(false); }
+    });
     remove.addEventListener("click", async () => {
       if (!sessionId || busy) return;
       closeBoxEditor();
@@ -360,6 +410,7 @@
       try {
         await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
         sessionId = null;
+        localStorage.removeItem('veriview3d-session');
         photoCount = 0;
         exportReady = false;
         sessionLabel.textContent = "";

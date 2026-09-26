@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
+import subprocess
 from pathlib import Path
 import re
 import sys
@@ -19,11 +21,28 @@ from veriview3d.viewer_navigation import object_orbit_script  # noqa: E402
 
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
+from veriview3d.reconstruction_jobs import ReconstructionJobs
+jobs = ReconstructionJobs(ROOT / "data" / "reconstruction_jobs")
+job_path = re.compile(r"^/api/reconstructions/([0-9a-f]{32})(?:/(asset\.splat|preview))?$")
+
+def cloud_config():
+    owner = os.environ.get("VERIVIEW3D_KAGGLE_OWNER", "")
+    python = Path(os.environ.get("VERIVIEW3D_CLOUD_PYTHON", str(ROOT / ".venv/Scripts/python.exe")))
+    return owner, python
+
+def launch_reconstruction(record):
+    owner, python = cloud_config()
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    path = jobs.directory(record["job_id"])
+    with (path / "worker.log").open("w", encoding="utf-8") as log:
+        subprocess.Popen([str(python), "-X", "utf8", str(ROOT / "scripts/kaggle_capture_worker.py"), "--job-root", str(jobs.root), "--job-id", record["job_id"], "--owner", owner, "--validation-python", sys.executable], stdout=log, stderr=log, creationflags=flags)
+
 session_path = re.compile(r"^/api/sessions/([0-9a-f]{32})(?:/photos)?$")
 session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$")
 session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
 session_package_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/foreground-package$")
 static_files = {
+    "/reconstruction/": (ROOT / "viewer/reconstruction_job.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/": (ROOT / "viewer" / "navi_third_appearance.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/report.json": (
         ROOT / "results/navi_third/appearance_evaluation_v1/report.json", "application/json"
@@ -398,6 +417,43 @@ class Handler(BaseHTTPRequestHandler):
                 while chunk := stream.read(64 * 1024):
                     self.wfile.write(chunk)
             return
+        if route == "/api/reconstruction-config":
+            owner, python = cloud_config()
+            available = bool(re.fullmatch(r"[A-Za-z0-9_-]{3,50}", owner) and python.is_file())
+            return self._json(200, {"cloud_available": available, "destination": "private Kaggle dataset and notebook", "quality_status": "experimental"})
+        job_match = job_path.fullmatch(route)
+        if job_match:
+            try:
+                job_id, action = job_match.groups()
+                record = jobs.read(job_id)
+                if not action:
+                    return self._json(200, jobs.public(job_id))
+                if record["state"] != "verified":
+                    return self._json(409, {"error": "A verified saved artifact is required"})
+                directory = jobs.directory(job_id)
+                if action == "preview":
+                    if not static_files['/viewer/splat/main.js'][0].is_file():
+                        raise FileNotFoundError('Pinned Gaussian viewer is not available')
+                    host = self.headers["Host"]
+                    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+                        raise ValueError("Unexpected host")
+                    report = json.loads((directory / "output/capture_reconstruction_report.json").read_text(encoding="utf-8"))
+                    matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
+                    for axis in range(3): matrix[axis][3] *= 1.5
+                    matrix[0][3] = matrix[1][3] = 0.
+                    flat = [matrix[row][col] for col in range(4) for row in range(4)]
+                    asset = quote(f"http://{host}/api/reconstructions/{job_id}/asset.splat",safe="")
+                    location = f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#" + quote(json.dumps(flat,separators=(",",":")),safe="")
+                    self.send_response(302);self.send_header("Location",location);self.send_header("Content-Length","0");self.end_headers();return
+                path = directory / "output/preview.splat"
+                import hashlib
+                report = json.loads((directory / "output/capture_reconstruction_report.json").read_text(encoding="utf-8"))
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() != report["output_file_sha256"]["preview.splat"]:
+                    raise ValueError("Saved Gaussian asset checksum changed")
+                self.send_response(200);self.send_header("Content-Type","application/octet-stream");self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(data);return
+            except Exception as error:
+                return self._error(error)
         match = session_path.fullmatch(route)
         package_match = session_package_path.fullmatch(route)
         if package_match:
@@ -451,6 +507,26 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/sessions":
             return self._json(201, {"session_id": store.create()})
+        if self.path == "/api/reconstructions":
+            try:
+                owner, python = cloud_config()
+                if not re.fullmatch(r"[A-Za-z0-9_-]{3,50}", owner) or not python.is_file():
+                    raise ValueError("Private Kaggle worker is not configured on this server")
+                if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+                    raise ValueError("Reconstruction request must be JSON")
+                length = int(self.headers.get("Content-Length", "-1"))
+                if not 0 < length <= 4096: raise ValueError("Invalid reconstruction request size")
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload,dict) or set(payload)!={"session_id","cloud_consent"}: raise ValueError("Unexpected reconstruction request fields")
+                protocol = json.loads((ROOT / "benchmarks/capture_reconstruction_v1.json").read_text(encoding="utf-8"))
+                record = jobs.create(store,payload["session_id"],protocol,payload["cloud_consent"])
+                try: launch_reconstruction(record)
+                except Exception:
+                    jobs.update(record["job_id"],state="failed",message="Cloud worker could not be started.")
+                    raise
+                return self._json(202, jobs.public(record["job_id"]))
+            except Exception as error:
+                return self._error(error)
         match = session_path.fullmatch(self.path)
         if not match or not self.path.endswith("/photos"):
             return self._json(404, {"error": "Route not found"})
@@ -493,6 +569,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         if not self._allowed_origin():
             return
+        job_match = job_path.fullmatch(urlsplit(self.path).path)
+        if job_match and not job_match.group(2):
+            try:
+                jobs.delete(job_match.group(1))
+                return self._json(200, {"deleted": True, "remote_data_deleted": False})
+            except Exception as error:
+                return self._error(error)
         match = session_path.fullmatch(self.path)
         if not match or self.path.endswith("/photos"):
             return self._json(404, {"error": "Route not found"})
