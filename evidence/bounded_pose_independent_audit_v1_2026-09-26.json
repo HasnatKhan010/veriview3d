@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "verified_means": {
+    "fixed_pose/500/psnr_db": 20.5144,
+    "fixed_pose/500/foreground_psnr_db": 12.39634,
+    "fixed_pose/500/ssim": 0.89996,
+    "fixed_pose/500/silhouette_iou": 0.8381,
+    "fixed_pose/3000/psnr_db": 20.54995,
+    "fixed_pose/3000/foreground_psnr_db": 12.4144,
+    "fixed_pose/3000/ssim": 0.89556,
+    "fixed_pose/3000/silhouette_iou": 0.8407,
+    "bounded_pose/500/psnr_db": 20.5049,
+    "bounded_pose/500/foreground_psnr_db": 12.39606,
+    "bounded_pose/500/ssim": 0.89998,
+    "bounded_pose/500/silhouette_iou": 0.8379,
+    "bounded_pose/3000/psnr_db": 20.76885,
+    "bounded_pose/3000/foreground_psnr_db": 12.6517,
+    "bounded_pose/3000/ssim": 0.89798,
+    "bounded_pose/3000/silhouette_iou": 0.84557
+  },
+  "independently_rescored_render_pairs": 32,
+  "ordered_pixel_sources_sha256": "d162b4e45b98f029a6d59d190fb974bfb1e2322c70d211c2f73be2ccd8472951",
+  "evaluation_report_sha256": "9544affd65a0dba4632ac2c991332ff36088ab1b75f4c965456b927cdaeb3cbe",
+  "code_commit": "6530d40b6927ed426da19d4b7e900b93574cab92",
+  "auditor_sha256": "6d6edf7a6a59371bd8e18ed027c8333ee409f63bbe7dbd6f3a868af392fe241e",
+  "pixel_metric_source_sha256": "4f6986bec99f65231b626ab9d809219136ca8d6c272c39551495bc3a832e49f1",
+  "scope": "Independent PIL/NumPy PSNR, foreground PSNR and IoU over 32 renders; SSIM arithmetic; frozen split, checkpoint and bounded pose contrast.",
+  "limitations": "No retraining, independent camera recovery, hidden-geometry validation, forensic leakage proof or real-phone/generalization claim."
+}
