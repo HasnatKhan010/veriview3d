@@ -72,6 +72,31 @@ def test_unconfirmed_submission_blocks_duplicate_cloud_work(tmp_path):
     assert len(list(jobs.root.iterdir())) == 1
 
 
+def test_sdk_kernel_identity_uses_verified_url_when_ref_is_absent():
+    import importlib.util
+    from types import SimpleNamespace
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('identity_worker_test', root / 'scripts/kaggle_capture_worker.py')
+    worker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(worker)
+    assert worker.submitted_ref(SimpleNamespace(ref=None,url='https://www.kaggle.com/code/testowner/capture-run'), 'testowner') == 'testowner/capture-run'
+    for url in ('https://evil.example/code/testowner/capture-run','https://www.kaggle.com/code/otherowner/capture-run','https://www.kaggle.com/code/testowner/../../private'):
+        with pytest.raises(RuntimeError):
+            worker.submitted_ref(SimpleNamespace(ref=None,url=url),'testowner')
+
+
+def test_recovery_is_limited_to_uncertain_submission(tmp_path):
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    record = jobs.create(store, sid, {}, True)
+    with pytest.raises(ValueError):
+        jobs.recover_submission(record['job_id'], 'testowner/run')
+    jobs.update(record['job_id'], state='submission_unknown')
+    jobs.recover_submission(record['job_id'], 'testowner/run')
+    assert jobs.read(record['job_id'])['state'] == 'submitted'
+    jobs.update(record['job_id'], state='running')
+
+
 def test_job_paths_and_public_fields_do_not_expose_local_records(tmp_path):
     store, sid = session(tmp_path)
     jobs = ReconstructionJobs(tmp_path / 'jobs')

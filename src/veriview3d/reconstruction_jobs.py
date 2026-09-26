@@ -57,6 +57,13 @@ class ReconstructionJobs:
     def public(self,job_id):
         r=self.read(job_id);keys={'job_id','session_id','state','created_at','updated_at','photo_count','quality_status','message','kernel_ref','output_summary'}
         return {k:v for k,v in r.items() if k in keys}
+    def recover_submission(self,job_id,kernel_ref):
+        """Called only after an explicit recovery verifies remote source and privacy."""
+        with _lock:
+            p=self.directory(job_id);record=self.read(job_id)
+            if record['state']!='submission_unknown':raise ValueError('Only an unconfirmed submission can be recovered')
+            record.update(state='submitted',kernel_ref=kernel_ref,kernel_private_verified=True,remote_source_verified=True,updated_at=utc(),message='Existing private notebook recovered; no duplicate submission.')
+            atomic_json(p/'job.json',record)
     def delete(self,job_id):
         with _lock:
             p=self.directory(job_id)
