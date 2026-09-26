@@ -20,3 +20,7 @@ python scripts/audit_navi_third_intrinsics.py --source-workspace 'D:\final year 
 ```
 
 Evaluation checks completion, split, protocol, checkpoint and render hashes before scoring all eight views at both fixed checkpoints. The separate PIL/NumPy rescore verifies PSNR and silhouette IoU; SSIM arithmetic is checked, not independently reimplemented. Inspect the entire contact sheet before interpreting aggregate scores. GPU artifact production, training fit, and an oracle diagnostic cannot pass the independent real-phone quality gate.
+
+## Measured input intrinsic difference
+
+At the 512-square training resolution, annotated horizontal focal length is 341.33334 pixels in every input. Estimated horizontal focal lengths are 383.81428, 382.10476, 373.62216 and 373.60322 pixels, respectively: 9.45–12.45% higher. Both principal-point coordinates match exactly. The oracle arm replaces the full intrinsic matrices, including vertical focal lengths; it is not a focal multiplier fitted to held-out results. These input differences motivate the diagnostic but do not establish that correcting them improves appearance.
