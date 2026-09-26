@@ -178,6 +178,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(404, {"error": "Unknown third-object variant"})
             if not static_files[f"/assets/navi-third-{branch}.splat"][0].is_file():
                 return self._json(404, {"error": "Third-object asset not available"})
+            if not static_files["/viewer/splat/main.js"][0].is_file():
+                return self._json(404, {"error": "Run scripts/fetch_splat_viewer.py first"})
             try:
                 location = navi_third_demo_url(branch, self.headers["Host"])
             except FileNotFoundError:
