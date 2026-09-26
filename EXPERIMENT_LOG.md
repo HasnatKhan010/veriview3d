@@ -332,3 +332,8 @@ Unchanged integrated checkpoint rendered at all eight reserved cameras after a s
 ## 2026-09-26 — Predicted-depth initialization V2
 
 Three frozen 20,000-Gaussian variants completed on a private T4 job. Input-only V1 feasibility failure preserved; V2 uses predeclared per-input foreground confidence medians. Independent 48-render/24-mean audit passed. Depth-average improved primary mean PSNR by 0.16716 dB over the contemporaneous hull control; source-photo colors reduced foreground PSNR. All eight views still show blur/warped hardware; no production default changed. All browser combinations and three rotating assets verified. See PHOTO_ONLY_DEPTH.md and evidence/photo_only_depth_*_v2_2026-09-26.json.
+
+
+## 2026-09-26 — Five-photo integrated paperweight
+
+Second public object, five full RGB/manual-box inputs, no annotated inference cameras or masks. Saved 20k Gaussian asset and 19 files passed local consistency checks; all five browser selections and rotation verified. Actual masks and model are fragmented and lose body shape. Functionality pass, visual-quality failure; no five-versus-four benefit or unseen-view quality claim. See FIVE_PHOTO_PAPERWEIGHT.md.

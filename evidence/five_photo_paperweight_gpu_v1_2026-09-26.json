@@ -1,0 +1,678 @@
+{
+  "status": "artifact_produced",
+  "stage": "complete",
+  "quality_status": "unverified",
+  "oracle_masks_or_cameras_used": false,
+  "heldout_photos_masks_cameras_used": false,
+  "protocol": {
+    "purpose": "Five-photo integrated capture engineering test on public flower paperweight",
+    "input_schema": "veriview3d.capture_foreground.v1",
+    "photo_count": [
+      4,
+      5
+    ],
+    "first_public_input": "frozen five-photo paperweight capture ZIP SHA-256 87735eeb13a97409e3455edc86e0ece787a8a5327e4fa4a0e6d733d66dfb643b",
+    "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+    "sam2_checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+    "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+    "vggt_model": "facebook/VGGT-1B",
+    "vggt_weight_revision": "860abec7937da0a4c03c41d3c269c366e82abdf9",
+    "vggt_weight_sha256": "f164acf60724910d8fe1578bb499d800850c7bb0948db7555c413f9fbe60467e",
+    "sam2_prompt": "one full-photo manual box, float32, no mask postprocessing; no reference masks",
+    "rgb_preprocessing": "same full-frame 512-square RGB(127,127,127) letterbox as preceding third-object camera test; VGGT standard square preprocessing",
+    "bounds": "unproject VGGT depth using its own cameras; select finite positive-depth SAM2 foreground points above within-foreground median depth-confidence; per-axis 1st/99th percentiles then pad each axis by 35 percent of its span",
+    "normalization": "center padded bounding box; divide coordinates and camera translations by half its diagonal; no annotated geometry or camera centers",
+    "grid_resolution": 128,
+    "initialization": "intersection of all estimated-camera foreground silhouettes within predicted depth bounds; 20000 seeded samples without replacement; average projected input colors",
+    "empty_or_small_hull": "report failure if fewer than 20000 voxels survive; do not fabricate a successful model",
+    "steps": 3000,
+    "seed": 42,
+    "initial_scale": 0.035,
+    "renderer": "gsplat==1.3.0, fixed density, constant color, same Adam rates and RGB/alpha loss as third-object appearance baseline",
+    "oracle_masks_or_cameras_during_inference": false,
+    "heldout_photos_masks_cameras_during_inference": false,
+    "output": "normalized local-coordinate 20000-Gaussian checkpoint and .splat, input-camera renders, masks, camera/depth provenance, stage timings and explicit failure status",
+    "evaluation": "first require complete artifact, checksum validation and actual browser rotation; any later reserved-view metric must use separately declared local-only alignment and cannot alter inference",
+    "scope": "Five-input functionality on an already studied public second object; no paired four-vs-five quality claim, blind test or independent real-phone gate. Initialization-stage memory peak inherits camera-stage peak in this unchanged baseline.",
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4"
+  },
+  "stages": {
+    "dependencies": {
+      "seconds": 15.438,
+      "peak_pytorch_allocated_vram_gib": 0.0
+    },
+    "foreground": {
+      "seconds": 6.21,
+      "peak_pytorch_allocated_vram_gib": 0.584
+    },
+    "camera_depth": {
+      "seconds": 71.701,
+      "peak_pytorch_allocated_vram_gib": 8.244
+    },
+    "initialization": {
+      "seconds": 0.697,
+      "peak_pytorch_allocated_vram_gib": 8.244
+    },
+    "gaussian_training": {
+      "seconds": 1282.158,
+      "peak_pytorch_allocated_vram_gib": 0.058
+    }
+  },
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "inputs": [
+    {
+      "file": "photo_1.png",
+      "photo_sha256": "7f4d35f7397e265d0aa630600ac87e43994fd74ea005f7f2a36bd100ae4dde80",
+      "width": 4080,
+      "height": 3072,
+      "box_normalized": [
+        0.27,
+        0.2,
+        0.69,
+        0.7
+      ],
+      "box_xyxy": [
+        1101.3300000000002,
+        614.2,
+        2814.5099999999998,
+        2149.7
+      ]
+    },
+    {
+      "file": "photo_2.png",
+      "photo_sha256": "80a49511dc24784a70ee94f5043145c3ac7781adbb251c36eb5b79c9952b7cfa",
+      "width": 4080,
+      "height": 3072,
+      "box_normalized": [
+        0.33,
+        0.28,
+        0.77,
+        0.66
+      ],
+      "box_xyxy": [
+        1346.0700000000002,
+        859.8800000000001,
+        3140.83,
+        2026.8600000000001
+      ]
+    },
+    {
+      "file": "photo_3.png",
+      "photo_sha256": "ab52586d89fdbef55d6ef16291aab6ce818199e19fbaec329cb5cfc203967ef7",
+      "width": 4080,
+      "height": 3072,
+      "box_normalized": [
+        0.41,
+        0.24,
+        0.77,
+        0.73
+      ],
+      "box_xyxy": [
+        1672.3899999999999,
+        737.04,
+        3140.83,
+        2241.83
+      ]
+    },
+    {
+      "file": "photo_4.png",
+      "photo_sha256": "600c9b54c715d26b679b45e1eaf9d4d0a18c879db75c37377d1fab7fb3ddeed9",
+      "width": 4080,
+      "height": 3072,
+      "box_normalized": [
+        0.26,
+        0.24,
+        0.7,
+        0.74
+      ],
+      "box_xyxy": [
+        1060.54,
+        737.04,
+        2855.2999999999997,
+        2272.54
+      ]
+    },
+    {
+      "file": "photo_5.png",
+      "photo_sha256": "794a05197dcb3f760b99d6d56d47a3a8b2351b5ed756337ff856e26d836cfde1",
+      "width": 4080,
+      "height": 3072,
+      "box_normalized": [
+        0.21,
+        0.24,
+        0.72,
+        0.73
+      ],
+      "box_xyxy": [
+        856.5899999999999,
+        737.04,
+        2936.88,
+        2241.83
+      ]
+    }
+  ],
+  "gpu": "Tesla T4",
+  "torch_version": "2.10.0+cu128",
+  "total_seconds": 1389.929,
+  "sam2_archive_sha256": "fe93082a71a885a427894b1eab76341768781b6b58a298a0717e03862097d137",
+  "foreground": [
+    {
+      "photo": 1,
+      "model_predicted_iou_score": 0.9832605719566345,
+      "foreground_fraction": 0.10590908075469771
+    },
+    {
+      "photo": 2,
+      "model_predicted_iou_score": 0.9726043939590454,
+      "foreground_fraction": 0.08784802006740196
+    },
+    {
+      "photo": 3,
+      "model_predicted_iou_score": 0.9721565842628479,
+      "foreground_fraction": 0.08640790951797385
+    },
+    {
+      "photo": 4,
+      "model_predicted_iou_score": 0.6941415667533875,
+      "foreground_fraction": 0.061732153799019605
+    },
+    {
+      "photo": 5,
+      "model_predicted_iou_score": 0.677348792552948,
+      "foreground_fraction": 0.02995007084865196
+    }
+  ],
+  "vggt_archive_sha256": "9e8aedd877b01628162d6cfd56cd4a1a93af813c0e86bd47132ecca47c29a913",
+  "verified_vggt_weight_sha256": "f164acf60724910d8fe1578bb499d800850c7bb0948db7555c413f9fbe60467e",
+  "normalization": {
+    "raw_lower": [
+      -0.3643706320170043,
+      -0.2996873816624646,
+      0.7133636298785972
+    ],
+    "raw_upper": [
+      0.29145923589428996,
+      0.1980915875869384,
+      1.0477847775329343
+    ],
+    "raw_center": [
+      -0.03645569806135718,
+      -0.05079789703776311,
+      0.8805742037057658
+    ],
+    "raw_radius": 0.4443349586376216,
+    "depth_confidence_median_cutoff": 2.9759671688079834,
+    "finite_foreground_depth_samples": 75184,
+    "retained_depth_samples": 37592
+  },
+  "cameras": {
+    "raw_world_to_camera": [
+      [
+        [
+          1.0,
+          6.440330616896972e-05,
+          -0.00015653649461455643,
+          0.00011299060133751482
+        ],
+        [
+          -6.441503501264378e-05,
+          1.0,
+          -7.49252867535688e-05,
+          4.6431596274487674e-05
+        ],
+        [
+          0.00015653166337870061,
+          7.493535667890683e-05,
+          1.0,
+          -0.00012211782450322062
+        ]
+      ],
+      [
+        [
+          -0.999552845954895,
+          0.003356855595484376,
+          0.02971016801893711,
+          -0.0026898826472461224
+        ],
+        [
+          0.029190372675657272,
+          -0.10552501678466797,
+          0.9939881563186646,
+          -0.9400362372398376
+        ],
+        [
+          0.0064718397334218025,
+          0.994411051273346,
+          0.10537976026535034,
+          0.8114979863166809
+        ]
+      ],
+      [
+        [
+          -0.5882753133773804,
+          -0.6777425408363342,
+          0.44113126397132874,
+          -0.33805620670318604
+        ],
+        [
+          0.6536034941673279,
+          -0.0772855281829834,
+          0.7528806328773499,
+          -0.7045988440513611
+        ],
+        [
+          -0.4761662483215332,
+          0.7312262058258057,
+          0.48844027519226074,
+          0.4947817921638489
+        ]
+      ],
+      [
+        [
+          0.6434928774833679,
+          0.5816874504089355,
+          -0.4975506067276001,
+          0.5809697508811951
+        ],
+        [
+          -0.5884906053543091,
+          0.7916183471679688,
+          0.16437512636184692,
+          -0.15646693110466003
+        ],
+        [
+          0.48948514461517334,
+          0.1870296448469162,
+          0.8517183661460876,
+          0.18047267198562622
+        ]
+      ],
+      [
+        [
+          -0.9409999847412109,
+          0.3070407211780548,
+          -0.14228439331054688,
+          0.07920058071613312
+        ],
+        [
+          -0.18268772959709167,
+          -0.10698914527893066,
+          0.9773322939872742,
+          -0.9024862051010132
+        ],
+        [
+          0.28485792875289917,
+          0.945663332939148,
+          0.15676939487457275,
+          0.6792497038841248
+        ]
+      ]
+    ],
+    "raw_intrinsics_518": [
+      [
+        [
+          395.6419982910156,
+          0.0,
+          259.0
+        ],
+        [
+          0.0,
+          395.77056884765625,
+          259.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          406.8498229980469,
+          0.0,
+          259.0
+        ],
+        [
+          0.0,
+          408.9855041503906,
+          259.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          413.3264465332031,
+          0.0,
+          259.0
+        ],
+        [
+          0.0,
+          415.75653076171875,
+          259.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          408.9745788574219,
+          0.0,
+          259.0
+        ],
+        [
+          0.0,
+          411.1712341308594,
+          259.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          416.9789123535156,
+          0.0,
+          259.0
+        ],
+        [
+          0.0,
+          417.99267578125,
+          259.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "normalized_world_to_camera": [
+      [
+        [
+          1.0,
+          6.440330616896972e-05,
+          -0.00015653649461455643,
+          -0.0821088242156204
+        ],
+        [
+          -6.441503501264378e-05,
+          1.0,
+          -7.49252867535688e-05,
+          -0.11436213476640807
+        ],
+        [
+          0.00015653166337870061,
+          7.493535667890683e-05,
+          1.0,
+          1.9814839137375173
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          -0.999552845954895,
+          0.003356855595484376,
+          0.02971016801893711,
+          0.13445037191032205
+        ],
+        [
+          0.029190372675657272,
+          -0.10552501678466797,
+          0.9939881563186646,
+          -0.13606765188354636
+        ],
+        [
+          0.0064718397334218025,
+          0.994411051273346,
+          0.10537976026535034,
+          1.920944419464719
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          -0.5882753133773804,
+          -0.6777425408363342,
+          0.44113126397132874,
+          0.23915851260693324
+        ],
+        [
+          0.6536034941673279,
+          -0.0772855281829834,
+          0.7528806328773499,
+          -0.13848383613710455
+        ],
+        [
+          -0.4761662483215332,
+          0.7312262058258057,
+          0.48844027519226074,
+          2.0369856128025794
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          0.6434928774833679,
+          0.5816874504089355,
+          -0.4975506067276001,
+          0.20217189431584
+        ],
+        [
+          -0.5884906053543091,
+          0.7916183471679688,
+          0.16437512636184692,
+          -0.06859947879163321
+        ],
+        [
+          0.48948514461517334,
+          0.1870296448469162,
+          0.8517183661460876,
+          2.0325401843821345
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          -0.9409999847412109,
+          0.3070407211780548,
+          -0.14228439331054688,
+          -0.06162827549818892
+        ],
+        [
+          -0.18268772959709167,
+          -0.10698914527893066,
+          0.9773322939872742,
+          -0.0670164831567561
+        ],
+        [
+          0.28485792875289917,
+          0.945663332939148,
+          0.15676939487457275,
+          1.7078880941711094
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "intrinsics_512": [
+      [
+        [
+          391.05926513671875,
+          0.0,
+          256.0
+        ],
+        [
+          0.0,
+          391.18634033203125,
+          256.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          402.13726806640625,
+          0.0,
+          256.0
+        ],
+        [
+          0.0,
+          404.2481994628906,
+          256.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          408.53887939453125,
+          0.0,
+          256.0
+        ],
+        [
+          0.0,
+          410.9407958984375,
+          256.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          404.2374267578125,
+          0.0,
+          256.0
+        ],
+        [
+          0.0,
+          406.40863037109375,
+          256.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          412.1490478515625,
+          0.0,
+          256.0
+        ],
+        [
+          0.0,
+          413.15106201171875,
+          256.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    ]
+  },
+  "hull_voxels": 49102,
+  "gaussian_count": 20000,
+  "loss_history": [
+    {
+      "step": 1,
+      "input_index": 1,
+      "loss": 0.0285511277616024
+    },
+    {
+      "step": 500,
+      "input_index": 5,
+      "loss": 0.02457631379365921
+    },
+    {
+      "step": 1000,
+      "input_index": 5,
+      "loss": 0.020383266732096672
+    },
+    {
+      "step": 1500,
+      "input_index": 5,
+      "loss": 0.018488582223653793
+    },
+    {
+      "step": 2000,
+      "input_index": 5,
+      "loss": 0.01719183474779129
+    },
+    {
+      "step": 2500,
+      "input_index": 5,
+      "loss": 0.016414247453212738
+    },
+    {
+      "step": 3000,
+      "input_index": 5,
+      "loss": 0.015885375440120697
+    }
+  ],
+  "output_file_sha256": {
+    "input_1_rgb512.png": "808d7b84a1d99f47a0440bdd41bd9b71d651e0a3d9786d56c47f4697c43431da",
+    "input_2_render.png": "86f45cc4050f0f36827cf174eda207de7fe863b069862c553d2acac22f23640a",
+    "input_3_rgb512.png": "d6ebe7670ff4052f2cebf83c7a4a893ee42c20bc9671718846a35d76358ddf25",
+    "input_5_rgb512.png": "dd0bbbc560af3f1d3f0dc299752aff7ddedcd2bb8f0354ce7bb752308a06aa66",
+    "input_4_render.png": "95efa279e6acf29bdb8bf925565fb51406fc73a26f4b0015e8bf1ee4b893d3e3",
+    "input_4_rgb512.png": "e502cb966e2690c63cdf2c8f07b1061fe5a8df239e32e1a38f77ff40588bb899",
+    "preview.splat": "c26566556f4be26ada9ee1f34793c16d7253620a00df88027cb30f4776c78a58",
+    "input_1_render.png": "ab84a3185b5350ef8961cf8617346414a56758353e27040900195b2b8a0b836e",
+    "depth_camera.npz": "80857cde0977690cafa2036ffb5c85860e41105f534ec7cbddc9d09e7de862f9",
+    "photo_4_mask.png": "7262793dd9717253abd7224fe1cdbc6c3807b122adf8a05a555f2b4fb858c1ef",
+    "checkpoint.pt": "c15e99643ea627330e4479d372d8a4e48afd37530f78c95b542ef1efa5309db7",
+    "input_2_rgb512.png": "727d6255a2af2ca59f961be1d0de8cb09336c5927f36226b1f993e433bbee757",
+    "photo_2_mask.png": "00185243eaf719c19d01936df562bb519334f6692e2ab2b0f7398b96dd785f3b",
+    "input_5_render.png": "d8cfb184b633dc189210c662f34f04a83ac5c559f9e20b249ab7c1d222884644",
+    "input_3_render.png": "38e26573f98e364a209b365a4f2dd36367d54eb72ebdeb61ce0dadb5bdf52635",
+    "photo_3_mask.png": "a8f33bd5c69a81a7c7d25aa036ca8ee91bf975a00f0c8892adff33d7e4966d35",
+    "initialization.npz": "819dd6639cc8c2d3f2f9476292a0134521c442c5e40e3438cad9957905cbfcd9",
+    "photo_5_mask.png": "c5df9d8432eb4547c75cd1601bb1b743ce5e5828f1b69c0506990191708d2c82",
+    "photo_1_mask.png": "77bc4b599eeab7de847696e8831fa88beeafa6f5e0f5ed382443d27dbd087899"
+  }
+}

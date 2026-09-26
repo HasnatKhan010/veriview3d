@@ -119,7 +119,7 @@ To calculate and inspect photo support on the downloaded point cloud, run `pytho
 
 ## Integrated capture and current quality result
 
-The [photo-only engineering baseline](./CAPTURE_RECONSTRUCTION.md) accepts a validated four/five-photo box package and produces a Gaussian asset through pinned SAM2 and VGGT, depth-bounded hull initialization and fixed training. Its actual four-photo T4 trial produced a checked 20,000-Gaussian rotatable asset without annotated masks, cameras or geometry during inference. Five-photo schema support is tested locally; a five-photo integrated GPU run remains untested.
+The [photo-only engineering baseline](./CAPTURE_RECONSTRUCTION.md) accepts a validated four/five-photo box package and produces a Gaussian asset through pinned SAM2 and VGGT, depth-bounded hull initialization and fixed training. Its actual four-photo T4 trial produced a checked 20,000-Gaussian rotatable asset without annotated masks, cameras or geometry during inference. A [five-photo integrated paperweight run](./FIVE_PHOTO_PAPERWEIGHT.md) now produced a verified asset and passed 19 artifact checks, but broken masks and missing body shape make it a visual-quality failure. Both four and five inputs are GPU-tested; final reconstruction quality remains open.
 
 The [eight reserved-view evaluation](./PHOTO_ONLY_RESERVED.md) scored that unchanged asset at **20.57 dB full-frame / 12.44 dB foreground PSNR / 0.843 IoU**, with explicit evaluation-only annotated input-center alignment. All eight pixel rescores passed. Warped faces and blurry fine hardware remain; the independent three-object phone-photo quality gate remains open.
 

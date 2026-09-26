@@ -1,0 +1,46 @@
+{
+  "status": "verified_saved_artifacts",
+  "quality_status": "unverified",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "gpu_report_sha256": "dca7d41eb56fc05ddb1ebdb4eaabbb40aeadc9b6748652b141c35f0c408ec581",
+  "files_checked": 19,
+  "hull_voxels": 49102,
+  "gaussian_count": 20000,
+  "training_input_fit": [
+    {
+      "input_index": 1,
+      "training_view_psnr_db": 29.097588769703453,
+      "training_view_silhouette_iou": 0.9584606835232009
+    },
+    {
+      "input_index": 2,
+      "training_view_psnr_db": 28.622329376969105,
+      "training_view_silhouette_iou": 0.9373088685015291
+    },
+    {
+      "input_index": 3,
+      "training_view_psnr_db": 30.146404038403453,
+      "training_view_silhouette_iou": 0.9424841015251281
+    },
+    {
+      "input_index": 4,
+      "training_view_psnr_db": 28.027032536383324,
+      "training_view_silhouette_iou": 0.7471853890417813
+    },
+    {
+      "input_index": 5,
+      "training_view_psnr_db": 27.059849344763652,
+      "training_view_silhouette_iou": 0.3595056796904257
+    }
+  ],
+  "splat_validation": {
+    "original_bytes_match_gpu_hash": true,
+    "local_reexport_byte_identical": false,
+    "canonical_centers_colors_rotations_exact": true,
+    "max_scale_float32_ulps": 1,
+    "scale_tolerance_ulps": 2,
+    "gpu_torch_version": "2.10.0+cu128",
+    "local_torch_version": "2.14.0+cpu"
+  },
+  "caveat": "Recomputed normalization/initialization with the same CPU helpers; not an independent algorithm audit. Input fit is not unseen-view quality."
+}
