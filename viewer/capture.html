@@ -52,6 +52,17 @@
     </section>
     <section class="card">
       <h2>Capture report</h2>
+      <h3>Plan your views</h3>
+      <p>Use the main camera at 1×, keep the whole object in frame and walk around it without moving it. Keep focus, exposure and distance steady. A matte, textured object is a better first capture than glass or polished metal.</p>
+      <ol>
+        <li>Choose a starting face and take the first photo.</li>
+        <li>Take another side, about a quarter turn around the object.</li>
+        <li>Take the opposite side, about a half turn from your starting position.</li>
+        <li>Take the remaining side, about three quarters around.</li>
+        <li>If adding a fifth photo, use a higher diagonal view that shows the top and a side.</li>
+      </ol>
+      <p id="capture-plan" aria-live="polite">Start with the first face of your stationary object.</p>
+      <p>This is a suggested capture plan. Photo count does not confirm camera angles, overlap or complete coverage. Wide gaps can make reconstruction difficult; keep shared object detail visible where possible.</p>
       <p id="summary">No photos yet.</p>
       <p id="next-step">Create a session to start.</p>
       <ul id="photos"></ul>
@@ -198,6 +209,14 @@
       exportReady = (photoCount === 4 || photoCount === 5) && report.photos.every(photo => !!photo.box);
       summary.textContent = `${report.photo_count}/5 photos · ${report.status.replaceAll("_", " ")}`;
       nextStep.textContent = report.next_step;
+      document.querySelector('#capture-plan').textContent = [
+        'Suggested next photo: choose your starting face.',
+        'Suggested next photo: another side, about a quarter turn from the start.',
+        'Suggested next photo: the opposite side, about a half turn from the start.',
+        'Suggested next photo: the remaining side, about three quarters from the start.',
+        'Optional fifth photo: a higher diagonal view showing the top and a side.',
+        'Five-photo budget reached. Review warnings and retake any unsuitable photo.'
+      ][Math.min(report.photo_count, 5)];
       photoList.replaceChildren();
       for (const [index, photo] of report.photos.entries()) {
         const item = document.createElement("li");
@@ -350,6 +369,7 @@
         remove.disabled = true;
         summary.textContent = "No photos yet.";
         nextStep.textContent = "Create a session to start.";
+        document.querySelector('#capture-plan').textContent = 'Start with the first face of your stationary object.';
         photoList.replaceChildren();
         message("Session and photos deleted.");
       } catch (error) { message(error.message, true); }

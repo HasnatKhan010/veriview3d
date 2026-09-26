@@ -10,6 +10,8 @@ Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research
 
 Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
 
+[The Antigravity review](./ANTIGRAVITY_REVIEW.md) records accepted improvements and corrects unsupported quality, award and physics claims. The capture page includes a suggested five-view plan; it does not measure camera angles or establish image overlap. Mask correction and independent real-phone validation remain required.
+
 The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
 
 The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support. University-specific submission documents must be adapted to the student's own department and supervisor.
