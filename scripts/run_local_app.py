@@ -70,6 +70,20 @@ static_files = {
     ),
 }
 
+INTRINSICS_BRANCHES = ('annotated_shared_init', 'estimated_shared_init', 'estimated_oracle_intrinsics')
+static_files['/experiments/navi-intrinsics/'] = (ROOT / 'viewer/navi_third_intrinsics.html', 'text/html; charset=utf-8')
+static_files['/experiments/navi-intrinsics/report.json'] = (ROOT / 'results/navi_third/intrinsics_evaluation_v1/report.json', 'application/json')
+for branch in INTRINSICS_BRANCHES:
+    for step in (500, 3000):
+        for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+            filename = f'r_{frame_id:03}.png'
+            static_files[f'/experiments/navi-intrinsics/images/{branch}/{step}/{filename}'] = (
+                ROOT / 'results/navi_third/intrinsics_evaluation_v1/display' / branch / f'step_{step:04}' / filename, 'image/png')
+for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+    filename = f'r_{frame_id:03}.png'
+    static_files[f'/experiments/navi-intrinsics/images/reference/{filename}'] = (
+        ROOT / 'results/navi_third/intrinsics_evaluation_v1/display/reference' / filename, 'image/png')
+
 THIRD_BRANCHES = ("annotated_shared_init", "estimated_shared_init", "estimated_own_init")
 SURFACE_BRANCHES = ("volume_average", "surface_average", "surface_visible")
 static_files["/experiments/navi-surface/"] = (ROOT / "viewer/navi_third_surface.html", "text/html; charset=utf-8")
