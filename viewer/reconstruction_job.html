@@ -8,6 +8,7 @@
 <p id="state" role="status">Loading job…</p><p id="message"></p><p id="updated"></p><p id="summary"></p><p id="remote"></p>
 <section id="result" hidden><a id="preview" class="button" target="_blank" rel="noopener">Inspect rotating 3D preview</a> <a id="download" class="button" download="veriview3d.splat">Download Gaussian asset</a><p>Inspect several directions for missing sides, duplicate parts, blur and floating fragments. This export is a Gaussian appearance asset, not an accurate printable mesh.</p></section>
 <button id="delete" hidden>Delete finished local job files</button>
+<button id="review" hidden>Inspect and correct masks</button>
 <p>Local deletion does not remove the private dataset or notebook in Kaggle. Deleting the capture session also leaves this job snapshot intact.</p>
 <script>
 const job=new URLSearchParams(location.search).get('job'),el=id=>document.getElementById(id);let timer=null;
@@ -18,16 +19,17 @@ async function load(){
     if(!response.ok)throw Error(data.error||'Job unavailable');
     el('state').textContent=data.state.replaceAll('_',' ');el('message').textContent=data.message||'Preparing frozen input package.';
     el('updated').textContent=`Last status update: ${new Date(data.updated_at).toLocaleString()} · ${data.photo_count} photos`;
-    el('summary').textContent=data.output_summary?`${data.output_summary.gaussian_count.toLocaleString()} Gaussians · ${data.output_summary.files_checked} verified artifacts · quality: unverified`:'';
+    el('summary').textContent=data.output_summary?(data.job_kind==='segmentation'?`${data.output_summary.mask_count} masks · quality: unverified`:`${data.output_summary.gaussian_count.toLocaleString()} Gaussians · ${data.output_summary.files_checked} verified artifacts · quality: unverified`):'';
     if(data.kernel_ref&&/^[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(data.kernel_ref)){
       const a=document.createElement('a');a.href='https://www.kaggle.com/code/'+data.kernel_ref;a.target='_blank';a.rel='noopener';a.textContent='Open your private Kaggle notebook';el('remote').replaceChildren(a);
     }
-    const ready=data.state==='verified';el('result').hidden=!ready;
-    if(ready){el('preview').href=`/api/reconstructions/${job}/preview`;el('download').href=`/api/reconstructions/${job}/asset.splat`;}
+    const ready=data.state==='verified';el('result').hidden=!ready||data.job_kind==='segmentation';el('review').hidden=!ready;
+    if(ready&&data.job_kind!=='segmentation'){el('preview').href=`/api/reconstructions/${job}/preview`;el('download').href=`/api/reconstructions/${job}/asset.splat`;}
     const terminal=['verified','failed','submission_unknown'].includes(data.state);el('delete').hidden=!terminal;
     if(!terminal)timer=setTimeout(load,5000);
-  }catch(error){el('state').textContent=error.message;el('result').hidden=true;}
+  }catch(error){el('state').textContent=error.message;el('result').hidden=true;el('review').hidden=true;}
 }
+el('review').onclick=async()=>{el('review').disabled=true;try{const r=await fetch('/api/mask-reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_id:job})}),d=await r.json();if(!r.ok)throw Error(d.error);location.href='/mask-review/?review='+d.review_id}catch(e){el('message').textContent=e.message;el('review').disabled=false}};
 el('delete').addEventListener('click',async()=>{
   el('delete').disabled=true;
   try{const r=await fetch(`/api/reconstructions/${job}`,{method:'DELETE'}),d=await r.json();if(!r.ok)throw Error(d.error);

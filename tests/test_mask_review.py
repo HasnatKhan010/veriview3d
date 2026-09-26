@@ -9,6 +9,8 @@ import pytest
 
 from veriview3d.mask_review import MaskReviews, checked_mask
 from veriview3d.capture_input import capture_manifest_hash
+from veriview3d.approved_masks import load_approved_masks
+from veriview3d.reconstruction_jobs import ReconstructionJobs
 from test_capture_reconstruction import capture_zip
 
 
@@ -59,3 +61,31 @@ def test_bad_masks_and_source_hashes_are_rejected(tmp_path):
         with pytest.raises(ValueError):reviews.directory(invalid)
     rid=record['review_id'];(reviews.directory(rid)/'mask_1_v1.png').write_bytes(b'changed')
     with pytest.raises(ValueError,match='checksum'):reviews.approve(rid,1,1)
+
+
+def test_approved_job_snapshots_do_not_follow_later_edits(tmp_path):
+    reviews,record,_,_=prepared(tmp_path);rid=record['review_id']
+    jobs=ReconstructionJobs(tmp_path/'jobs')
+    with pytest.raises(ValueError,match='every mask'):jobs.create(None,None,{},True,review=(reviews,rid))
+    for i in range(1,5):reviews.approve(rid,i,1)
+    job=jobs.create(None,None,{},True,review=(reviews,rid));directory=jobs.directory(job['job_id'])
+    frozen=(directory/'approved-masks.zip').read_bytes()
+    revised=np.full((80,64),255,dtype=np.uint8);revised[10:20,10:20]=0
+    reviews.save(rid,1,1,png(revised))
+    assert (directory/'approved-masks.zip').read_bytes()==frozen
+    with zipfile.ZipFile(directory/'capture.zip') as archive:manifest=json.loads(archive.read('capture_manifest.json'))
+    protocol=json.loads((directory/'protocol.json').read_text())
+    approved,masks=load_approved_masks(directory/'approved-masks.zip',manifest,protocol['input_manifest_sha256'],protocol['approved_masks_manifest_sha256'])
+    assert approved['photos'][0]['revision']==1 and masks[0].all()
+    with pytest.raises(ValueError,match='manifest hash'):load_approved_masks(directory/'approved-masks.zip',manifest,protocol['input_manifest_sha256'],'0'*64)
+    with pytest.raises(ValueError,match='this capture'):load_approved_masks(directory/'approved-masks.zip',manifest,'0'*64,protocol['approved_masks_manifest_sha256'])
+
+
+def test_empty_predicted_mask_can_be_repaired_but_not_approved(tmp_path):
+    reviews,record,_,_=prepared(tmp_path);rid=record['review_id'];path=reviews.directory(rid)
+    empty=png(np.zeros((80,64),dtype=np.uint8));(path/'mask_1_v1.png').write_bytes(empty)
+    record['photos'][0]['mask_sha256']=hashlib.sha256(empty).hexdigest();(path/'review.json').write_text(json.dumps(record))
+    with pytest.raises(ValueError,match='foreground'):reviews.approve(rid,1,1)
+    pixels=np.zeros((80,64),dtype=np.uint8);pixels[20:40,20:40]=255
+    reviews.save(rid,1,1,png(pixels));reviews.approve(rid,1,2)
+    assert reviews.read(rid)['photos'][0]['approved_revision']==2

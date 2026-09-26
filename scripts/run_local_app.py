@@ -450,6 +450,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, jobs.public(job_id))
                 if record["state"] != "verified":
                     return self._json(409, {"error": "A verified saved artifact is required"})
+                if record.get('job_kind') == 'segmentation':
+                    return self._json(409, {'error': 'This job produced masks; inspect and approve them before reconstruction'})
                 directory = jobs.directory(job_id)
                 if action == "preview":
                     if not static_files['/viewer/splat/main.js'][0].is_file():
@@ -550,9 +552,13 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "-1"))
                 if not 0 < length <= 4096: raise ValueError("Invalid reconstruction request size")
                 payload = json.loads(self.rfile.read(length))
-                if not isinstance(payload,dict) or set(payload)!={"session_id","cloud_consent"}: raise ValueError("Unexpected reconstruction request fields")
+                if not isinstance(payload,dict) or set(payload) not in ({'session_id','cloud_consent'}, {'session_id','cloud_consent','job_kind'}, {'review_id','cloud_consent'}): raise ValueError('Unexpected capture job request fields')
                 protocol = json.loads((ROOT / "benchmarks/capture_reconstruction_v1.json").read_text(encoding="utf-8"))
-                record = jobs.create(store,payload["session_id"],protocol,payload["cloud_consent"])
+                if 'review_id' in payload:
+                    record = jobs.create(None, None, protocol, payload['cloud_consent'], review=(mask_reviews,payload['review_id']))
+                else:
+                    if payload.get('job_kind','segmentation')!='segmentation':raise ValueError('Inspect and approve masks before application reconstruction')
+                    record = jobs.create(store,payload['session_id'],protocol,payload['cloud_consent'],job_kind='segmentation')
                 try: launch_reconstruction(record)
                 except Exception:
                     jobs.update(record["job_id"],state="failed",message="Cloud worker could not be started.")

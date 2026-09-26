@@ -21,7 +21,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def checked_mask(data, size):
+def checked_mask(data, size, allow_empty=False):
     if not data or len(data) > 15 * 1024 * 1024:
         raise ValueError('Mask must be a nonempty PNG of at most 15 MB')
     with Image.open(BytesIO(data)) as image:
@@ -32,7 +32,7 @@ def checked_mask(data, size):
             if not (np.array_equal(pixels[..., 0], pixels[..., 1]) and np.array_equal(pixels[..., 0], pixels[..., 2])) or (pixels.shape[-1] == 4 and not np.all(pixels[..., 3] == 255)):
                 raise ValueError('Mask channels must be equal and opaque')
             pixels = pixels[..., 0]
-    if not np.isin(pixels, (0, 255)).all() or not np.any(pixels):
+    if not np.isin(pixels, (0, 255)).all() or (not allow_empty and not np.any(pixels)):
         raise ValueError('Mask must be binary 0/255 and contain foreground')
     return pixels
 
@@ -74,7 +74,7 @@ class MaskReviews:
                 data = (output / name).read_bytes()
                 if sha(data) != report['output_file_sha256'][name]:
                     raise ValueError('Source mask hash differs')
-                checked_mask(data, (photo['width'], photo['height']))
+                checked_mask(data, (photo['width'], photo['height']), allow_empty=True)
                 (path / f'mask_{index}_v1.png').write_bytes(data)
                 rows.append({'index': index, 'width': photo['width'], 'height': photo['height'],
                              'photo_sha256': photo['photo_sha256'], 'revision': 1, 'mask_sha256': sha(data),
@@ -137,7 +137,7 @@ class MaskReviews:
             row = self.row(record, index)
             if isinstance(revision, bool) or revision != row['revision']:
                 raise ValueError('Approval refers to an old mask revision')
-            self.image(review_id, index, 'mask')
+            checked_mask(self.image(review_id, index, 'mask'), (row['width'], row['height']))
             row['approved_revision'] = revision
             atomic_json(path / 'review.json', record)
             return record

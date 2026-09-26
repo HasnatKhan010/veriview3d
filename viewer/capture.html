@@ -86,7 +86,7 @@
       <p>This experimental reconstruction sends a saved copy of these photos and boxes to your private Kaggle account. The result may contain blur, holes or guessed surfaces. It is a rotatable Gaussian preview, not a verified editable mesh.</p>
       <label><input id="cloud-consent" type="checkbox"> Send these photos and boxes to my private Kaggle dataset and notebook.</label>
       <p id="cloud-status" role="status">Checking the cloud worker…</p>
-      <button id="reconstruct" type="button" disabled>Start 3D reconstruction</button>
+      <button id="reconstruct" type="button" disabled>Generate masks for review</button>
       <p id="job-link"></p>
       <p>Reconstruction keeps its own photo snapshot. Deleting the capture session does not delete job copies or private Kaggle data. The result page lets you delete finished local job files; remote copies must be removed in Kaggle.</p>
     </section>
@@ -397,9 +397,9 @@
       if (reconstruct.disabled) return;
       setBusy(true);
       try {
-        const job = await api('/api/reconstructions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session_id:sessionId,cloud_consent:cloudConsent.checked})});
+        const job = await api('/api/reconstructions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session_id:sessionId,cloud_consent:cloudConsent.checked,job_kind:'segmentation'})});
         localStorage.setItem('veriview3d-last-job',job.job_id); displayJob(job.job_id);
-        message('Reconstruction job saved and started. Open its status page to inspect progress.');
+        message('Segmentation job started. Open its status page, then inspect and approve every mask before 3D reconstruction.');
       } catch(error) { message(error.message,true); }
       finally { setBusy(false); }
     });
