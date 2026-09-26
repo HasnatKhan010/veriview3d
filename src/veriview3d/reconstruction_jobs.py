@@ -37,7 +37,9 @@ class ReconstructionJobs:
         with _lock:
             for p in self.root.iterdir():
                 if p.is_dir() and not p.is_symlink() and ID.fullmatch(p.name):
-                    if self.read(p.name)['state'] in ACTIVE:raise ValueError('Another reconstruction is active; wait for its result')
+                    state=self.read(p.name)['state']
+                    if state=='submission_unknown':raise ValueError('A previous submission is unconfirmed; resolve its Kaggle status before starting another job')
+                    if state in ACTIVE:raise ValueError('Another reconstruction is active; wait for its result')
             job_id=uuid4().hex;p=self.root/job_id;p.mkdir(mode=0o700)
             try:
                 capture=p/'capture.zip';build_foreground_package(store,session_id,capture)

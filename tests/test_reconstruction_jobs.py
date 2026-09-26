@@ -62,6 +62,16 @@ def test_simultaneous_requests_create_only_one_active_snapshot(tmp_path):
     assert len(list(jobs.root.iterdir())) == 1
 
 
+def test_unconfirmed_submission_blocks_duplicate_cloud_work(tmp_path):
+    store, sid = session(tmp_path)
+    jobs = ReconstructionJobs(tmp_path / 'jobs')
+    record = jobs.create(store, sid, {}, True)
+    jobs.update(record['job_id'], state='submission_unknown')
+    with pytest.raises(ValueError, match='unconfirmed'):
+        jobs.create(store, sid, {}, True)
+    assert len(list(jobs.root.iterdir())) == 1
+
+
 def test_job_paths_and_public_fields_do_not_expose_local_records(tmp_path):
     store, sid = session(tmp_path)
     jobs = ReconstructionJobs(tmp_path / 'jobs')
