@@ -79,3 +79,32 @@ def test_empty_hull_is_failure_and_valid_sampling_is_repeatable():
     assert a[2] == b[2] == 1000
     np.testing.assert_array_equal(a[0], b[0])
     np.testing.assert_array_equal(a[1], b[1])
+
+
+def test_generated_gpu_runner_matches_tested_sources():
+    from pathlib import Path
+    import importlib.util
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('capture_builder', root / 'scripts/build_capture_reconstruction_runner.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.build() == (root / 'kaggle/capture_reconstruction/run.py').read_text(encoding='utf-8')
+
+
+def test_splat_export_encodes_scales_opacity_and_normalized_wxyz(tmp_path):
+    torch = pytest.importorskip('torch')
+    from veriview3d.capture_reconstruction import export_capture_splat
+    saved = {'means': torch.tensor([[1., 2., 3.], [4., 5., 6.]]),
+             'quats': torch.tensor([[2., 0., 0., 0.], [0., 2., 0., 0.]]),
+             'log_scales': torch.log(torch.tensor([[.1, .2, .3], [.4, .5, .6]])),
+             'opacity_logits': torch.logit(torch.tensor([.25, .75])),
+             'color_logits': torch.logit(torch.tensor([[.2, .4, .6], [.8, .6, .4]]))}
+    path = tmp_path / 'test.splat'
+    export_capture_splat(saved, path)
+    dtype = np.dtype([('xyz', '<f4', (3,)), ('scale', '<f4', (3,)), ('rgba', 'u1', (4,)), ('quat', 'u1', (4,))])
+    data = np.fromfile(path, dtype=dtype)
+    assert path.stat().st_size == 64
+    np.testing.assert_array_equal(data['xyz'], [[4, 5, 6], [1, 2, 3]])
+    np.testing.assert_allclose(data['scale'][0], [.4, .5, .6], rtol=1e-6)
+    np.testing.assert_array_equal(data['rgba'][:, 3], [191, 64])
+    np.testing.assert_array_equal(data['quat'], [[128, 255, 128, 128], [255, 128, 128, 128]])
