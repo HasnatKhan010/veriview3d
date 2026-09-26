@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "manifest_sha256": "e7754b130c03dd9763362251de7d15aaf5e068e1097b7d5503e336615e8bf324",
+  "protocol_sha256": "c6a3fb94d27ccca85ce8126cf05ff4c25f940ae74a9027bc802c580349d567c1",
+  "checkpoint_sha256": "3dc383ca0614fbfe9d4ee46da4cce4facb8d92a92d4274694aa0165f1985d0b7",
+  "checkpoint_modified": false,
+  "training_performed": false,
+  "reserved_rgb_masks_packaged": false,
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "alignment": {
+    "scale": 1.9248143939146838,
+    "row_rotation": [
+      [
+        -0.856966755724724,
+        -0.0413065576346426,
+        -0.513713682783531
+      ],
+      [
+        0.2534985803597657,
+        -0.9016491494464921,
+        -0.3503816220323256
+      ],
+      [
+        -0.4487164464761966,
+        -0.4304910911956207,
+        0.7831545001230473
+      ]
+    ],
+    "source_mean": [
+      0.13665386687007075,
+      -0.5332603648708065,
+      -0.4934885845566147
+    ],
+    "target_mean": [
+      -0.1421692070992308,
+      1.357775458510157,
+      -0.47941543489405736
+    ],
+    "input_center_rms": 0.07178692992613428,
+    "fit_input_ids": [
+      0,
+      10,
+      5,
+      4
+    ],
+    "heldout_used_for_fit": false
+  },
+  "output_file_sha256": {
+    "renders/r_017.png": "bf20719f5fb50f7e9e8929973b579e4bbd608396ed0bfe7aab8a913ef4f70082",
+    "renders/r_020.png": "b3dfcf99516e68f45b50789a0e2e82347a38e96eb83e19ba3e9dc0b8f9619fc4",
+    "renders/r_018.png": "a08e9a753c6e3ca9705d27bb0830fbb630baf0012da2e9d64516adc490dc1342",
+    "renders/r_001.png": "1d80b7ee4c05c4b95e8ab279b1b4165b86fea8ed0a97e3b3c12b966dbf4f3177",
+    "renders/r_007.png": "890b3fe0d469b649841f8fbc2220d1513775598f18096ecbfbb1e27f06772457",
+    "renders/r_023.png": "4b4f7ff82ded12ce7a6347bf28137efd5fe73a0c9d3ad314c764b76faa05db21",
+    "renders/r_013.png": "18c6361ccf551bcb970da9fc5aa04c357e7fc0fabaf7fe88eb419332456c89e5",
+    "renders/r_019.png": "a1c3ac1b880aacdbcddc0ad78458fba34ddfe9246b1eea7d1e968c7401ecb0e8"
+  },
+  "gpu": "Tesla T4",
+  "torch_version": "2.10.0+cu128",
+  "gsplat_version": "1.3.0",
+  "seconds": 1273.035
+}

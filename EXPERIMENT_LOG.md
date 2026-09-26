@@ -323,3 +323,7 @@ python scripts/evaluate_visual_hull.py --input-resolution 518 --estimated-camera
 ## 26 September 2026: input intrinsics appearance diagnostic
 
 Frozen three-arm, same initialization and estimated poses: annotated intrinsic matrices recovered +0.49381 dB full-frame and +2.57349 dB foreground PSNR, with all eight foreground/IoU views improving. SSIM worsened in seven of eight and the annotated control still leads. All 48 render hashes and independent pixel rescores passed; actual browser loaded all 48 selections. Explicit oracle assistance and already studied development object; no phone-only improvement or final quality pass. See `NAVI_THIRD_INTRINSICS.md`.
+
+## 26 September 2026: photo-only reserved-view audit
+
+Unchanged integrated checkpoint rendered at all eight reserved cameras after a single Sim(3) fit only to four annotated input centers. No heldout RGB/masks on GPU, no retraining, no parameter changes. All eight render hashes and independent pixel rescores passed. Means: 20.57340 full-frame PSNR, 12.43879 foreground PSNR, 0.89648 SSIM, 0.84331 IoU. Actual browser loaded all eight comparisons. The ~31 dB training fits do not transfer to fine unseen hardware or shape; explicit annotated evaluation assistance and quality gate remains open. See `PHOTO_ONLY_RESERVED.md`.
