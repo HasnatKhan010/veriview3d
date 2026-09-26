@@ -135,6 +135,9 @@ class MaskReviews:
             if isinstance(revision, bool) or revision != row['revision']:
                 raise ValueError('Mask changed since this editor opened; reload it')
             pixels = checked_mask(data, (row['width'], row['height']))
+            current = checked_mask(self.image(review_id, index, 'mask'), (row['width'], row['height']), allow_empty=True)
+            if np.array_equal(pixels, current):
+                return record
             canonical = BytesIO()
             Image.fromarray(pixels).save(canonical, format='PNG')
             data = canonical.getvalue()

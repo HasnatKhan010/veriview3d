@@ -98,3 +98,14 @@ def test_hole_preview_fills_enclosed_regions_but_not_border_background():
     assert not candidate[:10].any()
     assert np.array_equal(checked_mask(data,(64,80)),pixels)
     # This also fills a real handle opening: preview is explicitly not automatic approval.
+
+
+def test_unchanged_pixels_preserve_approval_even_with_different_png_encoding(tmp_path):
+    reviews,record,_,_=prepared(tmp_path);rid=record['review_id']
+    reviews.approve(rid,1,1)
+    # Browser canvases export opaque RGBA; equivalent pixels must not invalidate approval.
+    unchanged=reviews.save(rid,1,1,png(np.full((80,64,4),255,dtype=np.uint8)))
+    assert unchanged['photos'][0]['revision']==1
+    assert unchanged['photos'][0]['approved_revision']==1
+    assert not (reviews.directory(rid)/'mask_1_v2.png').exists()
+    with pytest.raises(ValueError,match='changed'):reviews.save(rid,1,2,png(np.full((80,64),255,dtype=np.uint8)))
