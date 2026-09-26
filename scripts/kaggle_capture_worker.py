@@ -19,6 +19,22 @@ def submitted_ref(result, owner):
         raise RuntimeError('Submitted kernel identity could not be verified')
     return ref
 
+def resolve_submitted_ref(api,result,owner,requested):
+    try:
+        candidate=submitted_ref(result,owner)
+        if candidate.lower()==requested.lower():return candidate
+    except RuntimeError:
+        pass
+    # A listing is authoritative for identity only; monitor_existing separately
+    # verifies exact submitted source, privacy and GPU configuration.
+    for attempt in range(5):
+        rows=api.kernels_list(mine=True,search=requested.split('/')[1]) or []
+        matches=[row.ref for row in rows if row is not None and row.ref.lower()==requested.lower()]
+        if len(matches)==1:return submitted_ref(type('Identity',(),{'ref':matches[0],'url':None})(),owner)
+        if len(matches)>1:raise RuntimeError('Submitted notebook identity is ambiguous')
+        if attempt<4:time.sleep(2)
+    raise RuntimeError('Submitted notebook was not found in the account listing; do not resubmit')
+
 def run(job_root,job_id,owner,validation_python):
     if not re.fullmatch(r'[A-Za-z0-9_-]{3,50}',owner):raise ValueError('Invalid Kaggle owner')
     jobs=ReconstructionJobs(job_root);directory=jobs.directory(job_id);record=jobs.read(job_id)
@@ -51,7 +67,7 @@ def run(job_root,job_id,owner,validation_python):
         attempted_submission=True
         result=api.kernels_push(str(kernel))
         if result.error:raise RuntimeError('Kernel submission rejected')
-        ref=submitted_ref(result,owner)
+        ref=resolve_submitted_ref(api,result,owner,requested)
         jobs.update(job_id,state='submitted',message='Private GPU notebook submitted.',kernel_ref=ref,kernel_version=result.version_number)
         monitor_existing(api,jobs,job_id,directory,ref,source,validation_python)
     except Exception as error:

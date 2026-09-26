@@ -83,6 +83,15 @@ def test_sdk_kernel_identity_uses_verified_url_when_ref_is_absent():
     for url in ('https://evil.example/code/testowner/capture-run','https://www.kaggle.com/code/otherowner/capture-run','https://www.kaggle.com/code/testowner/../../private'):
         with pytest.raises(RuntimeError):
             worker.submitted_ref(SimpleNamespace(ref=None,url=url),'testowner')
+    class AccountListing:
+        def kernels_list(self,**kwargs):
+            assert kwargs=={'mine':True,'search':'capture-run'}
+            return [SimpleNamespace(ref='otherowner/capture-run'),SimpleNamespace(ref='testowner/capture-run')]
+    assert worker.resolve_submitted_ref(AccountListing(),SimpleNamespace(ref='',url=''), 'testowner','testowner/capture-run')=='testowner/capture-run'
+    class AmbiguousListing:
+        def kernels_list(self,**kwargs):return [SimpleNamespace(ref='testowner/capture-run')]*2
+    with pytest.raises(RuntimeError,match='ambiguous'):
+        worker.resolve_submitted_ref(AmbiguousListing(),SimpleNamespace(ref='',url=''), 'testowner','testowner/capture-run')
 
 
 def test_recovery_is_limited_to_uncertain_submission(tmp_path):
