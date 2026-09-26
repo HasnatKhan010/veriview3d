@@ -14,28 +14,29 @@ from veriview3d.capture_initialization import (initialize_capture_hull, normaliz
                                               project_capture_points, unproject_capture_depth)
 
 
-def capture_zip(path, leaked=False, corrupt=False):
+def capture_zip(path, leaked=False, corrupt=False, count=4):
     stream = BytesIO()
     Image.new("RGB", (64, 80), "orange").save(stream, format="PNG")
     photo = stream.getvalue()
     rows = [{"file": f"photo_{i}.png", "photo_sha256": hashlib.sha256(photo).hexdigest(),
              "width": 64, "height": 80, "box_normalized": [0.1, 0.2, 0.9, 0.8],
-             "box_xyxy": [6.3, 15.8, 56.7, 63.2]} for i in range(1, 5)]
+             "box_xyxy": [6.3, 15.8, 56.7, 63.2]} for i in range(1, count + 1)]
     manifest = {"schema": "veriview3d.capture_foreground.v1", "prompt_mode": "box", "photos": rows,
                 "reference_masks_packaged": False, "cameras_packaged": False, "heldout_images_packaged": False}
     if leaked:
         rows[0]["camera"] = np.eye(4).tolist()
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr("capture_manifest.json", json.dumps(manifest))
-        for index in range(1, 5):
+        for index in range(1, count + 1):
             archive.writestr(f"photo_{index}.png", b"changed" if corrupt and index == 1 else photo)
 
 
-def test_capture_loader_accepts_only_frozen_photo_box_contract(tmp_path):
+@pytest.mark.parametrize('count', [4, 5])
+def test_capture_loader_accepts_only_frozen_photo_box_contract(tmp_path, count):
     package = tmp_path / "input.zip"
-    capture_zip(package)
+    capture_zip(package, count=count)
     manifest, images = load_capture(package)
-    assert len(manifest["photos"]) == len(images) == 4
+    assert len(manifest["photos"]) == len(images) == count
     assert images[0].shape == (80, 64, 3)
     capture_zip(package, leaked=True)
     with pytest.raises(ValueError, match="metadata"):
@@ -45,10 +46,13 @@ def test_capture_loader_accepts_only_frozen_photo_box_contract(tmp_path):
         load_capture(package)
 
 
-def test_depth_unprojection_and_normalization_preserve_camera_pixels():
+@pytest.mark.parametrize('angle', [0, 0.8, -1.4])
+def test_depth_unprojection_and_normalization_preserve_camera_pixels(angle):
     y, x = np.meshgrid(np.arange(12), np.arange(12), indexing="ij")
     depth = (2 + 0.01 * x + 0.04 * y)[None]
     views = np.array([[[1., 0., 0., 0.3], [0., 1., 0., -0.2], [0., 0., 1., 0.4]]])
+    c, s = np.cos(angle), np.sin(angle)
+    views[0, :3, :3] = [[c, 0, s], [0, 1, 0], [-s, 0, c]]
     k = np.array([[[14., 0., 6.], [0., 13., 6.], [0., 0., 1.]]])
     points = unproject_capture_depth(depth, views, k)
     px, py, valid = project_capture_points(points.reshape(-1, 3), views[0], k[0], 12)
