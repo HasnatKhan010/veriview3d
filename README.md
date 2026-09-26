@@ -112,3 +112,7 @@ For the **less blurry shape preview** produced from the same four source views, 
 To compare a **sharper but spikier Gaussian** variant, open `http://127.0.0.1:8000/demo/rhino-densified` after exporting the private density-trial checkpoint to `results/navi_rhino/densify_kaggle/rhino_densified.splat`. It improves foreground edge contrast but lowers held-out full-frame PSNR and SSIM. The estimated-camera view remains the crucial unsolved phone-workflow case; the crisp mesh does not validate those estimated cameras.
 
 To calculate and inspect photo support on the downloaded point cloud, run `python scripts/build_evidence_map.py` after the four-view trial data is present, then reload the viewer and select **Show photo support**. This colors predicted points by the number of input views where they project inside the object mask without another sampled point blocking them. Most current Lego points come from the same four photos, so high support is expected and is **not** proof of complete or accurate 3D geometry. The script and report live in `results/evidence_map/` locally and are not uploaded to GitHub.
+
+## Integrated photo-only baseline
+
+[Capture reconstruction](./CAPTURE_RECONSTRUCTION.md) connects the private photo-and-box export to pinned SAM2, VGGT camera/depth inference, input-only hull initialization and Gaussian training. Its GPU trial is pending verification. It has no annotated-camera initialization during inference and no measured real-phone quality pass.
