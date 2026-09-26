@@ -1,0 +1,11 @@
+{
+  "kernel_ref": "hasnatkhan010/veriview3d-paperweight-five-photo-trial",
+  "kernel_version": 1,
+  "remote_private_verified": true,
+  "remote_gpu_enabled_verified": true,
+  "remote_code_matches_submitted": true,
+  "runner_normalized_text_sha256": "1cf792d171036ac3f9cb297fafe0eab0ddf71ecca7974b313b3577df01865456",
+  "protocol_normalized_text_sha256": "babefba21a353ea3183bd02619ad5220ba8e4bb0155f04c070e0ef1c784c26eb",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "code_commit": "5aa20427dd69f2f1d0f682917cabd78fd6d15742"
+}

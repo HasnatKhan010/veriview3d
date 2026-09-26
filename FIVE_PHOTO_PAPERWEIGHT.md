@@ -12,7 +12,7 @@ The generic runner and artifact validator now accept an explicit protocol. Their
 
 ## Status
 
-Five-photo package validation passed locally. GPU submission and output verification are pending. No successful model or unseen-view quality is claimed. A failed hull or GPU run will be recorded as a failure without automatic substitution.
+Five-photo package validation passed locally. Private dataset and private GPU-enabled notebook have been verified remotely. Submitted notebook source exactly matches the local normalized source. Kernel `hasnatkhan010/veriview3d-paperweight-five-photo-trial` version 1 is submitted; output verification is pending. No successful model or unseen-view quality is claimed. A failed hull or GPU run will be recorded as a failure without automatic substitution.
 
 On success, all 19 artifacts must match their GPU hashes. Camera normalization, predicted depth initialization and checkpoint-to-splat export must be verified locally, followed by real browser rendering and rotation. Training image agreement is not unseen-view quality.
 
