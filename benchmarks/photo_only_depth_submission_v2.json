@@ -6,5 +6,9 @@
   "manifest_sha256": "140b6fdc65fac464ae70e1173d4d1f096d007eb0b3e64567255e01d971356967",
   "protocol_sha256": "1107f4def5093dabcbd840e01efefe0d039b6316e18b9af6b3250b584f5d10a8",
   "submitted_runner_sha256": "094a342e7dc87fadb977626eaec5595529f39bf1ce06d881e9e73819d4b0d28a",
-  "slug_resolution": "Kaggle created the slug from the distinct kernel title; use the authoritative returned URL. Metadata aligned locally without another submission."
+  "slug_resolution": "Kaggle created the slug from the distinct kernel title; use the authoritative returned URL. Metadata aligned locally without another submission.",
+  "remote_private_verified": true,
+  "remote_gpu_verified": true,
+  "remote_runner_normalized_sha256": "094a342e7dc87fadb977626eaec5595529f39bf1ce06d881e9e73819d4b0d28a",
+  "remote_code_matches_local": true
 }
