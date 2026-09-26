@@ -19,3 +19,8 @@ On success, all 19 artifacts must match their GPU hashes. Camera normalization, 
 The unchanged runner's initialization-stage GPU memory high-water mark inherits the previous camera stage. It is not a measurement of CPU initialization memory. The original report remains unchanged.
 
 The independent real-phone three-object gate and human quality assessments remain outstanding.
+
+
+## CI correction after submission
+
+Initial CI failed because the new rejection test imported PyTorch before checking the manifest, although the lightweight CI environment intentionally omits PyTorch. Local orchestration now validates the input contract before importing PyTorch or creating Kaggle temporary directories. The default generated runner is regenerated. The already submitted five-photo version 1 runner remains a frozen snapshot of commit 5aa2042; its remote/local submitted-code hash verification remains valid. No model, input, loss or inference-setting change and no GPU resubmission were made.

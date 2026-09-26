@@ -60,13 +60,8 @@ def export_capture_splat(saved, path):
 
 
 def run_capture_reconstruction(path, output, spec):
-    import torch
-    os.environ['MAX_JOBS'] = '1'
-    os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    temp = Path('/kaggle/temp/veriview3d_photo_only')
-    temp.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     report = {'status': 'running', 'stage': 'input', 'quality_status': 'unverified',
               'oracle_masks_or_cameras_used': False, 'heldout_photos_masks_cameras_used': False,
@@ -94,6 +89,11 @@ def run_capture_reconstruction(path, output, spec):
         if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
             raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
+        import torch
+        os.environ['MAX_JOBS'] = '1'
+        os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
+        temp = Path('/kaggle/temp/veriview3d_photo_only')
+        temp.mkdir(parents=True, exist_ok=True)
         if not torch.cuda.is_available():
             raise RuntimeError('CUDA GPU required')
         report.update(gpu=torch.cuda.get_device_name(0), torch_version=torch.__version__)
