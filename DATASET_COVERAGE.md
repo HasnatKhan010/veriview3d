@@ -22,3 +22,8 @@ The evaluation set is deliberately varied in **appearance, geometry and capture 
 3. Once the public benchmark is stable, photograph ordinary student-owned rigid objects with consent and varied phones. Test capture instructions, overlap checks, camera calibration and full end-to-end reconstruction without annotated camera poses. This final gate is necessary for the user-facing claim.
 
 Source photos, derived meshes, splats, weights and dataset packages remain in ignored local/private storage. [THIRD_PARTY.md](./THIRD_PARTY.md) records source and redistribution checks. The combined local cross-check `python scripts/compare_synthetic_fifth_evidence.py` verifies that the four/five-view overlap reports and prior held-out oracle-hull report use identical frozen scene IDs; it cannot make a camera-transfer claim.
+
+
+### Five-photo integration update, 26 September
+
+The already studied NAVI flower paperweight was run through the full RGB/manual-box SAM2/VGGT/Gaussian pipeline with five photos. All 19 saved artifacts passed local consistency checks and the actual model rotates in the browser. Broken predicted masks and a fragmented, incomplete body make this a visual-quality failure. It supplies five-input functionality evidence, not a new-object final test, paired five-photo benefit or unseen-view appearance score. See FIVE_PHOTO_PAPERWEIGHT.md.
