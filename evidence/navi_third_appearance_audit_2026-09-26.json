@@ -1,0 +1,41 @@
+{
+  "status": "pass",
+  "scope": "Third NAVI appearance split, checkpoints, shared initialization, all metric means and paired contrasts; independent PIL/NumPy PSNR, foreground PSNR and alpha IoU over 48 saved renders; SSIM arithmetic only.",
+  "limitations": "No GPU retraining, no independent camera estimation, no proof of absence of historical data leakage, no physical phone capture or generalization claim. A false flag in a run report is a recorded assertion, not a forensic proof.",
+  "code_commit": "59d450f7a159db712ef9cbec6b55149a8b50c36e",
+  "auditor_sha256": "02c2488ceb9eb1d9fabeb1b9ec08fd71e9d1e5a7b0778bf43073cf68c88b5f9a",
+  "report_sha256": {
+    "results/navi_third/appearance_evaluation_v1/report.json": "198dc51f1d8edd11be2b8790e949661b7b202a2e051c62c1086a9cbf8b9c4dda",
+    "benchmarks/navi_third_appearance_v1.json": "2b8006e2e479eb297be6ecf05775b93837f422b7ef2cbf71d47719e9b787774f",
+    "results/navi_third/appearance_gpu_v1/navi_third_appearance_report.json": "0c65da293962fdfb83b8dcfb152a423d53f6164e57263be5f3ea11e36bc4ecf3"
+  },
+  "verified_means": {
+    "third/annotated_shared_init/500/psnr_db": 21.4117,
+    "third/annotated_shared_init/500/foreground_psnr_db": 16.49215,
+    "third/annotated_shared_init/500/ssim": 0.90505,
+    "third/annotated_shared_init/500/silhouette_iou": 0.902,
+    "third/annotated_shared_init/3000/psnr_db": 21.33685,
+    "third/annotated_shared_init/3000/foreground_psnr_db": 16.37155,
+    "third/annotated_shared_init/3000/ssim": 0.90034,
+    "third/annotated_shared_init/3000/silhouette_iou": 0.90364,
+    "third/estimated_shared_init/500/psnr_db": 20.2431,
+    "third/estimated_shared_init/500/foreground_psnr_db": 12.36374,
+    "third/estimated_shared_init/500/ssim": 0.89389,
+    "third/estimated_shared_init/500/silhouette_iou": 0.84087,
+    "third/estimated_shared_init/3000/psnr_db": 20.19366,
+    "third/estimated_shared_init/3000/foreground_psnr_db": 12.22339,
+    "third/estimated_shared_init/3000/ssim": 0.88745,
+    "third/estimated_shared_init/3000/silhouette_iou": 0.84505,
+    "third/estimated_own_init/500/psnr_db": 20.23814,
+    "third/estimated_own_init/500/foreground_psnr_db": 12.29141,
+    "third/estimated_own_init/500/ssim": 0.89434,
+    "third/estimated_own_init/500/silhouette_iou": 0.83943,
+    "third/estimated_own_init/3000/psnr_db": 20.2497,
+    "third/estimated_own_init/3000/foreground_psnr_db": 12.27533,
+    "third/estimated_own_init/3000/ssim": 0.88834,
+    "third/estimated_own_init/3000/silhouette_iou": 0.84117
+  },
+  "independently_rescored_render_pairs": 48,
+  "ordered_pixel_sources_sha256": "d381e6d1900e95c3cbdb2fe3dfddf338e91149dcd1aa0b5e670d276da95c9a6b",
+  "failures": []
+}
