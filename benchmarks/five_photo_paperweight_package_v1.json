@@ -1,0 +1,84 @@
+{
+  "capture_zip_sha256": "87735eeb13a97409e3455edc86e0ece787a8a5327e4fa4a0e6d733d66dfb643b",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "sources": [
+    {
+      "frame_id": 0,
+      "original_jpeg_sha256": "9fb5044773060c123e1a048db589d2ba63ba2bc3a5787e316404549e4bbf0763"
+    },
+    {
+      "frame_id": 11,
+      "original_jpeg_sha256": "1fde3f73c3a5d64b5d143356c20628be5ef8dd2957c667e0d52f223f95986f2e"
+    },
+    {
+      "frame_id": 15,
+      "original_jpeg_sha256": "2fa63f5bf5f27faa2e419f3875a8a3c863d88fea6a64f9ada1801dcbf9415760"
+    },
+    {
+      "frame_id": 13,
+      "original_jpeg_sha256": "c4be4035428759f4995500c6b5b682976cf4212f630f84bd3abb0e7fc89323df"
+    },
+    {
+      "frame_id": 1,
+      "original_jpeg_sha256": "4af9dfa54de45ea3fcd3437e57ba742ecac6ee8ee5649e460cac1f3db3efc4ab"
+    }
+  ],
+  "manual_boxes_normalized": [
+    [
+      0.27,
+      0.2,
+      0.69,
+      0.7
+    ],
+    [
+      0.33,
+      0.28,
+      0.77,
+      0.66
+    ],
+    [
+      0.41,
+      0.24,
+      0.77,
+      0.73
+    ],
+    [
+      0.26,
+      0.24,
+      0.7,
+      0.74
+    ],
+    [
+      0.21,
+      0.24,
+      0.72,
+      0.73
+    ]
+  ],
+  "rgb_conversion": "Full decoded JPEG RGB saved PNG; no crop or reference mask.",
+  "selection": {
+    "object": "paper_weight_flowers_showpiece",
+    "scene": "multiview-02-pixel_6pro",
+    "input_ids": [
+      0,
+      11,
+      15,
+      13,
+      1
+    ],
+    "reserved_ids": [
+      10,
+      12,
+      4,
+      7,
+      9,
+      2,
+      19,
+      18
+    ],
+    "selection": "Retain previously declared four input IDs; append lowest-ID nonoccluded train frame outside inputs/reserved (1). Selected before new full RGB inspection.",
+    "purpose": "Five-input integrated engineering test on an already studied second object, not a paired four-vs-five efficacy study.",
+    "prompt_policy": "Manual normalized bounding boxes chosen from full RGB only. No annotated masks or input camera parameters in capture package or inference.",
+    "annotation_sha256": "883e89a098cdc0bf46db59a7d6eeb40fdf6e34709696b9f2b56b2905510b0be1"
+  }
+}

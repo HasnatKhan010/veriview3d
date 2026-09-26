@@ -187,7 +187,7 @@ def initialize_capture_hull(lower, upper, views, intrinsics, masks, rgb, resolut
     colors = np.clip(np.where(color_count > 0, colors / np.maximum(color_count, 1), 0.5), 0.01, 0.99)
     return xyz.astype(np.float32), colors.astype(np.float32), len(hull)
 
-# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: 03a980b3b879fb4ac63b32d8bd5ae3fcfdff92ab47f3238963a171a3f2d71510
+# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: 9908f389b7052f460c861173832aabe8cf9cde575d8577be225ed8e32aa2d7c5
 """GPU orchestration for the frozen photo-only engineering baseline."""
 
 import gc
@@ -248,13 +248,8 @@ def export_capture_splat(saved, path):
 
 
 def run_capture_reconstruction(path, output, spec):
-    import torch
-    os.environ['MAX_JOBS'] = '1'
-    os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    temp = Path('/kaggle/temp/veriview3d_photo_only')
-    temp.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     report = {'status': 'running', 'stage': 'input', 'quality_status': 'unverified',
               'oracle_masks_or_cameras_used': False, 'heldout_photos_masks_cameras_used': False,
@@ -279,7 +274,14 @@ def run_capture_reconstruction(path, output, spec):
     try:
         manifest, photos = load_capture(path)
         report['input_manifest_sha256'] = capture_manifest_hash(path)
+        if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
+            raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
+        import torch
+        os.environ['MAX_JOBS'] = '1'
+        os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
+        temp = Path('/kaggle/temp/veriview3d_photo_only')
+        temp.mkdir(parents=True, exist_ok=True)
         if not torch.cuda.is_available():
             raise RuntimeError('CUDA GPU required')
         report.update(gpu=torch.cuda.get_device_name(0), torch_version=torch.__version__)

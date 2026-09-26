@@ -112,3 +112,15 @@ def test_splat_export_encodes_scales_opacity_and_normalized_wxyz(tmp_path):
     np.testing.assert_allclose(data['scale'][0], [.4, .5, .6], rtol=1e-6)
     np.testing.assert_array_equal(data['rgba'][:, 3], [191, 64])
     np.testing.assert_array_equal(data['quat'], [[128, 255, 128, 128], [255, 128, 128, 128]])
+
+def test_frozen_capture_protocol_rejects_different_valid_photos(tmp_path):
+    from veriview3d.capture_reconstruction import run_capture_reconstruction
+    capture = tmp_path / 'input.zip'
+    capture_zip(capture, count=5)
+    output = tmp_path / 'output'
+    with pytest.raises(ValueError, match='frozen protocol'):
+        run_capture_reconstruction(capture, output, {'input_manifest_sha256': '0' * 64})
+    report = json.loads((output / 'capture_reconstruction_report.json').read_text(encoding='utf-8'))
+    assert report['status'] == 'failed'
+    assert report['stage'] == 'input'
+    assert not (output / 'checkpoint.pt').exists()

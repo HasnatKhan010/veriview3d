@@ -1,0 +1,32 @@
+{
+  "purpose": "Five-photo integrated capture engineering test on public flower paperweight",
+  "input_schema": "veriview3d.capture_foreground.v1",
+  "photo_count": [
+    4,
+    5
+  ],
+  "first_public_input": "frozen five-photo paperweight capture ZIP SHA-256 87735eeb13a97409e3455edc86e0ece787a8a5327e4fa4a0e6d733d66dfb643b",
+  "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+  "sam2_checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+  "vggt_source_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "vggt_model": "facebook/VGGT-1B",
+  "vggt_weight_revision": "860abec7937da0a4c03c41d3c269c366e82abdf9",
+  "vggt_weight_sha256": "f164acf60724910d8fe1578bb499d800850c7bb0948db7555c413f9fbe60467e",
+  "sam2_prompt": "one full-photo manual box, float32, no mask postprocessing; no reference masks",
+  "rgb_preprocessing": "same full-frame 512-square RGB(127,127,127) letterbox as preceding third-object camera test; VGGT standard square preprocessing",
+  "bounds": "unproject VGGT depth using its own cameras; select finite positive-depth SAM2 foreground points above within-foreground median depth-confidence; per-axis 1st/99th percentiles then pad each axis by 35 percent of its span",
+  "normalization": "center padded bounding box; divide coordinates and camera translations by half its diagonal; no annotated geometry or camera centers",
+  "grid_resolution": 128,
+  "initialization": "intersection of all estimated-camera foreground silhouettes within predicted depth bounds; 20000 seeded samples without replacement; average projected input colors",
+  "empty_or_small_hull": "report failure if fewer than 20000 voxels survive; do not fabricate a successful model",
+  "steps": 3000,
+  "seed": 42,
+  "initial_scale": 0.035,
+  "renderer": "gsplat==1.3.0, fixed density, constant color, same Adam rates and RGB/alpha loss as third-object appearance baseline",
+  "oracle_masks_or_cameras_during_inference": false,
+  "heldout_photos_masks_cameras_during_inference": false,
+  "output": "normalized local-coordinate 20000-Gaussian checkpoint and .splat, input-camera renders, masks, camera/depth provenance, stage timings and explicit failure status",
+  "evaluation": "first require complete artifact, checksum validation and actual browser rotation; any later reserved-view metric must use separately declared local-only alignment and cannot alter inference",
+  "scope": "Five-input functionality on an already studied public second object; no paired four-vs-five quality claim, blind test or independent real-phone gate. Initialization-stage memory peak inherits camera-stage peak in this unchanged baseline.",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4"
+}
