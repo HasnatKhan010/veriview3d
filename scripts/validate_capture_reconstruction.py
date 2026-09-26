@@ -15,13 +15,13 @@ from veriview3d.capture_initialization import capture_letterbox, unproject_captu
 from veriview3d.capture_reconstruction import file_sha
 
 
-def validate(capture, output):
+def validate(capture, output, protocol_path=None):
     output = Path(output)
     manifest, photos = load_capture(capture)
     report_path = output / 'capture_reconstruction_report.json'
     report = json.loads(report_path.read_text(encoding='utf-8'))
-    spec = json.loads((ROOT / 'benchmarks/capture_reconstruction_v1.json').read_text(encoding='utf-8'))
-    if (report['status'] != 'artifact_produced' or report['quality_status'] != 'unverified' or report['protocol'] != spec or
+    spec = json.loads((Path(protocol_path) if protocol_path else ROOT / 'benchmarks/capture_reconstruction_v1.json').read_text(encoding='utf-8'))
+    if ((spec.get('input_manifest_sha256') and capture_manifest_hash(capture) != spec['input_manifest_sha256']) or report['status'] != 'artifact_produced' or report['quality_status'] != 'unverified' or report['protocol'] != spec or
             report['oracle_masks_or_cameras_used'] is not False or report['heldout_photos_masks_cameras_used'] is not False or
             report['inputs'] != manifest['photos'] or report['input_manifest_sha256'] != capture_manifest_hash(capture) or
             report['verified_vggt_weight_sha256'] != spec['vggt_weight_sha256']):
@@ -109,8 +109,9 @@ if __name__ == '__main__':
     parser.add_argument('capture', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--protocol', type=Path)
     args = parser.parse_args()
-    result = validate(args.capture, args.output)
+    result = validate(args.capture, args.output, args.protocol)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2, allow_nan=False))

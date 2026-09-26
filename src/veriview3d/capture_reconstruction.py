@@ -91,6 +91,8 @@ def run_capture_reconstruction(path, output, spec):
     try:
         manifest, photos = load_capture(path)
         report['input_manifest_sha256'] = capture_manifest_hash(path)
+        if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
+            raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
         if not torch.cuda.is_available():
             raise RuntimeError('CUDA GPU required')

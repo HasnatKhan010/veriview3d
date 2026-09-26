@@ -187,7 +187,7 @@ def initialize_capture_hull(lower, upper, views, intrinsics, masks, rgb, resolut
     colors = np.clip(np.where(color_count > 0, colors / np.maximum(color_count, 1), 0.5), 0.01, 0.99)
     return xyz.astype(np.float32), colors.astype(np.float32), len(hull)
 
-# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: 03a980b3b879fb4ac63b32d8bd5ae3fcfdff92ab47f3238963a171a3f2d71510
+# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: 8efb8968671449e7b5915eb4289ed914ff3863d1be4d001c341f22004d8ba7b9
 """GPU orchestration for the frozen photo-only engineering baseline."""
 
 import gc
@@ -279,6 +279,8 @@ def run_capture_reconstruction(path, output, spec):
     try:
         manifest, photos = load_capture(path)
         report['input_manifest_sha256'] = capture_manifest_hash(path)
+        if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
+            raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
         if not torch.cuda.is_available():
             raise RuntimeError('CUDA GPU required')

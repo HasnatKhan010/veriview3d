@@ -1,0 +1,21 @@
+# Five-photo paperweight integration test
+
+## Frozen method
+
+This is an engineering test on the already studied NAVI flower paperweight. Inputs are frames 0, 11, 15, 13 and 1. The original four selections used annotated camera separation; the fifth is the lowest remaining nonoccluded train ID. This is not blind selection or a paired four-versus-five quality comparison.
+
+The selection was committed before inspecting the new full RGB set. The package contains full decoded RGB photos converted losslessly to PNG and manual boxes chosen from those RGB photos. It contains no annotated masks, camera parameters, geometry or reserved photos. No photos were cropped with annotated masks. Eight earlier reserved IDs remain separate.
+
+The unchanged inference algorithm uses SAM2 foreground, VGGT camera/depth estimates, pooled foreground confidence bounds, silhouette intersection, 20,000 fixed Gaussians and 3,000 optimization steps. No candidate from the concurrent depth experiment is substituted. Versions and exact input hashes are frozen in `benchmarks/capture_reconstruction_paperweight_five_v1.json` and the package ledger.
+
+The generic runner and artifact validator now accept an explicit protocol. Their previous default is retained. A specified input-manifest hash is checked before CUDA model loading, with a test that rejects a different valid five-photo package. The original generated runner is regenerated from its source; earlier GPU reports retain their original source provenance.
+
+## Status
+
+Five-photo package validation passed locally. GPU submission and output verification are pending. No successful model or unseen-view quality is claimed. A failed hull or GPU run will be recorded as a failure without automatic substitution.
+
+On success, all 19 artifacts must match their GPU hashes. Camera normalization, predicted depth initialization and checkpoint-to-splat export must be verified locally, followed by real browser rendering and rotation. Training image agreement is not unseen-view quality.
+
+The unchanged runner's initialization-stage GPU memory high-water mark inherits the previous camera stage. It is not a measurement of CPU initialization memory. The original report remains unchanged.
+
+The independent real-phone three-object gate and human quality assessments remain outstanding.
