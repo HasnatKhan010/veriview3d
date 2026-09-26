@@ -14,6 +14,6 @@ The pinned gsplat v1.3.0 implementation exposes pose gradients in its projection
 
 ## Status
 
-Protocol and CPU checks completed; GPU submission and quality results are pending. This is a two-arm exploratory study on an already examined development object. It cannot supply an independent confirmation or universal reconstruction claim. Existing production defaults remain unchanged.
+Protocol and CPU checks completed; Private GPU kernel `hasnatkhan010/veriview3d-bounded-pose-trial-v1` version 1 is submitted. Remote privacy/GPU settings and exact submitted source are verified. Quality results are pending. This is a two-arm exploratory study on an already examined development object. It cannot supply an independent confirmation or universal reconstruction claim. Existing production defaults remain unchanged.
 
 All 32 reserved renders, both checkpoints and saved training cameras must be verified. Camera bounds and frozen intrinsics/first camera must be checked. Independent saved-pixel scoring and actual browser inspection are required before merging a result claim. First-branch timings include CUDA compilation and are not a fair training-speed comparison.

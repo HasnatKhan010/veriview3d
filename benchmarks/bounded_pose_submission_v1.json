@@ -1,0 +1,11 @@
+{
+  "kernel_ref": "hasnatkhan010/veriview3d-bounded-pose-trial-v1",
+  "kernel_version": 1,
+  "private_verified": true,
+  "gpu_enabled_verified": true,
+  "remote_source_matches_submitted": true,
+  "runner_normalized_text_sha256": "63d8bae9357a2bae1b953f1131d775241de1b360e542812d845704962d84be0d",
+  "protocol_normalized_text_sha256": "5394a5441cd56a45a6589f940f60b79fea47c450a7b62960ce74321c3ff8308b",
+  "source_manifest_sha256": "140b6fdc65fac464ae70e1173d4d1f096d007eb0b3e64567255e01d971356967",
+  "code_commit": "6ce213909dd83026b67269bbc959cd70005c6bab"
+}
