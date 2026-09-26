@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriView3D · appearance experiment</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color-scheme: dark; }
+    body { margin: 0; background: #101923; color: #eaf1f6; }
+    main { max-width: 1150px; margin: auto; padding: 24px; }
+    a { color: #90cafa; } h1 { margin-bottom: 8px; font-size: 1.65rem; }
+    p { line-height: 1.55; color: #bdcdd9; }
+    .notice { border-left: 4px solid #d9ae56; background: #28313b; padding: 12px 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 18px; margin: 24px 0; }
+    label { display: grid; gap: 6px; } select, button { font: inherit; padding: 9px; border-radius: 6px; border: 1px solid #66839b; background: #20364a; color: white; }
+    table { border-collapse: collapse; width: 100%; margin-top: 18px; } th, td { text-align: left; padding: 10px; border-bottom: 1px solid #3a4d5e; } th { color: #a9c3d7; }
+    .table-wrap { overflow-x: auto; } .selected { background: #24405a; }
+    .views { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } figure { margin: 0; }
+    figure img { width: 100%; display: block; background: white; border-radius: 8px; } figcaption { padding: 8px 0; font-weight: 600; }
+    #status { min-height: 1.5em; } .error { color: #ffb3a3; }
+    #open-3d { display: inline-block; margin: 12px 0; padding: 10px 15px; background: #265774; border-radius: 7px; color: white; text-decoration: none; }
+    #open-3d[aria-disabled=true] { pointer-events: none; opacity: .5; }
+    .small { font-size: .9rem; } .metric { color: #c6e6fa; } [hidden] { display: none !important; }
+    @media(max-width:650px) { main { padding: 16px; } .views { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/viewer/">← Asset viewer</a>
+    <h1>Four photos → appearance experiment</h1>
+    <p>Compare the same rigid object across eight reserved viewpoints and three camera/initialization combinations.</p>
+    <div class="notice">Experimental benchmark with known camera assistance. Estimated cameras are aligned using four annotated input camera centers. The shared start also uses an annotated-camera hull. These assets are Gaussian previews, not editable meshes or proof of unseen geometry.</div>
+    <p id="status" role="status">Loading verified local results…</p>
+    <section id="results" hidden>
+      <div class="controls">
+        <label>Model variant<select id="branch">
+          <option value="annotated_shared_init">Known cameras · shared start</option>
+          <option value="estimated_shared_init">Estimated cameras · shared start</option>
+          <option value="estimated_own_init">Estimated cameras · own start</option>
+        </select></label>
+        <label>Checkpoint<select id="step"><option value="3000">3,000 steps · primary</option><option value="500">500 steps · diagnostic</option></select></label>
+        <label>Reserved viewpoint<select id="view"></select></label>
+      </div>
+      <div class="views">
+        <figure><img id="reference" alt="Reserved reference photograph of the object"><figcaption>Reference photograph</figcaption></figure>
+        <figure><img id="prediction" alt="Rendered Gaussian preview at the same camera"><figcaption id="prediction-label">Gaussian rendering</figcaption></figure>
+      </div>
+      <p id="view-metrics" class="metric"></p>
+      <a id="open-3d" aria-disabled="true" target="_blank" rel="noopener">Open final 3D preview</a>
+      <p class="small">Drag and zoom in the 3D preview. The image comparisons use the recorded evaluation cameras. Both image columns are composited on white with the correct alpha convention.</p>
+      <h2>Every reserved view contributes to these means</h2>
+      <div class="table-wrap"><table><thead><tr><th>Variant</th><th>PSNR (dB)</th><th>Foreground PSNR (dB)</th><th>SSIM</th><th>Silhouette IoU</th></tr></thead><tbody id="means"></tbody></table></div>
+      <p class="small">Higher values indicate closer agreement with the reserved images under this evaluation setup. Full-frame scores include white background. No checkpoint was selected from these scores; 3,000 steps was fixed as the primary result before training.</p>
+      <p><a href="report.json" target="_blank" rel="noopener">Read all scores and provenance</a></p>
+    </section>
+  </main>
+  <script>
+    const labels = { annotated_shared_init: 'Known cameras · shared start', estimated_shared_init: 'Estimated cameras · shared start', estimated_own_init: 'Estimated cameras · own start' };
+    const $ = id => document.getElementById(id);
+    let report;
+    const format = value => typeof value === 'number' && Number.isFinite(value) ? value.toFixed(4) : 'Unavailable';
+    function update() {
+      const branch = $('branch').value, step = $('step').value, view = Number($('view').value);
+      const filename = `r_${String(view).padStart(3, '0')}.png`;
+      $('reference').src = `images/reference/${filename}`;
+      $('prediction').src = `images/${branch}/${step}/${filename}`;
+      $('prediction-label').textContent = `${labels[branch]} · view ${view}`;
+      const metrics = report.results[branch][step].per_view.find(row => row.image === filename);
+      $('view-metrics').textContent = `View ${view}: PSNR ${format(metrics.psnr_db)} dB · foreground PSNR ${format(metrics.foreground_psnr_db)} dB · SSIM ${format(metrics.ssim)} · silhouette IoU ${format(metrics.silhouette_iou)}`;
+      const rows = Object.keys(labels).map(name => {
+        const row = document.createElement('tr');
+        if (name === branch) row.className = 'selected';
+        const mean = report.results[name][step].mean;
+        for (const value of [labels[name], format(mean.psnr_db), format(mean.foreground_psnr_db), format(mean.ssim), format(mean.silhouette_iou)]) {
+          const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+        }
+        return row;
+      });
+      $('means').replaceChildren(...rows);
+      $('open-3d').href = `/demo/navi-third-${branch}`;
+      $('open-3d').setAttribute('aria-disabled', 'false');
+    }
+    for (const id of ['branch', 'step', 'view']) $(id).addEventListener('change', update);
+    for (const id of ['reference', 'prediction']) $(id).addEventListener('error', () => {
+      $('status').textContent = 'A comparison image is unavailable. Re-run the local evaluator and reload this page.';
+      $('status').className = 'error';
+    });
+    (async () => {
+      try {
+        const response = await fetch('report.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('The local evaluation has not produced a complete report yet.');
+        report = await response.json();
+        if (report.heldout_ids.length !== 8 || report.primary_step !== 3000) throw new Error('Unexpected experiment report.');
+        for (const view of report.heldout_ids) {
+          const option = document.createElement('option'); option.value = view; option.textContent = `View ${view}`; $('view').append(option);
+        }
+        update();
+        $('results').hidden = false;
+        $('status').textContent = 'All eight reserved views are available. Inspect fine parts and texture as well as the numbers.';
+      } catch (error) { $('status').textContent = error.message; $('status').className = 'error'; }
+    })();
+  </script>
+</body>
+</html>

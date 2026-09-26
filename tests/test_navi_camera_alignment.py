@@ -1,8 +1,19 @@
 """The diagnostic gauge transform must preserve every input projection."""
 
 import numpy as np
+from PIL import Image
 
 from scripts.package_navi_third_appearance import aligned_camera, protocol_sha
+from scripts.evaluate_navi_third_appearance import white_composite
+
+
+def test_browser_display_composites_premultiplied_pixels_once(tmp_path):
+    reference, prediction = tmp_path / "reference.png", tmp_path / "prediction.png"
+    Image.fromarray(np.full((2, 2, 4), [255, 0, 0, 128], dtype=np.uint8)).save(reference)
+    Image.fromarray(np.full((2, 2, 4), [128, 0, 0, 128], dtype=np.uint8)).save(prediction)
+    np.testing.assert_array_equal(np.asarray(white_composite(reference, False)),
+                                  np.asarray(white_composite(prediction, True)))
+    np.testing.assert_array_equal(np.asarray(white_composite(prediction, True))[0, 0], [255, 127, 127])
 
 
 def test_protocol_hash_survives_git_windows_line_endings(tmp_path):

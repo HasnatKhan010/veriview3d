@@ -23,6 +23,10 @@ session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$"
 session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
 session_package_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/foreground-package$")
 static_files = {
+    "/experiments/navi-third/": (ROOT / "viewer" / "navi_third_appearance.html", "text/html; charset=utf-8"),
+    "/experiments/navi-third/report.json": (
+        ROOT / "results/navi_third/appearance_evaluation_v1/report.json", "application/json"
+    ),
     "/": (ROOT / "viewer" / "capture.html", "text/html; charset=utf-8"),
     "/viewer/": (ROOT / "viewer" / "index.html", "text/html; charset=utf-8"),
     "/viewer/ply.mjs": (ROOT / "viewer" / "ply.mjs", "text/javascript; charset=utf-8"),
@@ -64,6 +68,38 @@ static_files = {
         "application/octet-stream",
     ),
 }
+
+THIRD_BRANCHES = ("annotated_shared_init", "estimated_shared_init", "estimated_own_init")
+THIRD_HELDOUT_IDS = (17, 20, 18, 1, 7, 23, 13, 19)
+for branch in THIRD_BRANCHES:
+    static_files[f"/assets/navi-third-{branch}.splat"] = (
+        ROOT / "results/navi_third/appearance_gpu_v1" / branch / "preview.splat", "application/octet-stream"
+    )
+    for step in (500, 3000):
+        for frame_id in THIRD_HELDOUT_IDS:
+            filename = f"r_{frame_id:03}.png"
+            static_files[f"/experiments/navi-third/images/{branch}/{step}/{filename}"] = (
+                ROOT / "results/navi_third/appearance_evaluation_v1/display" / branch / f"step_{step:04}" / filename,
+                "image/png",
+            )
+for frame_id in THIRD_HELDOUT_IDS:
+    filename = f"r_{frame_id:03}.png"
+    static_files[f"/experiments/navi-third/images/reference/{filename}"] = (
+        ROOT / "results/navi_third/appearance_evaluation_v1/display/reference" / filename, "image/png"
+    )
+
+
+def navi_third_demo_url(branch: str, host: str) -> str:
+    if branch not in THIRD_BRANCHES or host not in {"127.0.0.1:8000", "localhost:8000"}:
+        raise ValueError("Unexpected third-object demo or host")
+    manifest = json.loads((ROOT / "data/navi_third_appearance_upload/manifest.json").read_text(encoding="utf-8"))
+    matrix = [list(row) for row in manifest["branches"]["annotated_shared_init"]["views"][0]]
+    for axis in range(3):
+        matrix[axis][3] *= 1.5
+    column_major = [matrix[row][column] for column in range(4) for row in range(4)]
+    asset = quote(f"http://{host}/assets/navi-third-{branch}.splat", safe="")
+    view = quote(json.dumps(column_major, separators=(",", ":")), safe="")
+    return f"/viewer/splat/?url={asset}#{view}"
 
 
 def navi_splat_demo_url(asset: str, host: str) -> str:
@@ -134,6 +170,22 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if route.startswith("/demo/navi-third-"):
+            branch = route.removeprefix("/demo/navi-third-")
+            if branch not in THIRD_BRANCHES:
+                return self._json(404, {"error": "Unknown third-object variant"})
+            if not static_files[f"/assets/navi-third-{branch}.splat"][0].is_file():
+                return self._json(404, {"error": "Third-object asset not available"})
+            try:
+                location = navi_third_demo_url(branch, self.headers["Host"])
+            except FileNotFoundError:
+                return self._json(404, {"error": "Third-object benchmark metadata not available"})
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
         if route == "/demo/rhino-mesh":

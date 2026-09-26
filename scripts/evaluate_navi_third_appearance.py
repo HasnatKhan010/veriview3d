@@ -23,6 +23,13 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def white_composite(path: Path, premultiplied: bool) -> Image.Image:
+    rgba = np.asarray(Image.open(path).convert("RGBA"), dtype=np.float32) / 255
+    rgb, alpha = rgba[:, :, :3], rgba[:, :, 3:4]
+    composite = rgb + (1 - alpha) if premultiplied else rgb * alpha + (1 - alpha)
+    return Image.fromarray(np.rint(np.clip(composite, 0, 1) * 255).astype(np.uint8))
+
+
 def main() -> None:
     spec_path = ROOT / "benchmarks/navi_third_appearance_v1.json"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
@@ -77,12 +84,21 @@ def main() -> None:
         rgba = np.dstack((np.asarray(canvas), mask.astype(np.uint8) * 255))
         destination = references / f"r_{frame_id:03}.png"
         Image.fromarray(rgba).save(destination)
+        display = OUTPUT / "display/reference"
+        display.mkdir(parents=True, exist_ok=True)
+        white_composite(destination, False).save(display / destination.name)
         source_hashes.append({"frame_id": frame_id, "original_rgb_sha256": sha(photo),
                               "original_mask_sha256": sha(mask_path), "reference_rgba_sha256": sha(destination)})
     results = {}
     for name in spec["branches"]:
         results[name] = {str(step): json_safe_metrics(evaluate_premultiplied_directory(references, GPU / name / f"step_{step:04}"))
                          for step in (spec["diagnostic_checkpoint"], spec["steps"])}
+        for step in (spec["diagnostic_checkpoint"], spec["steps"]):
+            display = OUTPUT / "display" / name / f"step_{step:04}"
+            display.mkdir(parents=True, exist_ok=True)
+            for frame_id in split["heldout_ids"]:
+                filename = f"r_{frame_id:03}.png"
+                white_composite(GPU / name / f"step_{step:04}" / filename, True).save(display / filename)
     contrasts = {}
     control = results["annotated_shared_init"][str(spec["steps"])]
     for name in ("estimated_shared_init", "estimated_own_init"):
@@ -114,10 +130,7 @@ def main() -> None:
         filename = f"r_{frame_id:03}.png"
         for column in range(4):
             path = references / filename if column == 0 else GPU / spec["branches"][column - 1] / f"step_{spec['steps']:04}" / filename
-            rgba = np.asarray(Image.open(path).convert("RGBA"), dtype=np.float32) / 255
-            rgb, alpha = rgba[:, :, :3], rgba[:, :, 3:4]
-            composite = rgb * alpha + (1 - alpha) if column == 0 else rgb + (1 - alpha)
-            image = Image.fromarray(np.rint(np.clip(composite, 0, 1) * 255).astype(np.uint8))
+            image = white_composite(path, column != 0)
             sheet.paste(image.resize((tile, tile), Image.Resampling.LANCZOS), (column * tile, row_index * (tile + header)))
             draw.text((column * tile + 4, row_index * (tile + header) + tile + 4), f"view {frame_id}", fill="black")
     sheet.save(OUTPUT / "all_heldout_views.png")

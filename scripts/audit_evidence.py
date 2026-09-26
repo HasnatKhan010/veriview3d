@@ -181,6 +181,35 @@ class Audit:
             precision, recall = row['precision_generated_to_scan'], row['recall_scan_to_generated']
             close(2 * precision * recall / (precision + recall), row['fscore'], f'scan/{key}/fscore')
 
+    def third_appearance(self) -> None:
+        report = self.read('results/navi_third/appearance_evaluation_v1/report.json')
+        spec = self.read('benchmarks/navi_third_appearance_v1.json')
+        run = self.read('results/navi_third/appearance_gpu_v1/navi_third_appearance_report.json')
+        self.split(report['input_ids'], report['heldout_ids'], 'third appearance')
+        require(report['input_ids'] == spec['four_input_ids'] and report['heldout_ids'] == spec['eight_heldout_ids'], 'Third split drift')
+        require(run['overall_status'] == 'ok' and run['heldout_rgb_masks_packaged'] is False, 'Third GPU status or heldout flag')
+        require(report['diagnostic_step_selected_as_primary'] is False and report['primary_step'] == spec['steps'], 'Third checkpoint selection differs')
+        require(run['branches']['annotated_shared_init']['initialization_sha256'] ==
+                run['branches']['estimated_shared_init']['initialization_sha256'], 'Third initialization differs')
+        expected = [f'r_{frame_id:03}.png' for frame_id in sorted(report['heldout_ids'])]
+        for branch in spec['branches']:
+            for step in (spec['diagnostic_checkpoint'], spec['steps']):
+                metrics = report['results'][branch][str(step)]
+                require([row['image'] for row in metrics['per_view']] == expected, 'Third missing reserved view')
+                for row in metrics['per_view']:
+                    self.pixels(ROOT / 'results/navi_third/appearance_evaluation_v1/references' / row['image'],
+                                ROOT / 'results/navi_third/appearance_gpu_v1' / branch / f'step_{step:04}' / row['image'], row)
+                for key, recorded in metrics['mean'].items():
+                    self.mean(f'third/{branch}/{step}/{key}', [row[key] for row in metrics['per_view']], recorded)
+        control = report['results']['annotated_shared_init'][str(spec['steps'])]
+        for branch in ('estimated_shared_init', 'estimated_own_init'):
+            result = report['results'][branch][str(spec['steps'])]
+            contrast = report['final_step_contrasts'][branch + '_minus_annotated']
+            for key, delta in contrast['mean_delta'].items():
+                close(result['mean'][key] - control['mean'][key], delta, f'third/{branch}/{key}/delta')
+                improved = sum(b[key] > a[key] for a, b in zip(control['per_view'], result['per_view']))
+                require(improved == contrast['views_improved'][key], f'Third improved view count differs: {key}')
+
     def earlier_baselines(self) -> None:
         for folder in ('visual_hull_baseline', 'visual_hull_oracle_518',
                        'visual_hull_vggt_fixed_grid', 'visual_hull_vggt_gt_focal'):
@@ -213,10 +242,13 @@ class Audit:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'results/evidence_audit/report.json')
+    parser.add_argument('--third-appearance-only', action='store_true', help='Audit only the new third-object appearance experiment')
     args = parser.parse_args()
     audit = Audit()
     failures = []
-    for stage in (audit.synthetic_hulls, audit.paperweight, audit.appearance, audit.scan_geometry, audit.earlier_baselines):
+    stages = ((audit.third_appearance,) if args.third_appearance_only else
+              (audit.synthetic_hulls, audit.paperweight, audit.appearance, audit.scan_geometry, audit.earlier_baselines, audit.third_appearance))
+    for stage in stages:
         try:
             stage()
             print(f'PASS {stage.__name__}', flush=True)
@@ -225,7 +257,7 @@ def main() -> None:
             print(f'FAIL {failures[-1]}', flush=True)
     payload = {
         'status': 'pass' if not failures else 'fail',
-        'scope': 'Saved hull, viewpoint-policy, Lego point and apple proxy arithmetic; split consistency where IDs are recorded; independent PIL/NumPy PSNR, foreground PSNR and alpha IoU from synthetic, Lego and NAVI Gaussian PNGs; SSIM arithmetic only; repeated seeded CPU scan geometry with frozen mesh/alignment hash checks.',
+        'scope': ('Third NAVI appearance split, checkpoints, shared initialization, all metric means and paired contrasts; independent PIL/NumPy PSNR, foreground PSNR and alpha IoU over 48 saved renders; SSIM arithmetic only.' if args.third_appearance_only else 'Saved hull, viewpoint-policy, Lego point and apple proxy arithmetic; split consistency where IDs are recorded; independent PIL/NumPy PSNR, foreground PSNR and alpha IoU from synthetic, Lego and NAVI Gaussian PNGs including the third-object appearance test; SSIM arithmetic only; repeated seeded CPU scan geometry with frozen mesh/alignment hash checks.'),
         'limitations': 'No GPU retraining, no independent camera estimation, no proof of absence of historical data leakage, no physical phone capture or generalization claim. A false flag in a run report is a recorded assertion, not a forensic proof.',
         'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'auditor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
