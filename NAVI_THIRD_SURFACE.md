@@ -13,3 +13,7 @@ The visibility rule is approximate voxel depth testing. It cannot recover unobse
 `benchmarks/navi_third_surface_v1.json` was committed before package construction and training. Package checksums and fallback counts are in `benchmarks/navi_third_surface_package_v1.json`. Tests cover boundary holes and opposing-camera color occlusion. The private dataset status was verified through the authenticated API. Private GPU kernel version 1 has been submitted; no improvement result is available yet.
 
 After downloading outputs, run `python scripts/evaluate_navi_third_surface.py --source-workspace path/to/private/workspace`. It checks protocol, checkpoints, all 48 saved render hashes, paired IDs and local source annotations before scoring and creating an all-view comparison. Inspect every unseen direction, report all failures, and independently audit saved-image PSNR/IoU before a performance claim. A successful improvement here still cannot pass the separate three-object real-phone gate.
+
+## Pre-result metadata correction
+
+Review while version 1 was still running found inherited camera-study descriptions in the parent protocol. The committed addendum deprecates those descriptive fields and fixes the contrasts: surface-average minus volume-average is primary; surface-visible minus surface-average is the color-only comparison. Actual cameras, inputs, initialization files, optimizer and checkpoints are unchanged. The original hash is retained for GPU provenance. No output score was inspected before this correction.

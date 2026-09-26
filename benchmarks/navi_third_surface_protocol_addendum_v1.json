@@ -1,0 +1,18 @@
+{
+  "parent_protocol": "benchmarks/navi_third_surface_v1.json",
+  "parent_protocol_sha256": "bfb5a1b44d4d39cfd615b00030d49b0f0c0559e0c4c3b06febe891e4ff6b60ab",
+  "reason": "Pre-result review found copied camera-study descriptions that do not describe the actual surface branches. Preserve the original GPU protocol hash and disclose this correction. Training/data/checkpoints are unchanged.",
+  "review_state": "Version-1 job still RUNNING; no output scores inspected",
+  "deprecated_parent_fields": [
+    "estimated_cameras",
+    "shared_initialization",
+    "own_initialization",
+    "primary_contrast",
+    "secondary_contrast",
+    "scope"
+  ],
+  "effective_primary_contrast": "surface_average minus volume_average at step 3000; boundary-position initialization effect with the original color averaging",
+  "effective_secondary_contrast": "surface_visible minus surface_average at step 3000; approximate front-visible color effect under identical positions",
+  "additional_contrast": "surface_visible minus volume_average; combined effect",
+  "scope": "Same studied development object; identical annotated training and reserved render cameras, fixed hull bounds; no estimated-camera alignment in this study. No blind generalization or photo-only claim."
+}
