@@ -181,3 +181,10 @@ class MaskReviews:
                 for row in record['photos']:
                     archive.writestr(f'photo_{row["index"]}_mask.png', self.image(review_id, row['index'], 'mask'))
             return stream.getvalue()
+
+    def delete(self, review_id):
+        with _lock:
+            path = self.directory(review_id)
+            if path.resolve().parent != self.root:
+                raise ValueError('Unexpected review deletion path')
+            shutil.rmtree(path)

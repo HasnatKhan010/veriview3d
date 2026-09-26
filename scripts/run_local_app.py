@@ -627,6 +627,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         if not self._allowed_origin():
             return
+        review_match = mask_review_path.fullmatch(urlsplit(self.path).path)
+        if review_match and not review_match.group(2) and not review_match.group(4):
+            try:
+                mask_reviews.delete(review_match.group(1))
+                return self._json(200, {'deleted': True, 'cloud_data_deleted': False, 'job_snapshots_deleted': False})
+            except Exception as error:
+                return self._error(error)
         job_match = job_path.fullmatch(urlsplit(self.path).path)
         if job_match and not job_match.group(2):
             try:
