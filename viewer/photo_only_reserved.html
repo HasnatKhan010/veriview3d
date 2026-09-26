@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriView3D · photo-only reserved views</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color-scheme: dark; }
+    body { margin: 0; background: #101923; color: #eaf1f6; } main { max-width: 1150px; margin: auto; padding: 24px; }
+    a { color: #90cafa; } p { line-height: 1.55; color: #bdcdd9; } h1 { font-size: 1.65rem; }
+    .notice { border-left: 4px solid #d9ae56; background: #28313b; padding: 12px 16px; }
+    select { font: inherit; padding: 9px; margin: 18px 0; background: #20364a; color: white; border-radius: 6px; }
+    .views { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } figure { margin: 0; }
+    img { width: 100%; display: block; background: white; border-radius: 8px; } figcaption { padding: 8px 0; }
+    .error { color: #ffb3a3; } [hidden] { display: none !important; }
+    @media(max-width:650px) { main { padding: 16px; } .views { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body><main>
+  <a href="/experiments/photo-only/">Input photos and 3D preview</a>
+  <h1>Photo-only reconstruction: reserved views</h1>
+  <p class="notice">The saved model was reconstructed from four photos and manual object boxes without annotated cameras or masks. Evaluation uses annotated input camera centers for a single coordinate alignment, and annotated reserved cameras for rendering. The checkpoint is unchanged. This studied public object does not pass the independent phone-photo gate.</p>
+  <p id="status" role="status">Loading verified local results…</p>
+  <section id="results" hidden>
+    <label>Reserved viewpoint <select id="view"></select></label>
+    <div class="views">
+      <figure><img id="reference" alt="Reserved reference photograph"><figcaption>Reference photograph</figcaption></figure>
+      <figure><img id="prediction" alt="Frozen photo-only model rendered at the same camera"><figcaption>Photo-only rendering · saved 3,000-step checkpoint</figcaption></figure>
+    </div>
+    <p id="metrics"></p><h2>Mean over all eight reserved views</h2><p id="means"></p>
+    <p>Full-frame scores include white background. Both images use the correct alpha convention. These are unseen-view measurements; input training fits are shown separately.</p>
+    <a href="report.json" target="_blank" rel="noopener">All scores and evaluation assistance</a>
+  </section>
+</main><script>
+  const $ = id => document.getElementById(id);
+  const format = x => typeof x === 'number' && Number.isFinite(x) ? x.toFixed(4) : 'Unavailable';
+  const describe = m => `PSNR ${format(m.psnr_db)} dB · foreground PSNR ${format(m.foreground_psnr_db)} dB · SSIM ${format(m.ssim)} · silhouette IoU ${format(m.silhouette_iou)}`;
+  let report;
+  function update() {
+    const name = `r_${String($('view').value).padStart(3, '0')}.png`;
+    $('reference').src = `images/reference/${name}`; $('prediction').src = `images/photo_only/${name}`;
+    $('metrics').textContent = `View ${$('view').value}: ` + describe(report.metrics.per_view.find(r => r.image === name));
+  }
+  $('view').addEventListener('change', update);
+  for (const id of ['reference', 'prediction']) $(id).addEventListener('error', () => { $('status').textContent = 'Comparison image unavailable.'; $('status').className = 'error'; });
+  (async () => {
+    try {
+      const response = await fetch('report.json', {cache: 'no-store'});
+      if (!response.ok) throw new Error('A verified reserved-view report is not available yet.');
+      report = await response.json();
+      if (report.heldout_ids.length !== 8 || report.metrics.view_count !== 8 || report.checkpoint_modified !== false || report.training_performed !== false) throw new Error('Unexpected evaluation report.');
+      for (const id of report.heldout_ids) { const option = document.createElement('option'); option.value = id; option.textContent = `View ${id}`; $('view').append(option); }
+      $('means').textContent = describe(report.metrics.mean); update(); $('results').hidden = false;
+      $('status').textContent = 'All eight reserved views available. Inspect every direction and fine detail.';
+    } catch (error) { $('status').textContent = error.message; $('status').className = 'error'; }
+  })();
+</script></body></html>

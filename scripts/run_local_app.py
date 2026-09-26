@@ -84,6 +84,14 @@ for branch in SURFACE_BRANCHES:
 for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
     filename = f"r_{frame_id:03}.png"
     static_files[f"/experiments/navi-surface/images/reference/{filename}"] = (ROOT / "results/navi_third/surface_evaluation_v1/display/reference" / filename, "image/png")
+static_files['/experiments/photo-only-reserved/'] = (ROOT / 'viewer/photo_only_reserved.html', 'text/html; charset=utf-8')
+static_files['/experiments/photo-only-reserved/report.json'] = (ROOT / 'results/navi_third/photo_only_reserved_evaluation_v1/report.json', 'application/json')
+for frame_id in (17, 20, 18, 1, 7, 23, 13, 19):
+    filename = f'r_{frame_id:03}.png'
+    for branch in ('reference', 'photo_only'):
+        static_files[f'/experiments/photo-only-reserved/images/{branch}/{filename}'] = (
+            ROOT / 'results/navi_third/photo_only_reserved_evaluation_v1/display' / branch / filename, 'image/png')
+
 PHOTO_ONLY_ROOT = ROOT / "results/navi_third/photo_only_gpu_v1"
 static_files["/experiments/photo-only/"] = (ROOT / "viewer/photo_only.html", "text/html; charset=utf-8")
 static_files["/experiments/photo-only/report.json"] = (PHOTO_ONLY_ROOT / "capture_reconstruction_report.json", "application/json")

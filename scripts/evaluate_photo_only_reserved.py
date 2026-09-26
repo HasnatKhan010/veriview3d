@@ -1,4 +1,4 @@
-"""Score every reserved view at both frozen checkpoints; never select a best run."""
+"""Score all eight reserved views of the unchanged photo-only checkpoint."""
 
 import argparse
 import hashlib
@@ -84,7 +84,11 @@ def main():
         white_composite(destination, False).save(display / destination.name)
         source_hashes.append({"frame_id": frame_id, "original_rgb_sha256": sha(photo),
                               "original_mask_sha256": sha(mask_path), "reference_rgba_sha256": sha(destination)})
+    if {p.name for p in references.iterdir() if p.is_file()} != expected:
+        raise ValueError('Unexpected reference files from an earlier evaluation')
     metrics = json_safe_metrics(evaluate_premultiplied_directory(references, GPU / 'renders'))
+    if metrics['view_count'] != len(spec['heldout_ids']):
+        raise ValueError('Reserved view count differs')
     display = OUTPUT / 'display/photo_only'
     display.mkdir(parents=True, exist_ok=True)
     sheet = Image.new('RGB', (512, 8 * 286), 'white')
