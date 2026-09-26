@@ -96,6 +96,8 @@ def main() -> None:
         white_composite(destination, False).save(display / destination.name)
         source_hashes.append({"frame_id": frame_id, "original_rgb_sha256": sha(photo),
                               "original_mask_sha256": sha(mask_path), "reference_rgba_sha256": sha(destination)})
+    if {p.name for p in references.iterdir() if p.is_file()} != {f'r_{i:03}.png' for i in split['heldout_ids']}:
+        raise ValueError('Unexpected reference files from an earlier evaluation')
     results = {}
     for name in spec["branches"]:
         results[name] = {str(step): json_safe_metrics(evaluate_premultiplied_directory(references, GPU / name / f"step_{step:04}"))
