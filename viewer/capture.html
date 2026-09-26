@@ -369,6 +369,7 @@
         remove.disabled = true;
         summary.textContent = "No photos yet.";
         nextStep.textContent = "Create a session to start.";
+        document.querySelector('#capture-plan').textContent = 'Start with the first face of your stationary object.';
         photoList.replaceChildren();
         message("Session and photos deleted.");
       } catch (error) { message(error.message, true); }
