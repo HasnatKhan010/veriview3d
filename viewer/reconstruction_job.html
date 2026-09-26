@@ -3,8 +3,8 @@
 <title>VeriView3D · reconstruction</title>
 <style>body{margin:0;background:#101923;color:#eaf1f6;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px}a{color:#90cafa}p{line-height:1.6}.notice{padding:16px;background:#28313b;border-left:4px solid #d9ae56}button,.button{padding:10px 15px;border:1px solid #66839b;background:#265774;color:white;border-radius:7px;font:inherit;display:inline-block}button:disabled{opacity:.5}[hidden]{display:none!important}</style>
 </head><body><main>
-<a href="/">Capture</a><h1>Your reconstruction</h1>
-<p class="notice">This job uses a saved snapshot of your photos and boxes. A verified artifact means the files match the reconstruction report. Fidelity and unseen geometry still require inspection; no automatic quality pass is claimed.</p>
+<a href="/">Capture</a><h1 id="heading">Your job</h1>
+<p id="notice" class="notice">Loading the saved job and its stage…</p>
 <p id="state" role="status">Loading job…</p><p id="message"></p><p id="updated"></p><p id="summary"></p><p id="remote"></p>
 <section id="result" hidden><a id="preview" class="button" target="_blank" rel="noopener">Inspect rotating 3D preview</a> <a id="download" class="button" download="veriview3d.splat">Download Gaussian asset</a><p>Inspect several directions for missing sides, duplicate parts, blur and floating fragments. This export is a Gaussian appearance asset, not an accurate printable mesh.</p></section>
 <button id="delete" hidden>Delete finished local job files</button>
@@ -17,6 +17,10 @@ async function load(){
     if(!/^[0-9a-f]{32}$/.test(job||''))throw Error('Invalid reconstruction job link');
     const response=await fetch(`/api/reconstructions/${job}`,{cache:'no-store'}),data=await response.json();
     if(!response.ok)throw Error(data.error||'Job unavailable');
+    const masksOnly=data.job_kind==='segmentation';
+    el('heading').textContent=masksOnly?'Your foreground masks':'Your reconstruction';
+    document.title=masksOnly?'VeriView3D · foreground masks':'VeriView3D · reconstruction';
+    el('notice').textContent=masksOnly?'This stage generates foreground masks from a frozen photo snapshot. It does not train a 3D model. After the files are verified, inspect and correct every mask, then approve the current versions before reconstruction. File verification does not establish mask accuracy.':(data.mask_review_id?'This job uses frozen photos and the exact approved mask versions.':'This job uses a saved snapshot of your photos and boxes.')+' Verified files match the reconstruction report. Fidelity and unseen geometry still require inspection; no automatic quality pass is claimed.';
     el('state').textContent=data.state.replaceAll('_',' ');el('message').textContent=data.message||'Preparing frozen input package.';
     el('updated').textContent=`Last status update: ${new Date(data.updated_at).toLocaleString()} · ${data.photo_count} photos`;
     el('summary').textContent=data.output_summary?(data.job_kind==='segmentation'?`${data.output_summary.mask_count} masks · quality: unverified`:`${data.output_summary.gaussian_count.toLocaleString()} Gaussians · ${data.output_summary.files_checked} verified artifacts · quality: unverified`):'';
@@ -31,9 +35,10 @@ async function load(){
 }
 el('review').onclick=async()=>{el('review').disabled=true;try{const r=await fetch('/api/mask-reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_id:job})}),d=await r.json();if(!r.ok)throw Error(d.error);location.href='/mask-review/?review='+d.review_id}catch(e){el('message').textContent=e.message;el('review').disabled=false}};
 el('delete').addEventListener('click',async()=>{
+  if(!confirm('Permanently delete this local job snapshot and its outputs? Private Kaggle copies and existing mask reviews remain. This cannot be undone.'))return;
   el('delete').disabled=true;
   try{const r=await fetch(`/api/reconstructions/${job}`,{method:'DELETE'}),d=await r.json();if(!r.ok)throw Error(d.error);
-    if(timer)clearTimeout(timer);el('state').textContent='Local job files deleted.';el('message').textContent='Private Kaggle copies are unchanged.';el('result').hidden=true;el('delete').hidden=true;
+    if(timer)clearTimeout(timer);el('state').textContent='Local job files deleted.';el('message').textContent='Private Kaggle copies and existing mask reviews are unchanged.';el('result').hidden=true;el('review').hidden=true;el('delete').hidden=true;
     localStorage.removeItem('veriview3d-last-job');
   }catch(error){el('message').textContent=error.message;el('delete').disabled=false;}
 });load();
