@@ -1,0 +1,284 @@
+{
+  "overall_status": "ok",
+  "input_ids": [
+    0,
+    10,
+    5,
+    4
+  ],
+  "heldout_ids": [
+    17,
+    20,
+    18,
+    1,
+    7,
+    23,
+    13,
+    19
+  ],
+  "manifest_sha256": "140b6fdc65fac464ae70e1173d4d1f096d007eb0b3e64567255e01d971356967",
+  "protocol_sha256": "1107f4def5093dabcbd840e01efefe0d039b6316e18b9af6b3250b584f5d10a8",
+  "heldout_rgb_masks_used_for_training": false,
+  "heldout_rgb_masks_packaged": false,
+  "initialization_training_oracle_inputs_used": false,
+  "evaluation_only_alignment": {
+    "scale": 1.9248143939146838,
+    "row_rotation": [
+      [
+        -0.856966755724724,
+        -0.0413065576346426,
+        -0.513713682783531
+      ],
+      [
+        0.2534985803597657,
+        -0.9016491494464921,
+        -0.3503816220323256
+      ],
+      [
+        -0.4487164464761966,
+        -0.4304910911956207,
+        0.7831545001230473
+      ]
+    ],
+    "source_mean": [
+      0.13665386687007075,
+      -0.5332603648708065,
+      -0.4934885845566147
+    ],
+    "target_mean": [
+      -0.1421692070992308,
+      1.357775458510157,
+      -0.47941543489405736
+    ],
+    "input_center_rms": 0.07178692992613428,
+    "fit_input_ids": [
+      0,
+      10,
+      5,
+      4
+    ],
+    "heldout_used_for_fit": false
+  },
+  "oracle_assistance": "evaluation-only input-center Sim(3) to transform reserved render cameras; no annotated geometry, masks or cameras for initialization/training",
+  "gsplat_version": "1.3.0",
+  "torch_version": "2.10.0+cu128",
+  "gpu": "Tesla T4",
+  "gaussian_count": 20000,
+  "steps": 3000,
+  "seed": 42,
+  "branches": {
+    "hull_average": {
+      "status": "ok",
+      "initialization": "hull_init.npz",
+      "initialization_sha256": "0e4d5da0a92c0379c75507489608e88e837625d57f6cc67cdfb69c887ff8a160",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.062023,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.011625,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.009182,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.007955,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.007313,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.006853,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.007271,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1247.05
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 1260.94
+        }
+      },
+      "checkpoint_sha256": "61f49912b141dccb08f8b812217163442e46356faa566ab288d98578bfeea570",
+      "peak_pytorch_allocated_vram_gib": 0.055,
+      "training_seconds": 1260.98
+    },
+    "depth_average": {
+      "status": "ok",
+      "initialization": "depth_average_init.npz",
+      "initialization_sha256": "09e8f6b3d6a9b7438c20cec425b96816bc93ee765ea4c77b5dbfbdd0aa530b4b",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.066414,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.012283,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.009135,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.008322,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.007576,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.007011,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.006593,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 3.95
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 20.92
+        }
+      },
+      "checkpoint_sha256": "0a5847f99d818efbe90651e47e6f86ea50884766a6a1ea47643769c5f915e3a2",
+      "peak_pytorch_allocated_vram_gib": 0.057,
+      "training_seconds": 20.92
+    },
+    "depth_source": {
+      "status": "ok",
+      "initialization": "depth_source_init.npz",
+      "initialization_sha256": "56f3fcdf6a362ebd9c7efca931213baef8674eb9597739b84192c8d50728d18c",
+      "loss_history": [
+        {
+          "step": 1,
+          "loss": 0.064837,
+          "input_id": 0
+        },
+        {
+          "step": 500,
+          "loss": 0.012935,
+          "input_id": 4
+        },
+        {
+          "step": 1000,
+          "loss": 0.009634,
+          "input_id": 4
+        },
+        {
+          "step": 1500,
+          "loss": 0.008276,
+          "input_id": 4
+        },
+        {
+          "step": 2000,
+          "loss": 0.007662,
+          "input_id": 4
+        },
+        {
+          "step": 2500,
+          "loss": 0.00727,
+          "input_id": 4
+        },
+        {
+          "step": 3000,
+          "loss": 0.006901,
+          "input_id": 4
+        }
+      ],
+      "checkpoints": {
+        "500": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 3.85
+        },
+        "3000": {
+          "elapsed_seconds_including_render_and_possible_cuda_compile": 20.5
+        }
+      },
+      "checkpoint_sha256": "3bdff9b47d36368646200a8ffc2a6119d5f523109dcb8971d3a74d208d4e122a",
+      "peak_pytorch_allocated_vram_gib": 0.057,
+      "training_seconds": 20.5
+    }
+  },
+  "total_seconds": 1314.45,
+  "output_file_sha256": {
+    "depth_source/checkpoint.pt": "3bdff9b47d36368646200a8ffc2a6119d5f523109dcb8971d3a74d208d4e122a",
+    "depth_average/checkpoint.pt": "0a5847f99d818efbe90651e47e6f86ea50884766a6a1ea47643769c5f915e3a2",
+    "hull_average/checkpoint.pt": "61f49912b141dccb08f8b812217163442e46356faa566ab288d98578bfeea570",
+    "depth_source/step_0500/r_013.png": "0994eff6fee0d67d400e05dd401aa80722cba21992135d2bd17e3a390fdd7a20",
+    "depth_source/step_0500/r_001.png": "956d61df2a2006e32342ad937d6d8c37f1c4c3cd610f3581e6085828a87392ab",
+    "depth_source/step_0500/r_018.png": "3e84416b0330080a349637c9b8fb9bae0810743edfb3ef1bcaeb2de8ed3eae94",
+    "depth_source/step_0500/r_023.png": "618b6f463889fa613053c36921d0b82fc28bc04252dc8766f69ba1393206e5a5",
+    "depth_source/step_0500/r_017.png": "59e51db240eb1269b25a279e3ce3d6ae128cdf32ecc4eff935676a2a31fdfdb3",
+    "depth_source/step_0500/r_019.png": "fededbe819b918797b061edfc3aceae1e417047eb3cdb3b2be902fd23e2f9e81",
+    "depth_source/step_0500/r_007.png": "2f984a8fbc36530609698a963f2a56ef6e4d4deef8cad9e3479fe64380e344b4",
+    "depth_source/step_0500/r_020.png": "c159b56ebfb9b1ff98cf146c2e32f1759ce65a415cf9331b3da2c0353a2839af",
+    "depth_source/step_3000/r_013.png": "fe52b743b942bd4ea1b0aade8dda4cf94971663da7d774674242b9a3f9f40301",
+    "depth_source/step_3000/r_001.png": "80cb7014a21a793e54e04f95b69f273744e5cd0964b9f4b190dafdaebda02741",
+    "depth_source/step_3000/r_018.png": "80496f82100b27438c9eeeae6773d5df6fb000e4aa074a17aefc50ec920608a6",
+    "depth_source/step_3000/r_023.png": "f873918dcd79f6f8c5c82e154ee5cd8d6abeb585e725af455a3ffb44c7650bca",
+    "depth_source/step_3000/r_017.png": "4621262122ef0108707cda504c4880da3e58bd549de2fa73c42d20340caa6e68",
+    "depth_source/step_3000/r_019.png": "d6ea02b67fa1a0abaed9d3700dc2bd71468b588dc890fed1d5feaa9d532ce3c6",
+    "depth_source/step_3000/r_007.png": "60d4246c7644c938724f07c606387f496ce83ca6698d28ab37957dfdaaa9d614",
+    "depth_source/step_3000/r_020.png": "fe8feacc422b29fcd0e97b6577e6b4a33a1c6c91e74c7144ed1efba8f5462870",
+    "depth_average/step_0500/r_013.png": "6b24e451e6e9d7f9a12069f6fe128f51579e5889149c06cc3ba096346dc230ed",
+    "depth_average/step_0500/r_001.png": "2abada459670f3472116ec2c6cbf9a94ef2f4cf11f4a659a1d759d4b4c4c828e",
+    "depth_average/step_0500/r_018.png": "b8e1fef49c829d323839c149453973f9a515673411ed525f0b226ef5d2d6946f",
+    "depth_average/step_0500/r_023.png": "38dbe295879766ea9653899a289c7a530f3d8ac39c9e4a79d34f377b72bf4660",
+    "depth_average/step_0500/r_017.png": "09ab38b2437051672b7532ff830de2dbf00b08e52e36278c6fb1a5477117cfad",
+    "depth_average/step_0500/r_019.png": "e72049bf6a6f8fadee3bdbe95dfe3f0084e735fdabc87ed9c2a90d4447b37e8a",
+    "depth_average/step_0500/r_007.png": "f5fef6ce6011419d6a1139353b44090d0497ae417b56c34c83f5d574cc8ef14c",
+    "depth_average/step_0500/r_020.png": "eeadcd2aaeb60d0e5ed9ea07f7734561d5328c60814e5a10bc01b13f441473b4",
+    "depth_average/step_3000/r_013.png": "ab06bdf3b6a7f214f0fec52c954fac5a5059e66c056068dcb3d379cfee523141",
+    "depth_average/step_3000/r_001.png": "7e99bbb502e638774c93b9be75cc1a836bdf17d94b05b83176702af875046f5e",
+    "depth_average/step_3000/r_018.png": "6213adf2d49933c2fbd3f4bd33b933565d0867f5ed00edc8b30d33f3b7eac5e2",
+    "depth_average/step_3000/r_023.png": "b2336c3ef4b3015bbc77398ebbf9cd449efde0eafcc3e85939be4fce2bd7523b",
+    "depth_average/step_3000/r_017.png": "b52921b11e4137ac4930adf7ccb9b5c54464bc157afe49f4fa2e4b0e4d2441c5",
+    "depth_average/step_3000/r_019.png": "3fdecd195c7d7b6a473513e176a66b25e8ab16bc234a20f9282cab18e76ebd94",
+    "depth_average/step_3000/r_007.png": "b45cd61f02311c1e240c4239f519df41eb8a1f633372a939c022501214ced539",
+    "depth_average/step_3000/r_020.png": "603fdd299745a0aab2b9a4695ab74e4576c00019bb5707d38da353baa56eac5d",
+    "hull_average/step_0500/r_013.png": "9eb1ff368db3eac9f741c19bc479a032da5c30193887ea6a6826aadd9caa2343",
+    "hull_average/step_0500/r_001.png": "5fb333804047a7d7a6636292074063eb0f33b9b148cec17d2ccdfa36984512b0",
+    "hull_average/step_0500/r_018.png": "0e2040946986b44d65195d8657fded76af00a47a0e23d11c9d9699bb44aff074",
+    "hull_average/step_0500/r_023.png": "268864a38943c334501aff21a8e645d476fcf6ed661fe5acc72b2bead73f5c01",
+    "hull_average/step_0500/r_017.png": "071f2fc33059b90d5ab150bfde6d6a480f679313cdd91845374c11d9189b0dc3",
+    "hull_average/step_0500/r_019.png": "a4b1b049c3f46892db85b23dd14dd77c23612df0b9d2a52059daf1d03cfa7c11",
+    "hull_average/step_0500/r_007.png": "3b5b966439f5b2d2b8c65edf6a9ed7b8e1d498685b910fb2e3d99d718d8ab6f7",
+    "hull_average/step_0500/r_020.png": "dbfc4605b6c79bd9dab7ff1d327f9051206185464a2834e9475bf09f9b87dae8",
+    "hull_average/step_3000/r_013.png": "3c23e883c6de5a23b6883d3193018ee1452eeb115b322400eeee8e9e7e522298",
+    "hull_average/step_3000/r_001.png": "efb30a577b93cb4bdca2a30577351d6f2df58ef5a2a9f810947cee75f321001d",
+    "hull_average/step_3000/r_018.png": "f271ba9865cbb10d903ebbcffd6fbb9a67fbe22ef44c00c057dfe2ab3dc264bb",
+    "hull_average/step_3000/r_023.png": "9a6f0d8a3b5b0b18bad5334fd728cbbfb77db0d9fe629c740e56e6689f26b4d8",
+    "hull_average/step_3000/r_017.png": "27737e353324057b6e1c637ea12930891a2b7741accb21c33faee72a2920e5d5",
+    "hull_average/step_3000/r_019.png": "2197c8d54ec5916472d56db2b984cc9749e2776716e5cb743d30b9934a308581",
+    "hull_average/step_3000/r_007.png": "bf4fc53b71e19e9cbaf4998b62116f97e083ff3845685558e96e67cd6ef92394",
+    "hull_average/step_3000/r_020.png": "c83ff634abfef3700b25d0dc9e9412b43be23bcb716672bbda9bc527c9db8898"
+  }
+}

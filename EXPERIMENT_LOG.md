@@ -327,3 +327,8 @@ Frozen three-arm, same initialization and estimated poses: annotated intrinsic m
 ## 26 September 2026: photo-only reserved-view audit
 
 Unchanged integrated checkpoint rendered at all eight reserved cameras after a single Sim(3) fit only to four annotated input centers. No heldout RGB/masks on GPU, no retraining, no parameter changes. All eight render hashes and independent pixel rescores passed. Means: 20.57340 full-frame PSNR, 12.43879 foreground PSNR, 0.89648 SSIM, 0.84331 IoU. Actual browser loaded all eight comparisons. The ~31 dB training fits do not transfer to fine unseen hardware or shape; explicit annotated evaluation assistance and quality gate remains open. See `PHOTO_ONLY_RESERVED.md`.
+
+
+## 2026-09-26 — Predicted-depth initialization V2
+
+Three frozen 20,000-Gaussian variants completed on a private T4 job. Input-only V1 feasibility failure preserved; V2 uses predeclared per-input foreground confidence medians. Independent 48-render/24-mean audit passed. Depth-average improved primary mean PSNR by 0.16716 dB over the contemporaneous hull control; source-photo colors reduced foreground PSNR. All eight views still show blur/warped hardware; no production default changed. All browser combinations and three rotating assets verified. See PHOTO_ONLY_DEPTH.md and evidence/photo_only_depth_*_v2_2026-09-26.json.
