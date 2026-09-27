@@ -1,0 +1,94 @@
+{
+  "job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+  "figure": "paperweight-approved-five-views.png",
+  "source_report_sha256": "0223a4c6effed7544455e1c7894ee7f125aed44fbae96649cc638b80f957b878",
+  "source_dataset": "NAVI v1.0 public development paperweight scene",
+  "dataset_attribution": "Jampani et al., NAVI, NeurIPS 2023; https://github.com/google/navi",
+  "figure_method": "Saved training-camera RGBA renders, correct premultiplied white compositing, alpha bounding-box crop, resized for readability. No AI-generated image, no sharpening or geometry correction. Five images are views of the same saved model, not five independent successes or held-out views.",
+  "sources": [
+    {
+      "file": "input_1_render.png",
+      "sha256": "40d9d76376dffd532d0b0a1ee43929db706b101368c54935fbad64497148cc40",
+      "display_crop_xyxy": [
+        137,
+        147,
+        352,
+        325
+      ]
+    },
+    {
+      "file": "input_2_render.png",
+      "sha256": "1fa12d3fd04122bbf7055d606c4504bec5f175c2819783f3b250748139423c25",
+      "display_crop_xyxy": [
+        168,
+        163,
+        395,
+        304
+      ]
+    },
+    {
+      "file": "input_3_render.png",
+      "sha256": "2b941e784a6284ba3da78484333e8d17fba60affbd9f932d1ae4942860a34932",
+      "display_crop_xyxy": [
+        202,
+        146,
+        393,
+        330
+      ]
+    },
+    {
+      "file": "input_4_render.png",
+      "sha256": "f59ab981225481e65b9be69269857be36d7ac0bcdd4f18b79afab9b7eba4f96d",
+      "display_crop_xyxy": [
+        201,
+        140,
+        392,
+        344
+      ]
+    },
+    {
+      "file": "input_5_render.png",
+      "sha256": "a31d18467c1f249b0b3494e9e937ce5c4b0727270c665a1b75ee76f4325eff17",
+      "display_crop_xyxy": [
+        109,
+        161,
+        364,
+        327
+      ]
+    }
+  ],
+  "quality_status": "failed visual gate: blur and stretched geometry",
+  "figure_sha256": "58b074bb9cf7b97be30f5e2cc2a87df31e1117517a8896d938dcbfe64a370932",
+  "mask_review_figure": {
+    "file": "mask-review-before-after.png",
+    "review_id": "1bcf302002a94ed486b000843336a013",
+    "sha256": "dd1aec1b5bd3184eb77fc53f1776b2f6f3eb9edeeb0653a5dda52b0382466711",
+    "method": "Verified saved binary mask PNGs; same crop for each prediction/correction pair, nearest-neighbor resizing. AI-assisted approximate development edits, not official dataset masks.",
+    "sources": [
+      {
+        "photo_index": 4,
+        "source_sha256": "7262793dd9717253abd7224fe1cdbc6c3807b122adf8a05a555f2b4fb858c1ef",
+        "approved_sha256": "74515acdd64f40af5d72303ad1dff6c78ddd345bd159c23b6ce243cf650aa13e",
+        "approved_revision": 2,
+        "display_crop_xyxy": [
+          1662,
+          689,
+          3079,
+          2197
+        ]
+      },
+      {
+        "photo_index": 5,
+        "source_sha256": "c5df9d8432eb4547c75cd1601bb1b743ce5e5828f1b69c0506990191708d2c82",
+        "approved_sha256": "b06fbfd7d93043874798d8443af22fbccdfbbd83d202068583b717d4f4cb8bdd",
+        "approved_revision": 4,
+        "display_crop_xyxy": [
+          908,
+          829,
+          2851,
+          2053
+        ]
+      }
+    ]
+  }
+}
