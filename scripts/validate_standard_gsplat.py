@@ -94,11 +94,15 @@ def validate(output, source, report_path):
     saved = np.load(output/'cameras_initialization.npz', allow_pickle=False)
     if saved['image_names'].tolist() != names:
         raise ValueError('Saved camera names differ')
+    np.testing.assert_array_equal(saved['train_indices'], [i for i in range(301) if i % 8])
+    np.testing.assert_array_equal(saved['heldout_indices'], list(range(0, 301, 8)))
     models = read_camera_model(source/'sparse/0/cameras.bin')
     poses = read_camera_poses(source/'sparse/0/images.bin')
     normalization = saved['normalization']
     for index, name in enumerate(names):
         cid, camera = poses[name]
+        if saved['camera_ids'][index] != cid:
+            raise ValueError('Saved camera identity differs')
         normalized = normalization @ camera
         normalized[:3, :3] /= np.linalg.norm(normalized[0, :3])
         np.testing.assert_allclose(normalized, saved['camtoworlds'][index], atol=2e-5, rtol=2e-5)

@@ -1,0 +1,172 @@
+{
+  "artifact_integrity": "passed",
+  "source_files_checked": 305,
+  "reserved_rgb_views_checked": 38,
+  "saved_cameras_checked": 301,
+  "initial_sfm_points_checked": 182686,
+  "native_sh_checkpoint_match": true,
+  "gaussian_count": 1099537,
+  "mean_uint8_psnr_db": 21.74917016502873,
+  "trainer_float_psnr_db": 21.72976303100586,
+  "per_view": [
+    {
+      "name": "00001.jpg",
+      "psnr_uint8_db": 22.674042194171008
+    },
+    {
+      "name": "00009.jpg",
+      "psnr_uint8_db": 25.256364158042093
+    },
+    {
+      "name": "00017.jpg",
+      "psnr_uint8_db": 26.090752603385077
+    },
+    {
+      "name": "00025.jpg",
+      "psnr_uint8_db": 22.827638997914956
+    },
+    {
+      "name": "00033.jpg",
+      "psnr_uint8_db": 24.182207476371932
+    },
+    {
+      "name": "00041.jpg",
+      "psnr_uint8_db": 20.759821606067
+    },
+    {
+      "name": "00049.jpg",
+      "psnr_uint8_db": 21.416854404552677
+    },
+    {
+      "name": "00057.jpg",
+      "psnr_uint8_db": 22.523901838942166
+    },
+    {
+      "name": "00065.jpg",
+      "psnr_uint8_db": 24.900934346715403
+    },
+    {
+      "name": "00073.jpg",
+      "psnr_uint8_db": 21.563035214356052
+    },
+    {
+      "name": "00081.jpg",
+      "psnr_uint8_db": 21.8821134073032
+    },
+    {
+      "name": "00089.jpg",
+      "psnr_uint8_db": 19.519127575117853
+    },
+    {
+      "name": "00097.jpg",
+      "psnr_uint8_db": 22.94784621383424
+    },
+    {
+      "name": "00105.jpg",
+      "psnr_uint8_db": 23.511096100908855
+    },
+    {
+      "name": "00113.jpg",
+      "psnr_uint8_db": 17.515332907551795
+    },
+    {
+      "name": "00121.jpg",
+      "psnr_uint8_db": 21.516511947385396
+    },
+    {
+      "name": "00129.jpg",
+      "psnr_uint8_db": 18.84724648373811
+    },
+    {
+      "name": "00137.jpg",
+      "psnr_uint8_db": 22.739180745839043
+    },
+    {
+      "name": "00145.jpg",
+      "psnr_uint8_db": 20.45088606893482
+    },
+    {
+      "name": "00153.jpg",
+      "psnr_uint8_db": 21.709678309981264
+    },
+    {
+      "name": "00161.jpg",
+      "psnr_uint8_db": 20.13912919821649
+    },
+    {
+      "name": "00169.jpg",
+      "psnr_uint8_db": 22.329746461549014
+    },
+    {
+      "name": "00177.jpg",
+      "psnr_uint8_db": 22.390051030510527
+    },
+    {
+      "name": "00185.jpg",
+      "psnr_uint8_db": 18.496373504977054
+    },
+    {
+      "name": "00193.jpg",
+      "psnr_uint8_db": 18.604905836536936
+    },
+    {
+      "name": "00201.jpg",
+      "psnr_uint8_db": 23.568030849029174
+    },
+    {
+      "name": "00209.jpg",
+      "psnr_uint8_db": 22.032206721959234
+    },
+    {
+      "name": "00217.jpg",
+      "psnr_uint8_db": 20.941332982296604
+    },
+    {
+      "name": "00225.jpg",
+      "psnr_uint8_db": 19.450336282068065
+    },
+    {
+      "name": "00233.jpg",
+      "psnr_uint8_db": 26.80676058435711
+    },
+    {
+      "name": "00241.jpg",
+      "psnr_uint8_db": 21.8787834436165
+    },
+    {
+      "name": "00249.jpg",
+      "psnr_uint8_db": 26.161761272173717
+    },
+    {
+      "name": "00257.jpg",
+      "psnr_uint8_db": 24.88118254885935
+    },
+    {
+      "name": "00265.jpg",
+      "psnr_uint8_db": 13.608198881044348
+    },
+    {
+      "name": "00273.jpg",
+      "psnr_uint8_db": 19.78985743235595
+    },
+    {
+      "name": "00281.jpg",
+      "psnr_uint8_db": 16.504041545225377
+    },
+    {
+      "name": "00289.jpg",
+      "psnr_uint8_db": 23.723939949667255
+    },
+    {
+      "name": "00297.jpg",
+      "psnr_uint8_db": 22.32725514553604
+    }
+  ],
+  "quality_status": "unverified_pending_actual_viewer_and_visual_review",
+  "limits": [
+    "Dataset COLMAP poses/points were prepared with the complete capture, including reserved images. Only reserved RGB supervision is withheld from Gaussian fitting.",
+    "Different scene and input count from current object baseline; cannot claim an improvement of the four/five-photo product.",
+    "The browser .splat preview drops directional SH; native PLY and saved SH renders retain it.",
+    "This is our own new training run, not the external precomputed train.splat demo."
+  ]
+}

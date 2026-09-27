@@ -4,7 +4,28 @@
 
 **Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
 
-**Engine improvement in progress:** the first private [established-trainer railway baseline](./STANDARD_GSPLAT_BASELINE.md) failed during dependency installation, before training. The private CPU preflight now passes, after correcting the viewer pin, package shadowing and stale imports. A separately recorded corrected private GPU run is RUNNING with matching source. [CPU check](./evidence/standard_gsplat_preflight_pass_2026-09-27.json) · [Corrected submission](./evidence/standard_gsplat_corrected_submission_2026-09-27.json). Training output and quality verification remain pending. All 305 downloaded input files match the independently retrieved source. [Failure evidence](./evidence/standard_gsplat_failure_2026-09-27.json). No new reconstruction result or four/five-photo improvement is claimed.
+**Established-trainer benchmark completed:** our own railway Gaussian model trained successfully, passed independent source/checkpoint/render checks, and was inspected in free rotation. This establishes a many-view appearance baseline; the four/five-photo product quality gate remains open. [Completed evidence and limitations](./STANDARD_GSPLAT_BASELINE.md).
+
+## Our trained railway scene — verified many-view result
+
+[![Our actual trained railway model rendered along the saved camera path](./docs/assets/standard-gsplat/trained-train.gif)](./STANDARD_GSPLAT_BASELINE.md)
+
+**[Rotate our native 3D model in the running local viewer](http://127.0.0.1:8012/)** — drag to orbit; scroll to zoom; use Reset camera to recover the starting view. This link works on the computer hosting the demo. GitHub renders the animation above; it cannot embed this interactive viewer directly.
+
+| Verified result | Value |
+| --- | --- |
+| Engine | gsplat 1.3.0; adaptive Gaussians; degree-three directional colour |
+| Inputs | 301 public railway photos; 263 RGB fitting / 38 reserved RGB views |
+| Independent PNG PSNR | **21.75 dB** across all 38 reserved comparisons |
+| Saved-checkpoint float metrics | PSNR 21.73 dB · SSIM 0.809 · LPIPS 0.167 |
+| Model / compute | **1,099,537 Gaussians** · 30,000 steps · one Tesla T4 |
+| Runner duration | **71.92 minutes**, including setup/download/training/evaluation/export; queue and local download excluded |
+
+This is **our new training run**, separate from the external reference below. The complete capture supplies COLMAP cameras, initial geometry and point colours, including information from reserved images. It is therefore a **many-view provided-SfM appearance benchmark**, not a strict unseen-image test or a reconstruction from four/five photos.
+
+Train paint, lettering and much of the body structure are recognizable. Background vegetation, thin parts and ground remain blurred or stretched; free orbit can expose severe floaters and missing structure outside capture coverage. **This is not an accurate recovered mesh or a finished universal reconstruction engine.** All 38 pairs were inspected, including the poorest view (13.61 dB).
+
+[Highest/lowest PSNR comparisons](./docs/assets/standard-gsplat/best-worst.png) · [Actual free-orbit limitations](./docs/assets/standard-gsplat/native-off-capture.png) · [Independent validation](./evidence/standard_gsplat_validation_2026-09-27.json) · [Visual review and runtime](./evidence/standard_gsplat_completed_2026-09-27.json) · [Animation provenance](./docs/assets/standard-gsplat/provenance.json)
 
 ## Full railway scene — external 3D reference
 
