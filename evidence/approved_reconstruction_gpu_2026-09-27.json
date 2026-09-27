@@ -1,0 +1,93 @@
+{
+  "schema": "veriview3d.approved_reconstruction_evidence.v1",
+  "job": {
+    "schema": "veriview3d.reconstruction_job.v1",
+    "job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+    "session_id": null,
+    "state": "verified",
+    "created_at": "2026-09-27T04:08:52.417866+00:00",
+    "updated_at": "2026-09-27T04:35:10.021676+00:00",
+    "photo_count": 5,
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "capture_zip_sha256": "86270f17ff2fb3a254b1627d865c4ec0a827ebf195555f06235ee03386878214",
+    "cloud_consent": {
+      "destination": "private Kaggle dataset and notebook",
+      "photos_and_boxes": true
+    },
+    "quality_status": "unverified",
+    "job_kind": "reconstruction",
+    "mask_review_id": "1bcf302002a94ed486b000843336a013",
+    "message": "Saved 3D artifact verified. Inspect the model; reconstruction fidelity has not passed a quality gate.",
+    "dataset_ref": "hasnatkhan010/veriview3d-capture-inputs-7b9e08e9a6c349d0",
+    "runner_normalized_text_sha256": "d33ee0643aa4f39acfe909223c1d3ab8026f6604e68384dd877560564addb7d9",
+    "dataset_private_verified": true,
+    "kernel_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0",
+    "kernel_version": 1,
+    "kernel_private_verified": true,
+    "remote_source_verified": true,
+    "output_summary": {
+      "gaussian_count": 20000,
+      "files_checked": 19,
+      "hull_voxels": 360384,
+      "quality_status": "unverified"
+    }
+  },
+  "validation": {
+    "status": "verified_saved_artifacts",
+    "quality_status": "unverified",
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "gpu_report_sha256": "0223a4c6effed7544455e1c7894ee7f125aed44fbae96649cc638b80f957b878",
+    "files_checked": 19,
+    "hull_voxels": 360384,
+    "gaussian_count": 20000,
+    "training_input_fit": [
+      {
+        "input_index": 1,
+        "training_view_psnr_db": 32.01603032708818,
+        "training_view_silhouette_iou": 0.9889762314526257
+      },
+      {
+        "input_index": 2,
+        "training_view_psnr_db": 32.370393481421516,
+        "training_view_silhouette_iou": 0.9836487848583269
+      },
+      {
+        "input_index": 3,
+        "training_view_psnr_db": 32.31119569461217,
+        "training_view_silhouette_iou": 0.9761463892822133
+      },
+      {
+        "input_index": 4,
+        "training_view_psnr_db": 33.10687376537319,
+        "training_view_silhouette_iou": 0.9859744094488189
+      },
+      {
+        "input_index": 5,
+        "training_view_psnr_db": 31.558995289263628,
+        "training_view_silhouette_iou": 0.9858360439741426
+      }
+    ],
+    "splat_validation": {
+      "original_bytes_match_gpu_hash": true,
+      "local_reexport_byte_identical": false,
+      "canonical_centers_colors_rotations_exact": true,
+      "max_scale_float32_ulps": 1,
+      "scale_tolerance_ulps": 2,
+      "gpu_torch_version": "2.10.0+cu128",
+      "local_torch_version": "2.14.0+cpu"
+    },
+    "caveat": "Recomputed normalization/initialization with the same CPU helpers; not an independent algorithm audit. Input fit is not unseen-view quality."
+  },
+  "browser_inspection": {
+    "asset_loaded": true,
+    "orbit_drag_changed_view": true,
+    "directions_inspected": 2,
+    "observations": [
+      "Recognizable flower-decorated stone; substantial blur at viewer scale.",
+      "Second viewing direction exposes stretched, smeared geometry and overlapping details."
+    ],
+    "visual_quality_gate": "failed",
+    "geometry_accuracy": "unverified"
+  },
+  "limitations": "Successful workflow and artifact identity do not establish quality. Training-view fit uses development inputs and approximate AI-assisted masks; it is not held-out performance."
+}
