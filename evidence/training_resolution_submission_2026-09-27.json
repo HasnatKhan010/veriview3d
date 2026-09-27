@@ -1,0 +1,30 @@
+{
+  "schema": "veriview3d.resolution_trial_submission.v1",
+  "job_id": "3d977112a3924219aa6ac7443de0c063",
+  "baseline_job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+  "observed_state": "running",
+  "observed_updated_at": "2026-09-27T06:41:33.002732+00:00",
+  "retry_absence_check": {
+    "account_notebook_count": 45,
+    "requested_notebook_absent": true,
+    "control_notebook_accessible": true,
+    "control_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0",
+    "checked_at": "2026-09-27T06:40:20.843624+00:00",
+    "requested_ref": "hasnatkhan010/veriview3d-capture-run-3d977112a3924219",
+    "runner_normalized_text_sha256": "41a691befeeebbb8a706f9ec9a0120f8e2d7da16bf3286e747df7771cdbcc92a",
+    "dataset_private_verified": true,
+    "previous_error_type": "ConnectionError"
+  },
+  "kernel_ref": "hasnatkhan010/veriview3d-capture-run-3d977112a3924219",
+  "dataset_ref": "hasnatkhan010/veriview3d-capture-inputs-3d977112a3924219",
+  "kernel_private_verified": true,
+  "remote_source_verified": true,
+  "runner_normalized_text_sha256": "41a691befeeebbb8a706f9ec9a0120f8e2d7da16bf3286e747df7771cdbcc92a",
+  "identical_capture_zip_bytes": true,
+  "identical_approved_mask_package_members": true,
+  "protocol_only_change": {
+    "training_resolution": 1024
+  },
+  "quality_status": "unverified",
+  "caveat": "Submission evidence only. No GPU outputs or 1024 quality improvement checked yet. Retry was one saved-ID/source submission after complete authenticated account listing verified absence, with an accessible private control."
+}
