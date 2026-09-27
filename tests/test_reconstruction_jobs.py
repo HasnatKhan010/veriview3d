@@ -192,3 +192,35 @@ def test_worker_rejects_unverified_remote_privacy_before_kernel_submission(tmp_p
     saved = jobs.read(record['job_id'])
     assert saved['state'] == 'failed' and saved['quality_status'] == 'unverified'
     assert 'kernel_ref' not in saved
+
+
+def test_resumed_upload_preserves_file_and_rejects_changed_bytes(tmp_path):
+    import importlib.util
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('bounded_worker', root/'scripts/kaggle_capture_worker.py')
+    worker = importlib.util.module_from_spec(spec); spec.loader.exec_module(worker)
+    source = tmp_path/'source.bin'; destination = tmp_path/'upload.bin'
+    source.write_bytes(b'frozen bytes')
+    worker.stage_upload_file(source, destination)
+    before = destination.stat().st_mtime_ns
+    worker.stage_upload_file(source, destination)
+    assert destination.stat().st_mtime_ns == before
+    source.write_bytes(b'different bytes')
+    with pytest.raises(ValueError, match='frozen input'):
+        worker.stage_upload_file(source, destination)
+    assert destination.read_bytes() == b'frozen bytes'
+
+
+def test_sdk_request_timeouts_preserve_explicit_values(monkeypatch):
+    import importlib.util, requests
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('bounded_worker', root/'scripts/kaggle_capture_worker.py')
+    worker = importlib.util.module_from_spec(spec); spec.loader.exec_module(worker)
+    calls = []
+    monkeypatch.setattr(requests.sessions.Session, 'send', lambda self, request, **kwargs: calls.append(kwargs))
+    worker.configure_request_timeouts()
+    session = requests.Session()
+    session.send(object(), timeout=None)
+    session.send(object(), timeout=7)
+    assert calls[0]['timeout'] == (20, 120)
+    assert calls[1]['timeout'] == 7
