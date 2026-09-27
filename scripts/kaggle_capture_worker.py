@@ -87,7 +87,7 @@ def run(job_root,job_id,owner,validation_python):
 def monitor_existing(api,jobs,job_id,directory,ref,source,validation_python):
     remote=directory/'remote';api.kernels_pull(ref,str(remote),metadata=True,quiet=True)
     metadata=json.loads((remote/'kernel-metadata.json').read_text(encoding='utf-8'))
-    if metadata['is_private'] is not True or metadata['enable_gpu'] is not True or (remote/metadata['code_file']).read_text(encoding='utf-8')!=source:raise RuntimeError('Remote privacy/GPU/source verification failed')
+    if metadata['id']!=ref or metadata['dataset_sources']!=[jobs.read(job_id)['dataset_ref']] or metadata['is_private'] is not True or metadata['enable_gpu'] is not True or (remote/metadata['code_file']).read_text(encoding='utf-8')!=source:raise RuntimeError('Remote identity/dataset/privacy/GPU/source verification failed')
     jobs.update(job_id,kernel_private_verified=True,remote_source_verified=True)
     deadline=time.monotonic()+4*3600
     while time.monotonic()<deadline:
@@ -104,7 +104,7 @@ def monitor_existing(api,jobs,job_id,directory,ref,source,validation_python):
     pattern=r'^(capture_reconstruction_report\.json|checkpoint\.pt|preview\.splat|depth_camera\.npz|initialization\.npz|photo_[1-5]_mask\.png|input_[1-5]_(rgb512|render)\.png)$'
     if segmentation:pattern=r'^(capture_foreground_report\.json|photo_[1-5]_mask\.png)$'
     api.kernels_output(ref,str(output),file_pattern=pattern,quiet=True)
-    jobs.update(job_id,state='validating',message='Checking artifact hashes, input consistency, camera normalization and the Gaussian export.')
+    jobs.update(job_id,state='validating',message='Checking mask hashes, input consistency, binary pixels and dimensions.' if segmentation else 'Checking artifact hashes, input consistency, camera normalization and the Gaussian export.')
     with (directory/'validation.log').open('w',encoding='utf-8') as log:
         command=[validation_python,'-X','utf8',str(ROOT/('scripts/validate_capture_segmentation.py' if segmentation else 'scripts/validate_capture_reconstruction.py')),str(directory/'capture.zip'),str(output),'--protocol',str(directory/'protocol.json'),'--report',str(directory/'validation.json')]
         if reviewed_package:=jobs.read(job_id).get('mask_review_id'):command+=['--approved-masks',str(directory/'approved-masks.zip')]
