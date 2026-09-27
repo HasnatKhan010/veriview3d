@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-09-27T12:07:55.405637+00:00",
+  "kernel_ref": "hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1",
+  "state": "error",
+  "runner_source_sha256": "36323fe2678af788cd0b5a2bf6d0c9ecad08003bec0bc196510cc755803a2940",
+  "remote_source_private_gpu_verified": true,
+  "stage": "dependency_installation_before_training",
+  "failure": "nerfview==0.0.2 requires viser==0.2.1; runner incorrectly pinned viser==0.2.7",
+  "runtime_seconds": 203.89637046399997,
+  "runtime_scope": "Runner download and failed setup only; excludes Kaggle queue/startup",
+  "input_files_independently_byte_hash_verified": 305,
+  "training_started": false,
+  "checkpoint_available": false,
+  "renders_available": false,
+  "quality_status": "not_evaluated_no_model",
+  "metrics": null,
+  "preserved_output_sha256": {
+    "standard_gsplat_report.json": "8205da7b5520e16ff44af4d6748980891a5b7ba4a66900b38dec8ab5602d334d",
+    "veriview3d-established-trainer-railway-baseline-v1.log": "3ba4c2a6346c7e69931b068f64702b548742aa433fa86851d64ef843789fe9a1"
+  },
+  "corrected_pin": "viser==0.2.1",
+  "corrected_direct_pin_metadata_audit": {
+    "compatible": true,
+    "conflicts": [],
+    "target": "Linux Python 3.12",
+    "source_sha256": "d6d050baf172ba7374ac5449a0dfb628d675168c125aa5b864290618a4a63a4f",
+    "limitations": "Direct-pin metadata compatibility for Linux Python 3.12; not full dependency resolution, imports or CUDA execution"
+  },
+  "retry_submitted": false,
+  "frozen_failed_source_changed": false
+}

@@ -82,7 +82,7 @@ def main():
         report['input_files'] = {str(p.relative_to(data)): {'bytes': p.stat().st_size, 'sha256': sha(p)}
                                  for p in sorted(data.rglob('*')) if p.is_file()}
         dependencies = ['gsplat==1.3.0', 'numpy==1.26.4', 'opencv-python==4.11.0.86',
-                        'nerfview==0.0.2', 'viser==0.2.7', 'tyro==0.8.14',
+                        'nerfview==0.0.2', 'viser==0.2.1', 'tyro==0.8.14',
                         'torchmetrics[image]==1.6.1', 'scikit-learn==1.5.2',
                         'imageio==2.37.0', 'imageio-ffmpeg==0.6.0',
                         'Pillow==11.2.1', 'tensorboard==2.19.0', 'PyYAML==6.0.2',
