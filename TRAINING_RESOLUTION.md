@@ -1,15 +1,55 @@
 # Original-pixel training resolution comparison
 
-This opt-in experiment changes Gaussian training to 1024 square pixels, reading original RGB and approved mask pixels. Camera/depth estimation, 512-pixel letterboxing, normalization, silhouette initialization, seed, 20,000 Gaussians, loss, optimizer rates and 3,000 steps retain the baseline settings. Cameras scale with the training image; rounded 512 content bounds and padding are scaled by an integer rather than independently re-rounded. The default remains 512.
+## Decision: retain 512
 
-Saved input RGB and comparison renders remain at 512, with the original comparison intrinsics. The report records native training dimensions, intrinsics and hashes of the original-pixel training arrays. Local validation recomputes those arrays and verifies the hashes. This is not upsampling the 512 training image.
+The 1024 experiment completed on 27 September 2026. All 19 saved artifacts passed validation, but **visual quality failed**: blur and stretched geometry remain. Higher training resolution did not produce a convincing improvement, so the production default remains **512**. The 1024 path is an opt-in research capability, not an adopted quality fix.
 
-Use the same five paperweight photos and approved revisions as completed job 7b9e08e9a6c349d091b6d77d29c90e80. Independently compare camera/depth and initial Gaussian arrays between runs before attributing any difference solely to resolution. Inspect both training renders and actual rotating assets. Do not treat training-view PSNR, white-background similarity or low loss as proof of accurate unseen geometry.
+![Five common-resolution reference, baseline and candidate views](./docs/assets/readme-results/training-resolution-comparison.png)
 
-This change has no density control or pose refinement. Higher resolution is a hypothesis; sharper results remain unverified until the actual GPU comparison completes. Native output detail, stretching, blur and runtime all matter.
+All rows are the same five training cameras, rendered at 512 for comparison. The original photographs and approximate approved masks are from the reused NAVI paperweight development case. This is not a held-out or independent phone-photo test. No sharpening or generated imagery is used; Gaussian RGB is composited correctly as premultiplied RGB plus the white background contribution.
 
-Submission job 3d977112a3924219aa6ac7443de0c063 uploaded the private dataset after a long connection stall, then lost the connection during SaveKernel. Its state is submission_unknown; no GPU execution is confirmed. Exact account listing found no matching notebook and the pull endpoint returned 403, so absence is not proven and the notebook has not been resubmitted. The SDK uploader had no explicit request timeout. Worker and recovery requests now bound connection/read waits; original upload bytes and mtime are retained when staging an existing package so SDK resumable-upload state remains usable.
+## Controlled change
 
-The comparison script validates both jobs before scoring the same original-pixel reference masks, handles premultiplied RGB correctly, and checks exact saved camera/depth/initialization arrays. Its baseline-versus-itself execution is only a tool check, not 1024-result evidence.
+Baseline job: `7b9e08e9a6c349d091b6d77d29c90e80`. Candidate: `3d977112a3924219aa6ac7443de0c063`.
 
-The saved-ID retry succeeded after a complete authenticated account listing (45 notebooks) established that the requested notebook was absent and the completed private baseline was accessible. No new dataset or job was created. Kaggle now reports RUNNING; exact source, GPU configuration, identity, dataset and privacy passed recovery verification. Capture ZIP bytes and all approved-mask package members match the baseline, and the frozen protocol differs only in training_resolution=1024. Evidence is in `evidence/training_resolution_submission_2026-09-27.json`. All 107 local tests passed after retry guards. GPU output and quality gates remain pending.
+The opt-in path trains at 1024 square pixels using original RGB and approved mask pixels. Camera/depth inference and initialization retain the 512 baseline path. Rounded content bounds and padding are scaled by two with the intrinsics; they are not independently re-rounded. Saved comparison RGB and renders remain at 512. Native training array hashes and intrinsics were recomputed locally and matched the GPU report.
+
+Capture ZIP bytes are identical. Every member of both capture and approved-mask ZIPs matches byte for byte; approved revisions are `2,2,2,2,4`. The protocols differ only in `training_resolution=1024`. Both runs use the same seed, 20,000 initial Gaussians, 360,384 hull voxels, 3,000 steps, loss and optimizer rates. No pose refinement or density control was added.
+
+Both the comparison tool and a separate raw-byte/dtype/shape check found **exactly identical saved depth, confidence, camera extrinsics, intrinsics, initial means and initial colors**. Their SHA-256 hashes are recorded in the [completed evidence](./evidence/training_resolution_comparison_2026-09-27.json). This supports comparing resolution under the frozen settings; it does not establish that the shared estimated cameras or initial geometry are physically correct. A single seed does not establish robustness to stochastic variation.
+
+## Measured results
+
+Means of five common-512 training views:
+
+| Measurement | Baseline 512 | Candidate 1024 |
+| --- | ---: | ---: |
+| Foreground PSNR (dB) | 22.2680 | 22.1492 |
+| Full-frame PSNR (dB) | 32.2727 | 32.0164 |
+| SSIM | 0.971384 | 0.970634 |
+| Silhouette IoU | 0.984118 | 0.983882 |
+| Total reconstruction script time (Tesla T4) | 1,392.79 s | 1,409.02 s |
+| Gaussian training stage | 1,291.258 s | 1,293.437 s |
+
+Runtime excludes queue, upload and base environment startup. Foreground PSNR declines in four of five views; view 1 gains only 0.0276 dB. Silhouette IoU improves only in view 4. White-background metrics and training fit cannot establish unseen surfaces or accurate geometry.
+
+All five comparison rows were inspected. The actual saved baseline and candidate `.splat` assets were loaded in the WebGL viewer and rotated. Both retain smeared flower/lettering detail. Candidate side and rear directions expose stretched, overlapping translucent surfaces; the matched baseline side rotation shows similar distortion. The candidate therefore fails the useful-3D visual gate. This is an AI-assisted development assessment; the independent student evaluation remains outstanding.
+
+Higher resolution alone is insufficient under this fixed-density, constant-color renderer and estimated geometry. The comparison does not isolate which remaining limitation dominates. The next adapter change must target structure/detail and pass the same fixed comparison before adoption.
+
+## Submission history and resilience
+
+The initial private dataset upload stalled, then a connection dropped during SaveKernel, leaving submission uncertain. An empty filtered listing and a 403 pull response were not treated as proof of absence. After the indexing wait, a complete authenticated account-wide listing of 45 notebooks, with the completed private baseline accessible, established absence. One retry used the saved job ID, notebook identity and exact original source; no new job or dataset was created. Recovery verified privacy, GPU configuration, attached dataset and source SHA-256 `41a691befeeebbb8a706f9ec9a0120f8e2d7da16bf3286e747df7771cdbcc92a`. The worker completed and validated the outputs at 07:05:29 UTC.
+
+SDK requests now have bounded connect/read waits while preserving explicit timeouts. Staging retains verified existing upload bytes and mtime for resumable tokens. Retry requires a fresh complete account listing and accessible control notebook; existing notebooks must be recovered. [Submission audit](./evidence/training_resolution_submission_2026-09-27.json) is historical; [completed evidence](./evidence/training_resolution_comparison_2026-09-27.json) records the final verified state.
+
+## Reproduce locally
+
+With both private job snapshots downloaded and the project plus PyTorch installed:
+
+```powershell
+python scripts/compare_capture_resolution.py BASELINE_JOB_DIR CANDIDATE_JOB_DIR OUTPUT_DIR
+python scripts/record_resolution_comparison.py JOB_ROOT OUTPUT_DIR
+```
+
+The comparison validates both artifact sets before scoring. The evidence recorder is specific to the two IDs above and records the documented visual assessment; it does not perform or replace browser inspection. The baseline-versus-itself execution was only a comparison-tool check. Local tests passed (107); CI checks Python 3.11 and 3.12, skipping only the optional Torch export test where Torch is unavailable.

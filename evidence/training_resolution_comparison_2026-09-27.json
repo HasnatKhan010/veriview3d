@@ -1,0 +1,347 @@
+{
+  "scope": "Training-input fit on development photos, not unseen-view or geometry accuracy",
+  "baseline_job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+  "candidate_job_id": "3d977112a3924219aa6ac7443de0c063",
+  "candidate_job": {
+    "schema": "veriview3d.reconstruction_job.v1",
+    "job_id": "3d977112a3924219aa6ac7443de0c063",
+    "session_id": null,
+    "state": "verified",
+    "created_at": "2026-09-27T05:14:54.840264+00:00",
+    "updated_at": "2026-09-27T07:05:29.324123+00:00",
+    "photo_count": 5,
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "capture_zip_sha256": "86270f17ff2fb3a254b1627d865c4ec0a827ebf195555f06235ee03386878214",
+    "cloud_consent": {
+      "destination": "private Kaggle dataset and notebook",
+      "photos_and_boxes": true
+    },
+    "quality_status": "unverified",
+    "job_kind": "reconstruction",
+    "mask_review_id": "1bcf302002a94ed486b000843336a013",
+    "baseline_job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+    "experiment": "original-pixel training resolution 1024; other model settings unchanged",
+    "submission_actor": "agent-staged public development comparison under existing Kaggle authorization",
+    "message": "Saved 3D artifact verified. Inspect the model; reconstruction fidelity has not passed a quality gate.",
+    "dataset_ref": "hasnatkhan010/veriview3d-capture-inputs-3d977112a3924219",
+    "runner_normalized_text_sha256": "41a691befeeebbb8a706f9ec9a0120f8e2d7da16bf3286e747df7771cdbcc92a",
+    "dataset_private_verified": true,
+    "error_type": "ConnectionError",
+    "retry_absence_check": {
+      "account_notebook_count": 45,
+      "requested_notebook_absent": true,
+      "control_notebook_accessible": true,
+      "control_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0",
+      "checked_at": "2026-09-27T06:40:20.843624+00:00",
+      "requested_ref": "hasnatkhan010/veriview3d-capture-run-3d977112a3924219",
+      "runner_normalized_text_sha256": "41a691befeeebbb8a706f9ec9a0120f8e2d7da16bf3286e747df7771cdbcc92a",
+      "dataset_private_verified": true,
+      "previous_error_type": "ConnectionError"
+    },
+    "kernel_ref": "hasnatkhan010/veriview3d-capture-run-3d977112a3924219",
+    "kernel_private_verified": true,
+    "remote_source_verified": true,
+    "output_summary": {
+      "gaussian_count": 20000,
+      "files_checked": 19,
+      "hull_voxels": 360384,
+      "quality_status": "unverified"
+    }
+  },
+  "candidate_validation": {
+    "status": "verified_saved_artifacts",
+    "quality_status": "unverified",
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "gpu_report_sha256": "5ef0021721212616290ed649d3102a9bda9e3e1ebc45f21bf71f85d1dec3f2a0",
+    "files_checked": 19,
+    "hull_voxels": 360384,
+    "gaussian_count": 20000,
+    "training_input_fit": [
+      {
+        "input_index": 1,
+        "training_view_psnr_db": 31.645065576610097,
+        "training_view_silhouette_iou": 0.9877052983204974
+      },
+      {
+        "input_index": 2,
+        "training_view_psnr_db": 31.947856253309567,
+        "training_view_silhouette_iou": 0.9836166405725788
+      },
+      {
+        "input_index": 3,
+        "training_view_psnr_db": 32.3011897684823,
+        "training_view_silhouette_iou": 0.9759508134283693
+      },
+      {
+        "input_index": 4,
+        "training_view_psnr_db": 32.877619792249064,
+        "training_view_silhouette_iou": 0.9867598562779938
+      },
+      {
+        "input_index": 5,
+        "training_view_psnr_db": 31.30995198552064,
+        "training_view_silhouette_iou": 0.9853720672227473
+      }
+    ],
+    "splat_validation": {
+      "original_bytes_match_gpu_hash": true,
+      "local_reexport_byte_identical": false,
+      "canonical_centers_colors_rotations_exact": true,
+      "max_scale_float32_ulps": 1,
+      "scale_tolerance_ulps": 2,
+      "gpu_torch_version": "2.10.0+cu128",
+      "local_torch_version": "2.14.0+cpu"
+    },
+    "caveat": "Recomputed normalization/initialization with the same CPU helpers; not an independent algorithm audit. Input fit is not unseen-view quality."
+  },
+  "input_package_check": {
+    "capture.zip": {
+      "baseline_sha256": "86270f17ff2fb3a254b1627d865c4ec0a827ebf195555f06235ee03386878214",
+      "candidate_sha256": "86270f17ff2fb3a254b1627d865c4ec0a827ebf195555f06235ee03386878214",
+      "all_member_bytes_equal": true,
+      "members": {
+        "capture_manifest.json": true,
+        "photo_1.png": true,
+        "photo_2.png": true,
+        "photo_3.png": true,
+        "photo_4.png": true,
+        "photo_5.png": true
+      }
+    },
+    "approved-masks.zip": {
+      "baseline_sha256": "989af2f4a0889f9459978e1167f597b4e4106ee11df9f57c5843c0426bb53d15",
+      "candidate_sha256": "0e37e704b9c6f31e2a15f9a0728d2548840d5a7b1d8df99affd2d054d5bc7f87",
+      "all_member_bytes_equal": true,
+      "members": {
+        "approved_masks.json": true,
+        "photo_1_mask.png": true,
+        "photo_2_mask.png": true,
+        "photo_3_mask.png": true,
+        "photo_4_mask.png": true,
+        "photo_5_mask.png": true
+      }
+    }
+  },
+  "independent_raw_array_check": {
+    "depth_camera.npz": {
+      "depth": {
+        "shape": [
+          5,
+          518,
+          518,
+          1
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "b5f11ddd5397d9bef684798187e2b21bf6505c549b9929bc2ba2e7d561013507"
+      },
+      "confidence": {
+        "shape": [
+          5,
+          518,
+          518
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "c2cd5a5eaba2107d42c3d74b67c650f44de415887cfa3f40efcb0ba532fd0004"
+      },
+      "views": {
+        "shape": [
+          5,
+          3,
+          4
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "40eea7ef461e0d9ae5c2538e8faa6c2b2c5d1fa0b5a7ab1a5024408637f825fc"
+      },
+      "intrinsics": {
+        "shape": [
+          5,
+          3,
+          3
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "66cf59afe10e47a72d0039ee074a13aa80415b97c55edc7b07f64bf46fcd7878"
+      }
+    },
+    "initialization.npz": {
+      "means": {
+        "shape": [
+          20000,
+          3
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "2a8a7d8e71c95186f027c29b03b0799b49067228793f53cb3b3d094caf515b19"
+      },
+      "colors": {
+        "shape": [
+          20000,
+          3
+        ],
+        "dtype": "float32",
+        "both_raw_array_sha256": "cf53a9f62426bb05aa76c305b3d58150297923c05f47c6f0b0ab33b79578ac1f"
+      }
+    }
+  },
+  "comparison": {
+    "scope": "Training-input fit on development photos, not unseen-view or geometry accuracy",
+    "saved_array_identity": {
+      "depth_camera.npz": {
+        "depth": true,
+        "confidence": true,
+        "views": true,
+        "intrinsics": true
+      },
+      "initialization.npz": {
+        "means": true,
+        "colors": true
+      }
+    },
+    "camera_and_initialization_exactly_equal": true,
+    "training_resolutions": [
+      512,
+      1024
+    ],
+    "resolution_only_attribution_supported": true,
+    "views": [
+      {
+        "input_index": 1,
+        "baseline": {
+          "image": "input_1_reference.png",
+          "psnr_db": 32.016,
+          "foreground_psnr_db": 21.8025,
+          "ssim": 0.97422,
+          "silhouette_iou": 0.98898
+        },
+        "candidate": {
+          "image": "input_1_reference.png",
+          "psnr_db": 31.6451,
+          "foreground_psnr_db": 21.8301,
+          "ssim": 0.97353,
+          "silhouette_iou": 0.98771
+        }
+      },
+      {
+        "input_index": 2,
+        "baseline": {
+          "image": "input_2_reference.png",
+          "psnr_db": 32.3704,
+          "foreground_psnr_db": 22.4706,
+          "ssim": 0.97189,
+          "silhouette_iou": 0.98365
+        },
+        "candidate": {
+          "image": "input_2_reference.png",
+          "psnr_db": 31.9479,
+          "foreground_psnr_db": 22.2201,
+          "ssim": 0.97087,
+          "silhouette_iou": 0.98362
+        }
+      },
+      {
+        "input_index": 3,
+        "baseline": {
+          "image": "input_3_reference.png",
+          "psnr_db": 32.3112,
+          "foreground_psnr_db": 21.9048,
+          "ssim": 0.97439,
+          "silhouette_iou": 0.97615
+        },
+        "candidate": {
+          "image": "input_3_reference.png",
+          "psnr_db": 32.3012,
+          "foreground_psnr_db": 21.7879,
+          "ssim": 0.97421,
+          "silhouette_iou": 0.97595
+        }
+      },
+      {
+        "input_index": 4,
+        "baseline": {
+          "image": "input_4_reference.png",
+          "psnr_db": 33.1069,
+          "foreground_psnr_db": 22.5919,
+          "ssim": 0.97609,
+          "silhouette_iou": 0.98597
+        },
+        "candidate": {
+          "image": "input_4_reference.png",
+          "psnr_db": 32.8776,
+          "foreground_psnr_db": 22.3885,
+          "ssim": 0.97536,
+          "silhouette_iou": 0.98676
+        }
+      },
+      {
+        "input_index": 5,
+        "baseline": {
+          "image": "input_5_reference.png",
+          "psnr_db": 31.559,
+          "foreground_psnr_db": 22.5702,
+          "ssim": 0.96033,
+          "silhouette_iou": 0.98584
+        },
+        "candidate": {
+          "image": "input_5_reference.png",
+          "psnr_db": 31.31,
+          "foreground_psnr_db": 22.5194,
+          "ssim": 0.9592,
+          "silhouette_iou": 0.98537
+        }
+      }
+    ],
+    "visual_quality_status": "requires actual viewer and panel inspection"
+  },
+  "mean_training_view_metrics": {
+    "baseline": {
+      "psnr_db": 32.2727,
+      "foreground_psnr_db": 22.267999999999997,
+      "ssim": 0.9713840000000001,
+      "silhouette_iou": 0.9841180000000002
+    },
+    "candidate": {
+      "psnr_db": 32.016360000000006,
+      "foreground_psnr_db": 22.1492,
+      "ssim": 0.9706340000000001,
+      "silhouette_iou": 0.983882
+    }
+  },
+  "runtime": {
+    "gpu": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "total_script_seconds": [
+      1392.79,
+      1409.02
+    ],
+    "training_seconds": [
+      1291.258,
+      1293.437
+    ],
+    "excludes": "queue, upload and base environment startup"
+  },
+  "visual_inspection": {
+    "method": "Actual local WebGL .splat viewer through browser, plus all five common-512 render rows",
+    "baseline": "Initial view and same 125-pixel horizontal / 40-pixel vertical mouse drag",
+    "candidate": "Initial view and two successive mouse drags revealing side and rear directions",
+    "observations": [
+      "No convincing overall detail improvement in five paired training views",
+      "Flower and lettering edges remain smeared in both native assets",
+      "Candidate side/rear rotation exposes stretched, overlapping translucent surfaces",
+      "Baseline same side rotation exposes similar blur and distorted geometry"
+    ],
+    "quality_gate": "failed",
+    "heldout_or_scan_quality_test": false,
+    "rater": "AI-assisted development inspection; independent student assessment remains required"
+  },
+  "decision": {
+    "default_training_resolution": 512,
+    "adopt_1024_as_quality_improvement": false,
+    "reason": "No convincing visual improvement; four of five foreground PSNR values decline"
+  },
+  "limitations": [
+    "One reused public development object, one seed and assisted approximate masks",
+    "Training-view metrics cannot establish unseen geometry or independent phone performance",
+    "Exact starting arrays control this comparison, but do not establish their physical accuracy"
+  ],
+  "figure_sha256": "31d5bf5d126aff2252aee17d914d73cccbd772fd6501fbd7d4adb7fc71bde824"
+}

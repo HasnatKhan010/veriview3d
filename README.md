@@ -31,7 +31,13 @@ The predictions omitted parts of the object. The editor saved corrections at the
 
 **Image source:** NAVI v1.0 development object, Jampani et al., *NAVI*, NeurIPS 2023 ([official dataset](https://github.com/google/navi)). Figures show our saved reconstruction renders and mask-review outputs. [Figure provenance and source hashes](./docs/assets/readme-results/provenance.json) record the crops, display resizing and correct premultiplied-RGB compositing. No generated mock results or sharpening are used.
 
-The FYP is **in progress**. The 1024-pixel training comparison is pending; no improved result from that trial is claimed here.
+### Training resolution — completed comparison
+
+The matched 1024-pixel training run passed all 19 artifact checks, but retained blur and stretched geometry in the actual rotating model. Mean foreground PSNR changed **22.2680 → 22.1492 dB** across the five training views; four views declined. Saved cameras, depth and initial Gaussians were exactly identical. **512 remains the default.** This is one development object and one seed, not unseen-view quality evidence.
+
+[Inspect all five reference/baseline/candidate rows](./docs/assets/readme-results/training-resolution-comparison.png) · [Protocol, runtime and visual findings](./TRAINING_RESOLUTION.md) · [Completed evidence](./evidence/training_resolution_comparison_2026-09-27.json)
+
+The FYP is **in progress**. The workflow produces validated assets; useful reconstruction quality and independent final validation remain open.
 
 The [evidence audit](./EVIDENCE_AUDIT.md) independently rescored 104 saved Gaussian render pairs, checked 136 aggregate values and reproduced the rhino scan geometry result. Its versioned numeric snapshot records exactly what was checked and what remains unverified.
 
