@@ -1,12 +1,12 @@
 # Established Gaussian trainer: quality baseline
 
-## Status: first GPU run failed before training; dependency pin corrected
+## Status: CPU environment preflight v3 running; corrected GPU run pending
 
 Started 27 September 2026. This run addresses the blurry reconstruction engine by checking an established trainer before modifying the product adapter. It is **not a completed result**, and it is not evidence for four/five-photo reconstruction.
 
 The first run ended with Kaggle `ERROR`. Its saved log identifies a pip dependency conflict: [`nerfview==0.0.2` package metadata](https://pypi.org/pypi/nerfview/0.0.2/json) requires exactly `viser==0.2.1`, but our runner pinned `viser==0.2.7`. This was a setup error. Download and setup consumed 203.896 seconds inside the runner, excluding queue/startup. Training never started; there is no checkpoint, render, quality score or rotating railway reconstruction to inspect. All 305 cloud input hashes were independently matched to the local official files. [Failure evidence](./evidence/standard_gsplat_failure_2026-09-27.json) preserves report/log hashes.
 
-The editable source now pins `viser==0.2.1`. A PyPI metadata audit checks every direct pin, requested extras and Linux Python 3.12 runtime markers, and finds no direct-pin conflict. Two regression tests reproduce the actual failure and check extras/platform requirements. This audit does **not** establish complete dependency resolution, imports, CUDA compilation or training success. A corrected GPU run has not been submitted; the failed notebook and its frozen source remain intact. Before a separately recorded corrected run, complete the environment preflight rather than resubmitting the unchanged failed source.
+The editable source now pins `viser==0.2.1`. A PyPI metadata audit checks every direct pin, requested extras and Linux Python 3.12 runtime markers, and finds no direct-pin conflict. Two regression tests reproduce the actual failure and check extras/platform requirements. This audit does **not** establish complete dependency resolution, imports, CUDA compilation or training success. A corrected GPU run has not been submitted; the failed notebook and its frozen source remain intact. The first private CPU preflight (v2) caught local-package shadowing and a stale NumPy ABI import after installation. The revised CPU preflight (v3) marks the local upstream datasets package explicitly, verifies its import path, and starts the same script in a fresh interpreter after setup. It is currently running. [Environment recovery evidence](./evidence/standard_gsplat_environment_recovery_2026-09-27.json). Before a separately recorded corrected run, complete the environment preflight rather than resubmitting the unchanged failed source.
 
 The exact private notebook is `hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1`. Its source SHA-256 is `36323fe2678af788cd0b5a2bf6d0c9ecad08003bec0bc196510cc755803a2940`. The authenticated remote source, privacy, GPU setting and empty attached-dataset list were verified after submission. Kaggle assigned a slug from the initial title; the returned identity was recovered and verified without a second submission. Future prepared titles match the requested slug.
 
@@ -58,16 +58,18 @@ The native `model-sh3.ply` retains directional colour. `preview-dc.splat` is a s
 
 ```powershell
 python scripts/audit_standard_dependencies.py kaggle/standard_gsplat_train/run.py --report results/standard_gsplat/dependency_audit_corrected.json
-python scripts/prepare_standard_gsplat.py results/standard_gsplat/trial_v1/kernel
+python scripts/prepare_standard_gsplat.py results/standard_gsplat/preflight_v3/kernel --mode preflight --revision 3
+# GPU preparation refuses a failed/pending preflight or any changed source.
+python scripts/prepare_standard_gsplat.py results/standard_gsplat/trial_v3/kernel --revision 3 --preflight results/standard_gsplat/preflight_v3
 # Exactly one explicit submission; requires the configured authenticated Kaggle SDK.
-python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action submit
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v3 --action submit
 # Subsequent calls recover the exact saved source/identity; never repeat submit.
-python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action status
-python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action download
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v3 --action status
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v3 --action download
 python scripts/fetch_standard_reference.py results/standard_gsplat/reference_train
-python scripts/validate_standard_gsplat.py results/standard_gsplat/trial_v1/output results/standard_gsplat/reference_train --report results/standard_gsplat/trial_v1/validation.json
+python scripts/validate_standard_gsplat.py results/standard_gsplat/trial_v3/output results/standard_gsplat/reference_train --report results/standard_gsplat/trial_v3/validation.json
 python scripts/fetch_native_gaussian_viewer.py
-python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v1
+python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v3
 ```
 
 The preparation command rejects an existing submission record. A lost API response requires source/identity recovery, not blind resubmission. No credits reset, subscription change or purchase is used. Inputs, full checkpoints and models stay outside Git. The current product engine/defaults are unchanged until the quality gates pass.

@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-09-27T15:58:21.208248+00:00",
+  "oauth_recovery": "Existing refresh token refreshed; same account/permissions; no credential output",
+  "preflight_v2": {
+    "kernel_ref": "hasnatkhan010/veriview3d-standard-train-preflight-v2",
+    "enable_gpu": false,
+    "state": "error",
+    "runtime_seconds": 96.74357697300002,
+    "errors_observed": "numpy.dtype size changed, may indicate binary incompatibility. Expected 96 from C header, got 88 from PyObject",
+    "trace_summary": "Upstream datasets.colmap import resolved to installed Hugging Face datasets; NumPy ABI failure in preloaded interpreter after pip install",
+    "cloud_input_hashes_match_local_official_source": 305,
+    "saved_output_sha256": {
+      "standard_gsplat_report.json": "e5340b965647c8bdc8f2f52dc84d9797eaa08136c48be28d8a6aa8e1709a9c91",
+      "veriview3d-standard-train-preflight-v2.log": "139a3c13189545d4acaff958ccea5b614420b37edb96f86bb8af1e239dbe5146"
+    }
+  },
+  "preflight_v3": {
+    "kernel_ref": "hasnatkhan010/veriview3d-standard-train-preflight-v3",
+    "runner_source_sha256": "0b7d842e53d668d606ff6474b2c2e4d276e18ad5171661fd94190a53e31e2d5f",
+    "enable_gpu": false,
+    "state_at_check": "running",
+    "remote_source_private_compute_verified": true,
+    "fixes": [
+      "Mark examples/datasets as a regular local package and verify exact parser import path",
+      "After package setup, replace this interpreter with a fresh process using the same frozen script; no notebook resubmission"
+    ],
+    "limitations": "CPU checks cannot validate CUDA, training convergence or 3D quality"
+  },
+  "gpu_retry_submitted": false,
+  "first_failed_gpu_source_preserved": true
+}

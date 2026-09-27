@@ -14,6 +14,7 @@ import traceback
 import urllib.request
 
 HELPERS = {}  # populated by the submission builder
+PREFLIGHT_ONLY = False  # populated by the submission builder
 WORK = Path('/kaggle/working')
 COMMIT = '507f26e118afb78ef0224ad5e0d0701f1b973853'
 SOURCE_HASHES = {
@@ -43,11 +44,17 @@ def fetch_source():
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f'Upstream source hash differs: {name}')
         target.write_bytes(data)
+    # A regular package must win over Kaggle's installed Hugging Face datasets.
+    # Upstream source files remain byte-identical; this wrapper only marks the
+    # local examples directory as a package.
+    (root / 'examples/datasets/__init__.py').write_text('', encoding='utf-8')
     return root / 'examples'
 
 
 def main():
     started = time.perf_counter()
+    setup_ready = os.environ.get('VERIVIEW_SETUP_READY') == sha(__file__)
+    total_started = float(os.environ['VERIVIEW_STARTED_EPOCH']) if setup_ready else time.time()
     os.environ['MAX_JOBS'] = '1'
     os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
     os.environ['CUDA_VISIBLE_DEVICES'] = '0'
@@ -87,18 +94,57 @@ def main():
                         'imageio==2.37.0', 'imageio-ffmpeg==0.6.0',
                         'Pillow==11.2.1', 'tensorboard==2.19.0', 'PyYAML==6.0.2',
                         'git+https://github.com/rmbrualla/pycolmap@cc7ea4b7301720ac29287dbe450952511b32125e']
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *dependencies], check=True)
+        if not setup_ready:
+            subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *dependencies], check=True)
+            # Kaggle can preload NumPy before our script. A downgrade in the
+            # same interpreter leaves incompatible in-memory extension modules.
+            # Replace only this process with a fresh interpreter; no notebook
+            # resubmission or training interruption is involved.
+            report_path.write_text(json.dumps(report, indent=2)+'\n')
+            os.environ['VERIVIEW_SETUP_READY'] = sha(__file__)
+            os.environ['VERIVIEW_STARTED_EPOCH'] = str(total_started)
+            os.environ['VERIVIEW_DOWNLOAD_REPORT'] = json.dumps(report['download'])
+            os.execv(sys.executable, [sys.executable, *sys.argv])
+        report['download'] = json.loads(os.environ['VERIVIEW_DOWNLOAD_REPORT'])
         import numpy as np
         import torch
-        if not torch.cuda.is_available():
-            raise RuntimeError('CUDA unavailable; do not substitute a CPU run')
         sys.path.insert(0, str(examples))
+        import importlib.util
+        local_parser = importlib.util.find_spec('datasets.colmap')
+        if local_parser is None or Path(local_parser.origin).resolve() != (examples/'datasets/colmap.py').resolve():
+            raise ValueError('Local upstream data parser was shadowed by an installed package')
         from simple_trainer import Config, Runner
         from gsplat.strategy import DefaultStrategy
         cfg = Config(data_dir=str(data), data_factor=1,
                      result_dir=str(WORK / 'fit'), disable_viewer=True,
                      packed=True, max_steps=30000, eval_steps=[7000, 30000],
                      save_steps=[7000, 30000], strategy=DefaultStrategy(verbose=True))
+        if PREFLIGHT_ONLY:
+            # Exercise the actual Kaggle Linux environment and upstream parser,
+            # without claiming that CPU checks validate CUDA or reconstruction.
+            from datasets.colmap import Parser, Dataset
+            parser = Parser(str(data), factor=1, normalize=True, test_every=8)
+            trainset, valset = Dataset(parser, split='train'), Dataset(parser, split='val')
+            if len(trainset) != 263 or len(valset) != 38 or len(parser.points) != 182686:
+                raise ValueError('CPU preflight source/split/initialization differs')
+            for dataset in (trainset, valset):
+                for index in range(len(dataset)):
+                    item = dataset[index]
+                    if tuple(item['image'].shape) != (545, 980, 3) or not torch.isfinite(item['image']).all():
+                        raise ValueError('CPU preflight failed image loading')
+            if not np.isfinite(parser.camtoworlds).all() or not np.isfinite(parser.points).all():
+                raise ValueError('CPU preflight camera/point values are nonfinite')
+            report.update(state='preflight_passed', classification='CPU environment/data preflight only; no reconstruction',
+                          training_started=False, cuda_training_verified=False,
+                          torch_version=torch.__version__,
+                          train_names=[parser.image_names[i] for i in trainset.indices],
+                          heldout_names=[parser.image_names[i] for i in valset.indices],
+                          image_count=len(parser.image_names), sfm_point_count=len(parser.points),
+                          runtime_seconds=time.time()-total_started,
+                          environment=subprocess.check_output([sys.executable, '-m', 'pip', 'freeze'], text=True).splitlines())
+            return
+        if not torch.cuda.is_available():
+            raise RuntimeError('CUDA unavailable; do not substitute a CPU run')
         runner = Runner(local_rank=0, world_rank=0, world_size=1, cfg=cfg)
         names = runner.parser.image_names
         report['train_names'] = [names[i] for i in runner.trainset.indices]
@@ -134,7 +180,7 @@ def main():
         report['export'] = helpers['standard_gaussian']['export_splats'](arrays, WORK / 'assets')
         report['metrics_exact_checkpoint'] = json.loads((WORK / 'fit/stats/verified_step29999.json').read_text())
         report['peak_torch_allocated_vram_gb'] = torch.cuda.max_memory_allocated() / 1024**3
-        report['runtime_seconds'] = time.perf_counter() - started
+        report['runtime_seconds'] = time.time() - total_started
         report['runtime_scope'] = 'Includes public input download, pip setup, CUDA compilation, training, evaluation, trajectory and export; excludes Kaggle queue/startup and local download.'
         report['environment'] = subprocess.check_output([sys.executable, '-m', 'pip', 'freeze'], text=True).splitlines()
         report['state'] = 'completed'
@@ -147,7 +193,7 @@ def main():
                                for p in artifact_paths if p.is_file()}
     except Exception as error:
         report.update(state='failed', error_type=type(error).__name__, error=str(error),
-                      traceback=traceback.format_exc(), runtime_seconds=time.perf_counter()-started)
+                      traceback=traceback.format_exc(), runtime_seconds=time.time()-total_started)
         raise
     finally:
         report_path.write_text(json.dumps(report, indent=2)+'\n')

@@ -4,7 +4,7 @@
 
 **Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
 
-**Engine improvement in progress:** the first private [established-trainer railway baseline](./STANDARD_GSPLAT_BASELINE.md) failed during dependency installation, before training. The conflicting viewer pin is corrected in source and passes a direct-pin metadata audit; a corrected GPU run has not been submitted. All 305 downloaded input files match the independently retrieved source. [Failure evidence](./evidence/standard_gsplat_failure_2026-09-27.json). No new reconstruction result or four/five-photo improvement is claimed.
+**Engine improvement in progress:** the first private [established-trainer railway baseline](./STANDARD_GSPLAT_BASELINE.md) failed during dependency installation, before training. The conflicting viewer pin is corrected; the private CPU environment preflight v3 is running after fixes for package shadowing and stale imports. GPU preparation requires that preflight to pass with matching source; a corrected GPU run has not been submitted. All 305 downloaded input files match the independently retrieved source. [Failure evidence](./evidence/standard_gsplat_failure_2026-09-27.json). No new reconstruction result or four/five-photo improvement is claimed.
 
 ## Full railway scene — external 3D reference
 

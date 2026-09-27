@@ -17,11 +17,17 @@ def run(directory, action):
     if hashlib.sha256(source.encode()).hexdigest() != record['runner_normalized_text_sha256']:
         raise ValueError('Frozen source hash differs')
     requested = record['requested_ref']
-    if requested != 'hasnatkhan010/veriview3d-standard-train-v1':
+    identities = {'hasnatkhan010/veriview3d-standard-train-v1': 'train',
+                  'hasnatkhan010/veriview3d-standard-train-v2': 'train',
+                  'hasnatkhan010/veriview3d-standard-train-preflight-v2': 'preflight',
+                  'hasnatkhan010/veriview3d-standard-train-v3': 'train',
+                  'hasnatkhan010/veriview3d-standard-train-preflight-v3': 'preflight'}
+    if requested not in identities or record.get('mode', 'train') != identities[requested]:
         raise ValueError('Unexpected notebook identity')
+    gpu = identities[requested] == 'train'
     local_meta = json.loads((directory / 'kernel/kernel-metadata.json').read_text())
     if (local_meta['id'] != requested or local_meta['is_private'] != 'true' or
-        local_meta['enable_gpu'] != 'true' or local_meta['code_file'] != 'run.py' or
+        local_meta['enable_gpu'] != ('true' if gpu else 'false') or local_meta['code_file'] != 'run.py' or
         local_meta['dataset_sources'] != []):
         raise ValueError('Prepared notebook metadata differs')
 
@@ -38,6 +44,11 @@ def run(directory, action):
     if action == 'submit':
         if record['state'] != 'prepared':
             raise ValueError('Submission has been attempted; recover the saved notebook, do not resubmit')
+        if requested in ('hasnatkhan010/veriview3d-standard-train-v2', 'hasnatkhan010/veriview3d-standard-train-v3'):
+            from prepare_standard_gsplat import check_preflight
+            gate = check_preflight(record['preflight']['directory'], source)
+            if gate != record['preflight']:
+                raise ValueError('CPU preflight evidence changed since freezing')
         audit = verify_absence(api, requested, 'hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0')
         save(state='submission_attempted', absence_check=audit)
         # A lost response is uncertain. Disable mutation replay in the SDK.
@@ -68,13 +79,14 @@ def run(directory, action):
     api.kernels_pull(resolved, str(remote), metadata=True, quiet=True)
     metadata = json.loads((remote / 'kernel-metadata.json').read_text())
     if (metadata['id'] != resolved or metadata['is_private'] is not True or
-        metadata['enable_gpu'] is not True or metadata['dataset_sources'] != [] or
+        metadata['enable_gpu'] is not gpu or metadata['dataset_sources'] != [] or
         (remote / metadata['code_file']).read_text(encoding='utf-8') != source):
         raise ValueError('Remote identity/source/privacy/GPU verification failed')
     status = api.kernels_status(resolved).status.name
-    save(kernel_ref=resolved, remote_source_private_gpu_verified=True, state=status.lower())
+    save(kernel_ref=resolved, remote_source_private_gpu_verified=gpu,
+         remote_source_private_compute_verified=True, enable_gpu=gpu, state=status.lower())
     print(json.dumps({'kernel_ref': resolved, 'state': status,
-                      'remote_source_private_gpu_verified': True}), flush=True)
+                      'remote_source_private_compute_verified': True, 'enable_gpu': gpu}), flush=True)
     if action == 'download':
         if status not in ('COMPLETE', 'ERROR'):
             raise ValueError('Notebook has not finished; do not interrupt it')
