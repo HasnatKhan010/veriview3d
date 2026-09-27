@@ -1,0 +1,79 @@
+{
+  "schema": "veriview3d.approved_mask_handoff_evidence.v1",
+  "review_id": "1bcf302002a94ed486b000843336a013",
+  "job_id": "7b9e08e9a6c349d091b6d77d29c90e80",
+  "observed_job_state": "running",
+  "observed_job_updated_at": "2026-09-27T04:16:58.761338+00:00",
+  "approved_masks_zip_sha256": "989af2f4a0889f9459978e1167f597b4e4106ee11df9f57c5843c0426bb53d15",
+  "approved_masks_manifest_sha256": "a41ae9ad0c6d350818c5c6723a1641fc6162ceba98ca33afc6302b7c960ca65c",
+  "capture_zip_sha256": "86270f17ff2fb3a254b1627d865c4ec0a827ebf195555f06235ee03386878214",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "photos": [
+    {
+      "index": 1,
+      "width": 4080,
+      "height": 3072,
+      "photo_sha256": "7f4d35f7397e265d0aa630600ac87e43994fd74ea005f7f2a36bd100ae4dde80",
+      "revision": 2,
+      "mask_sha256": "6c77ad7781fc43ad7d91f15ccf3d95b32a485bb9876401de88bc697950c0d032",
+      "source_mask_sha256": "77bc4b599eeab7de847696e8831fa88beeafa6f5e0f5ed382443d27dbd087899",
+      "approved_revision": 2,
+      "foreground_pixels": 1353230
+    },
+    {
+      "index": 2,
+      "width": 4080,
+      "height": 3072,
+      "photo_sha256": "80a49511dc24784a70ee94f5043145c3ac7781adbb251c36eb5b79c9952b7cfa",
+      "revision": 2,
+      "mask_sha256": "328bf773e8936d670427357bbe25765c46b27bfbc3e424cca3d83d027762e66b",
+      "source_mask_sha256": "00185243eaf719c19d01936df562bb519334f6692e2ab2b0f7398b96dd785f3b",
+      "approved_revision": 2,
+      "foreground_pixels": 1119717
+    },
+    {
+      "index": 3,
+      "width": 4080,
+      "height": 3072,
+      "photo_sha256": "ab52586d89fdbef55d6ef16291aab6ce818199e19fbaec329cb5cfc203967ef7",
+      "revision": 2,
+      "mask_sha256": "6004a6b618a46d62802babf7941e00174cc880ca2542121f37fdddb4c27b8e5c",
+      "source_mask_sha256": "a8f33bd5c69a81a7c7d25aa036ca8ee91bf975a00f0c8892adff33d7e4966d35",
+      "approved_revision": 2,
+      "foreground_pixels": 1137429
+    },
+    {
+      "index": 4,
+      "width": 4080,
+      "height": 3072,
+      "photo_sha256": "600c9b54c715d26b679b45e1eaf9d4d0a18c879db75c37377d1fab7fb3ddeed9",
+      "revision": 2,
+      "mask_sha256": "74515acdd64f40af5d72303ad1dff6c78ddd345bd159c23b6ce243cf650aa13e",
+      "source_mask_sha256": "7262793dd9717253abd7224fe1cdbc6c3807b122adf8a05a555f2b4fb858c1ef",
+      "approved_revision": 2,
+      "foreground_pixels": 1274473
+    },
+    {
+      "index": 5,
+      "width": 4080,
+      "height": 3072,
+      "photo_sha256": "794a05197dcb3f760b99d6d56d47a3a8b2351b5ed756337ff856e26d836cfde1",
+      "revision": 4,
+      "mask_sha256": "b06fbfd7d93043874798d8443af22fbccdfbbd83d202068583b717d4f4cb8bdd",
+      "source_mask_sha256": "c5df9d8432eb4547c75cd1601bb1b743ce5e5828f1b69c0506990191708d2c82",
+      "approved_revision": 4,
+      "foreground_pixels": 1525654
+    }
+  ],
+  "dataset_ref": "hasnatkhan010/veriview3d-capture-inputs-7b9e08e9a6c349d0",
+  "kernel_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0",
+  "runner_normalized_text_sha256": "d33ee0643aa4f39acfe909223c1d3ab8026f6604e68384dd877560564addb7d9",
+  "dataset_private_verified": true,
+  "kernel_private_verified": true,
+  "remote_source_verified": true,
+  "interaction": "Browser editor saved and explicitly approved each current version; browser consent and Reconstruct button created this job; status link visibly reports running.",
+  "corrections": "Photos 1\u20133 use inspected enclosed-hole fills on this solid opaque object. Photos 4\u20135 use approximate foreground polygons. Initial screenshot/CSS coordinate offset was identified; photo 4 unsaved edit undone, photo 5 restored to checksum-verified source as revision 3 with approval cleared, then both retraced using live canvas bounds. Photo 5 final revision is 4. Earlier versions retained.",
+  "annotation_actor": "AI-assisted approximate development annotations; not human ground truth",
+  "quality_status": "unverified",
+  "limitations": "Checks establish approved package identity, dimensions and binary format. They do not measure segmentation accuracy, 3D fidelity or unseen geometry. Reconstruction GPU outputs have not yet been verified in this record."
+}
