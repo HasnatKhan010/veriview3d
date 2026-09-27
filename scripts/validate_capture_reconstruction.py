@@ -11,7 +11,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from veriview3d.capture_input import load_capture, capture_manifest_hash
-from veriview3d.capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull
+from veriview3d.capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull, capture_training_inputs
 from veriview3d.capture_reconstruction import file_sha
 from veriview3d.approved_masks import load_approved_masks
 
@@ -60,6 +60,18 @@ def validate(capture, output, protocol_path=None, approved_masks_path=None):
     k512 = k.copy()
     k512[:, :2] *= 512 / 518
     np.testing.assert_allclose(k512, report['cameras']['intrinsics_512'], atol=1e-7)
+    if 'training_resolution' in spec:
+        import hashlib
+        training_rgb, training_masks, training_k = capture_training_inputs(photos, masks, k512, spec['training_resolution'])
+        if report.get('training_resolution') != spec['training_resolution'] or report.get('saved_render_resolution') != 512:
+            raise ValueError('Training or saved-render resolution differs')
+        np.testing.assert_array_equal(training_k, report['training_intrinsics'])
+        expected_training = [{'rgb': hashlib.sha256(rgb.tobytes()).hexdigest(),
+                              'mask': hashlib.sha256(mask.tobytes()).hexdigest()}
+                             for rgb, mask in zip(training_rgb, training_masks)]
+        if report.get('training_input_sha256') != expected_training:
+            raise ValueError('Original-pixel training inputs differ')
+
     xyz, colors, voxels = initialize_capture_hull(lower, upper, normalized, k512, masks512, rgb,
                                                  resolution=spec['grid_resolution'], seed=spec['seed'])
     if voxels != report['hull_voxels'] or report['gaussian_count'] != 20000:

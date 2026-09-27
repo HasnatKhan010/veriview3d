@@ -124,3 +124,35 @@ def test_frozen_capture_protocol_rejects_different_valid_photos(tmp_path):
     assert report['status'] == 'failed'
     assert report['stage'] == 'input'
     assert not (output / 'checkpoint.pt').exists()
+
+
+def test_training_resolution_preserves_baseline_and_scaled_projection():
+    from veriview3d.capture_initialization import capture_letterbox, capture_training_inputs
+    rgb = np.arange(77 * 103 * 3, dtype=np.uint32).reshape(77, 103, 3).astype(np.uint8)
+    mask = np.zeros((77, 103), dtype=bool); mask[10:60, 20:80] = True
+    k = np.array([[[400., 0., 256.], [0., 410., 256.], [0., 0., 1.]]])
+    before = k.copy()
+    images, masks, ks = capture_training_inputs([rgb], [mask], k, 512)
+    baseline_rgb, baseline_mask = capture_letterbox(rgb, mask)
+    np.testing.assert_array_equal(images[0], baseline_rgb)
+    np.testing.assert_array_equal(masks[0], baseline_mask)
+    np.testing.assert_array_equal(ks, k)
+    high, high_masks, high_k = capture_training_inputs([rgb], [mask], k, 1024)
+    assert high.shape == (1, 1024, 1024, 3)
+    assert high_masks.shape == (1, 1024, 1024)
+    point = np.array([.2, -.3, 2.])
+    projected = k[0] @ point; high_projected = high_k[0] @ point
+    np.testing.assert_allclose(high_projected[:2] / high_projected[2], 2 * projected[:2] / projected[2])
+    np.testing.assert_array_equal(high_k[:, 2], k[:, 2])
+    np.testing.assert_array_equal(k, before)
+    # Rounded 512 content is 512x383, offset y=64; high resolution must
+    # preserve exactly 1024x766 and offset y=128, not re-round independently.
+    assert np.all(high[0, :128] == 127)
+    assert np.all(high[0, 894:] == 127)
+
+
+@pytest.mark.parametrize('resolution', [True, 512.0, 768, 2048])
+def test_training_resolution_rejects_unsupported_sizes(resolution):
+    from veriview3d.capture_initialization import capture_training_inputs
+    with pytest.raises(ValueError, match='resolution'):
+        capture_training_inputs([np.zeros((64, 64, 3), np.uint8)], [np.ones((64, 64), bool)], np.eye(3)[None], resolution)

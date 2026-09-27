@@ -1,7 +1,7 @@
 """Recover one unconfirmed existing Kaggle notebook without submitting a new run."""
 import argparse, hashlib, json, sys
 from pathlib import Path
-from kaggle_capture_worker import ReconstructionJobs, monitor_existing, submitted_ref, monitoring_connection_error
+from kaggle_capture_worker import ReconstructionJobs, monitor_existing, submitted_ref, monitoring_connection_error, configure_request_timeouts
 from types import SimpleNamespace
 
 def recover(job_root,job_id,ref,validation_python):
@@ -13,6 +13,7 @@ def recover(job_root,job_id,ref,validation_python):
     if submitted_ref(SimpleNamespace(ref=ref,url=None),owner)!=requested['id']:raise ValueError('Recovery notebook must match the saved request')
     source=(directory/'kernel/run.py').read_text(encoding='utf-8')
     if hashlib.sha256(source.encode()).hexdigest()!=record['runner_normalized_text_sha256']:raise ValueError('Saved source checksum differs')
+    configure_request_timeouts()
     api=KaggleApi();api.authenticate();remote=directory/'recovery_remote'
     api.kernels_pull(ref,str(remote),metadata=True,quiet=True)
     metadata=json.loads((remote/'kernel-metadata.json').read_text(encoding='utf-8'))

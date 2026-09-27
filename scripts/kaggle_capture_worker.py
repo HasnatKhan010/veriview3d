@@ -8,6 +8,29 @@ from veriview3d.reconstruction_jobs import ReconstructionJobs,atomic_json
 from build_capture_reconstruction_runner import build
 from build_capture_segmentation_runner import build as build_segmentation
 
+
+def configure_request_timeouts():
+    """Bound SDK requests, including its otherwise unbounded storage PUT."""
+    import requests
+    # SDK API calls use send directly; upload PUTs go through request then send.
+    original = requests.sessions.Session.send
+    if getattr(original, '_veriview_bounded', False): return
+    def bounded(self, request, **kwargs):
+        if kwargs.get('timeout') is None: kwargs['timeout'] = (20, 120)
+        return original(self, request, **kwargs)
+    bounded._veriview_bounded = True
+    requests.sessions.Session.send = bounded
+
+
+def stage_upload_file(source, destination):
+    """Retain mtime so the SDK can resume its existing upload token."""
+    source, destination = Path(source), Path(destination)
+    if destination.exists():
+        if hashlib.sha256(source.read_bytes()).digest() != hashlib.sha256(destination.read_bytes()).digest():
+            raise ValueError('Existing upload differs from frozen input')
+    else:
+        shutil.copyfile(source, destination)
+
 class MonitoringInterrupted(RuntimeError):
     pass
 
@@ -49,13 +72,15 @@ def run(job_root,job_id,owner,validation_python):
     attempted_submission=False
     try:
         from kaggle.api.kaggle_api_extended import KaggleApi
+        configure_request_timeouts()
         api=KaggleApi();api.authenticate()
+        api.MAX_UPLOAD_RESUME_ATTEMPTS = min(getattr(api, 'MAX_UPLOAD_RESUME_ATTEMPTS', 3), 3)
         short=job_id[:16];dataset_ref=f'{owner}/veriview3d-capture-inputs-{short}'
         requested=f'{owner}/veriview3d-capture-run-{short}'
-        upload=directory/'upload';upload.mkdir()
+        upload=directory/'upload';upload.mkdir(exist_ok=True)
         reviewed=(directory/'approved-masks.zip').is_file()
-        shutil.copyfile(directory/'capture.zip',upload/('capture.bin' if reviewed else 'capture.zip'))
-        if reviewed:shutil.copyfile(directory/'approved-masks.zip',upload/'approved_masks.bin')
+        stage_upload_file(directory/'capture.zip',upload/('capture.bin' if reviewed else 'capture.zip'))
+        if reviewed:stage_upload_file(directory/'approved-masks.zip',upload/'approved_masks.bin')
         atomic_json(upload/'dataset-metadata.json',{'id':dataset_ref,'title':f'VeriView3D Capture Inputs {short}','licenses':[{'name':'other'}],'description':'Private user-selected reconstruction inputs. No public photo gallery.'})
         jobs.update(job_id,state='uploading',message='Uploading the frozen photos and boxes to your private Kaggle dataset.',dataset_ref=dataset_ref)
         created=api.dataset_create_new(str(upload),public=False,quiet=True,convert_to_csv=False)
