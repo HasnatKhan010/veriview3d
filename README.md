@@ -2,7 +2,36 @@
 
 **Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
 
-**Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (26 September 2026). No final reconstruction-quality claim is made yet.
+**Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
+
+## Results you can inspect
+
+### Five-photo reconstruction — actual GPU output
+
+![Five saved views of the same reconstructed flower paperweight](./docs/assets/results/paperweight-approved-five-views.png)
+
+**These are actual saved renders of one 20,000-Gaussian asset**, trained from five NAVI paperweight photos and explicitly approved foreground masks. The images use the five training-camera viewpoints; they are **not unseen-view tests** or five separate successful objects. Crops are enlarged for readability, so the remaining blur is visible.
+
+| Verified result | Outcome |
+| --- | --- |
+| Hardware | NVIDIA Tesla T4 |
+| Photos / approved mask revisions | 5 / `2, 2, 2, 2, 4` |
+| Gaussian asset | 20,000 Gaussians; loaded and rotated in the actual browser viewer |
+| Saved-file validation | 19 artifacts passed, including exact approved-mask pixels |
+| Reconstruction script runtime | 23.2 minutes; excludes queue, upload and environment startup |
+| Visual-quality gate | **Failed:** blur, stretched geometry and overlapping details remain |
+
+[GPU and validation evidence](./evidence/approved_reconstruction_gpu_2026-09-27.json) · [Mask-review workflow](./MASK_REVIEW.md) · [Remaining product gates](./PRODUCT_COMPLETION.md)
+
+### Mask correction — actual saved versions
+
+![Predicted and corrected foreground masks for paperweight photos four and five](./docs/assets/results/mask-review-before-after.png)
+
+The predictions omitted parts of the object. The editor saved corrections at the original photo dimensions, retained prior versions, and required approval before reconstruction. These corrections are **AI-assisted approximate development annotations, not human ground truth**. Better mask coverage did not resolve the blurry 3D result.
+
+**Image source:** NAVI v1.0 development object, Jampani et al., *NAVI*, NeurIPS 2023 ([official dataset](https://github.com/google/navi)). Figures show our saved reconstruction renders and mask-review outputs. [Figure provenance and source hashes](./docs/assets/results/provenance.json) record the crops, display resizing and correct premultiplied-RGB compositing. No generated mock results or sharpening are used.
+
+The FYP is **in progress**. The 1024-pixel training comparison is pending; no improved result from that trial is claimed here.
 
 The [evidence audit](./EVIDENCE_AUDIT.md) independently rescored 104 saved Gaussian render pairs, checked 136 aggregate values and reproduced the rhino scan geometry result. Its versioned numeric snapshot records exactly what was checked and what remains unverified.
 
@@ -10,7 +39,7 @@ Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research
 
 Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
 
-[The Antigravity review](./ANTIGRAVITY_REVIEW.md) records accepted improvements and corrects unsupported quality, award and physics claims. The capture page includes a suggested five-view plan; it does not measure camera angles or establish image overlap. Mask correction and independent real-phone validation remain required.
+[The Antigravity review](./ANTIGRAVITY_REVIEW.md) records accepted improvements and corrects unsupported quality, award and physics claims. The capture page includes a suggested five-view plan; it does not measure camera angles or establish image overlap. Mask correction is implemented and GPU-tested; independent real-phone validation and reconstruction quality remain open.
 
 The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
 
@@ -121,10 +150,10 @@ To calculate and inspect photo support on the downloaded point cloud, run `pytho
 
 ## Integrated capture and current quality result
 
-The [photo-only engineering baseline](./CAPTURE_RECONSTRUCTION.md) accepts a validated four/five-photo box package and produces a Gaussian asset through pinned SAM2 and VGGT, depth-bounded hull initialization and fixed training. Its actual four-photo T4 trial produced a checked 20,000-Gaussian rotatable asset without annotated masks, cameras or geometry during inference. A [five-photo integrated paperweight run](./FIVE_PHOTO_PAPERWEIGHT.md) now produced a verified asset and passed 19 artifact checks, but broken masks and missing body shape make it a visual-quality failure. Both four and five inputs are GPU-tested; final reconstruction quality remains open.
+The [photo-only engineering baseline](./CAPTURE_RECONSTRUCTION.md) accepts a validated four/five-photo box package and produces a Gaussian asset through pinned SAM2 and VGGT, depth-bounded hull initialization and fixed training. Its actual four-photo T4 trial produced a checked 20,000-Gaussian rotatable asset without annotated masks, cameras or geometry during inference. A [five-photo integrated paperweight run](./FIVE_PHOTO_PAPERWEIGHT.md) now produced a verified asset and passed 19 artifact checks, but broken masks and missing body shape make it a visual-quality failure. A later approved-mask run completed the full segmentation → review → reconstruction workflow and passed file validation, but still failed visual quality; its actual renders are shown above. Both four and five inputs are GPU-tested; final reconstruction quality remains open.
 
 The [eight reserved-view evaluation](./PHOTO_ONLY_RESERVED.md) scored that unchanged asset at **20.57 dB full-frame / 12.44 dB foreground PSNR / 0.843 IoU**, with explicit evaluation-only annotated input-center alignment. All eight pixel rescores passed. Warped faces and blurry fine hardware remain; the independent three-object phone-photo quality gate remains open.
 
 A [surface initialization experiment](./NAVI_THIRD_SURFACE.md) lost quality and was rejected. A [controlled intrinsic-matrix diagnostic](./NAVI_THIRD_INTRINSICS.md) recovered foreground PSNR but worsened SSIM and still trailed annotated cameras. These failures and oracle assumptions are part of the evidence, not completed product improvements.
 
-Use the local app's `/experiments/photo-only/`, `/experiments/photo-only-reserved/` and `/experiments/navi-intrinsics/` pages to inspect actual images and scores. Source photos, weights, checkpoints and binary assets remain private and excluded from Git.
+Use the local app's `/experiments/photo-only/`, `/experiments/photo-only-reserved/` and `/experiments/navi-intrinsics/` pages to inspect actual images and scores. Source photos, model weights, checkpoints and complete 3D exports remain private and excluded from Git; compact result figures are shown above.
