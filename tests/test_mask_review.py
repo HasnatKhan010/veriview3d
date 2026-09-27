@@ -109,3 +109,19 @@ def test_unchanged_pixels_preserve_approval_even_with_different_png_encoding(tmp
     assert unchanged['photos'][0]['approved_revision']==1
     assert not (reviews.directory(rid)/'mask_1_v2.png').exists()
     with pytest.raises(ValueError,match='changed'):reviews.save(rid,1,2,png(np.full((80,64),255,dtype=np.uint8)))
+
+
+@pytest.mark.parametrize("revision", [True, 1.0, "1", None])
+def test_revision_requires_integer_without_mutation(tmp_path, revision):
+    reviews, record, _, _ = prepared(tmp_path)
+    rid = record['review_id']
+    before = reviews.read(rid)
+    data = reviews.image(rid, 1, 'mask')
+    for action in (
+        lambda: reviews.save(rid, 1, revision, data),
+        lambda: reviews.approve(rid, 1, revision),
+        lambda: reviews.preview_holes(rid, 1, revision),
+    ):
+        with pytest.raises(ValueError):
+            action()
+        assert reviews.read(rid) == before

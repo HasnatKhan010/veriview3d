@@ -132,7 +132,7 @@ class MaskReviews:
             path = self.directory(review_id)
             record = self.read(review_id)
             row = self.row(record, index)
-            if isinstance(revision, bool) or revision != row['revision']:
+            if type(revision) is not int or revision != row['revision']:
                 raise ValueError('Mask changed since this editor opened; reload it')
             pixels = checked_mask(data, (row['width'], row['height']))
             current = checked_mask(self.image(review_id, index, 'mask'), (row['width'], row['height']), allow_empty=True)
@@ -153,7 +153,7 @@ class MaskReviews:
             path = self.directory(review_id)
             record = self.read(review_id)
             row = self.row(record, index)
-            if isinstance(revision, bool) or revision != row['revision']:
+            if type(revision) is not int or revision != row['revision']:
                 raise ValueError('Approval refers to an old mask revision')
             checked_mask(self.image(review_id, index, 'mask'), (row['width'], row['height']))
             row['approved_revision'] = revision
@@ -163,7 +163,7 @@ class MaskReviews:
     def preview_holes(self, review_id, index, revision):
         with _lock:
             row = self.row(self.read(review_id), index)
-            if revision != row['revision']:
+            if type(revision) is not int or revision != row['revision']:
                 raise ValueError('Mask version changed; reload before preview')
             data = self.image(review_id, index, 'mask')
         return enclosed_hole_preview(data)
