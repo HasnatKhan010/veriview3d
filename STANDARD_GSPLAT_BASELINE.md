@@ -32,7 +32,7 @@ This is a bounded engine decision, not a new collection of unrelated demonstrati
 | Source preservation | Six fetched upstream file hashes checked before imports; installed package versions recorded |
 | Input preservation | Verified HTTPS ranges select only train images/cameras; ZIP CRC checks; every extracted file hash recorded |
 
-The official prepared archive is 682,628,995 bytes. Selecting its train members avoids downloading unrelated truck and indoor scenes. The 305 selected files include 301 photos and four camera/point/configuration files. The original dataset poses/points were estimated from the complete capture, including reserved images: reserved RGB is excluded from Gaussian optimization, **but this is not an input-only camera/geometry benchmark**.
+The official prepared archive is 682,628,995 bytes. Selecting its train members avoids downloading unrelated truck and indoor scenes. The 305 selected files include 301 photos and four camera/point/configuration files. The original dataset poses, point geometry and point colours come from the complete capture, including reserved images. Reserved RGB is excluded from the Gaussian image loss, **but initialization can already contain information from those images**. This is a provided-SfM appearance ceiling, not a strict end-to-end unseen-image or input-only camera/geometry benchmark.
 
 The original trainer saves before the final optimizer update. We reload that exact saved checkpoint and regenerate `verified_*.png` and metrics before exporting. This avoids accidentally showing one model while scoring another.
 

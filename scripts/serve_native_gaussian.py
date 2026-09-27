@@ -40,7 +40,7 @@ def serve(directory, vendor, port):
                     width, height = Image.open(output/'fit/renders/verified_0000.png').size
                     fov = math.degrees(2*math.atan(height/(2*saved['Ks'][index,1,1])))
                     title = report.get('viewer_title', 'Railway reconstruction · research baseline')
-                    summary = report.get('viewer_summary', '263 training photos · 38 reserved image views. Quality assessment is pending.')
+                    summary = report.get('viewer_summary', '263 RGB fitting views · 38 reserved RGB views. Camera/point/colour initialization uses the complete capture. Quality assessment is pending.')
                     data = json.dumps({'title':title, 'summary':summary, 'fov':fov, 'target_distance':target_distance,
                         'sh_degree': report.get('viewer_sh_degree', 3),
                         'three_camtoworld_column_major':matrix.T.reshape(-1).tolist()}).encode()
