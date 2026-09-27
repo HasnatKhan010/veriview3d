@@ -88,7 +88,7 @@ def capture_manifest_hash(path):
             data = archive.read("capture_manifest.json")
     return hashlib.sha256(data).hexdigest()
 
-# Source: src/veriview3d/approved_masks.py; normalized-text SHA-256: 82713f46dde26617cd293937fbbee4e7afc364558ec166522a0343b772efdb68
+# Source: src/veriview3d/approved_masks.py; normalized-text SHA-256: 49632ca1a060737dbbbb9d4ccff3567ff2a1458f8a9a6f31394d691e0f505efe
 """Strict approved-mask input reader; human approval is not a quality guarantee."""
 from io import BytesIO
 import hashlib
@@ -111,7 +111,7 @@ def load_approved_masks(path, capture_manifest, input_hash, expected_hash):
         masks=[]
         for i,(row,photo) in enumerate(zip(manifest['photos'],capture_manifest['photos']),1):
             if (row['index']!=i or row['photo_sha256']!=photo['photo_sha256'] or (row['width'],row['height'])!=(photo['width'],photo['height'])
-                or isinstance(row['revision'],bool) or not isinstance(row['revision'],int) or row['revision']<1 or row['approved_revision']!=row['revision']):raise ValueError('Photo or mask approval revision differs')
+                or isinstance(row['revision'],bool) or not isinstance(row['revision'],int) or row['revision']<1 or type(row['approved_revision']) is not int or row['approved_revision']!=row['revision']):raise ValueError('Photo or mask approval revision differs')
             data=archive.read(f'photo_{i}_mask.png')
             if hashlib.sha256(data).hexdigest()!=row['mask_sha256']:raise ValueError('Approved mask checksum differs')
             with Image.open(BytesIO(data)) as image:

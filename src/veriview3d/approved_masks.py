@@ -20,7 +20,7 @@ def load_approved_masks(path, capture_manifest, input_hash, expected_hash):
         masks=[]
         for i,(row,photo) in enumerate(zip(manifest['photos'],capture_manifest['photos']),1):
             if (row['index']!=i or row['photo_sha256']!=photo['photo_sha256'] or (row['width'],row['height'])!=(photo['width'],photo['height'])
-                or isinstance(row['revision'],bool) or not isinstance(row['revision'],int) or row['revision']<1 or row['approved_revision']!=row['revision']):raise ValueError('Photo or mask approval revision differs')
+                or isinstance(row['revision'],bool) or not isinstance(row['revision'],int) or row['revision']<1 or type(row['approved_revision']) is not int or row['approved_revision']!=row['revision']):raise ValueError('Photo or mask approval revision differs')
             data=archive.read(f'photo_{i}_mask.png')
             if hashlib.sha256(data).hexdigest()!=row['mask_sha256']:raise ValueError('Approved mask checksum differs')
             with Image.open(BytesIO(data)) as image:

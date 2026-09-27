@@ -125,3 +125,24 @@ def test_revision_requires_integer_without_mutation(tmp_path, revision):
         with pytest.raises(ValueError):
             action()
         assert reviews.read(rid) == before
+
+
+@pytest.mark.parametrize("approval", [True, 1.0, "1", None])
+def test_approved_package_rejects_noninteger_approval(tmp_path, approval):
+    reviews, record, capture, _ = prepared(tmp_path)
+    for index in range(1, 5):
+        reviews.approve(record['review_id'], index, 1)
+    with zipfile.ZipFile(BytesIO(reviews.export(record['review_id']))) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    approved = json.loads(files['approved_masks.json'])
+    approved['photos'][0]['approved_revision'] = approval
+    raw = json.dumps(approved).encode()
+    files['approved_masks.json'] = raw
+    package = tmp_path / 'tampered.zip'
+    with zipfile.ZipFile(package, 'w') as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    with zipfile.ZipFile(capture) as archive:
+        manifest = json.loads(archive.read('capture_manifest.json'))
+    with pytest.raises(ValueError, match='approval revision'):
+        load_approved_masks(package, manifest, capture_manifest_hash(capture), hashlib.sha256(raw).hexdigest())
