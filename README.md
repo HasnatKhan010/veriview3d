@@ -4,6 +4,45 @@
 
 **Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
 
+## Supervisor showcase — real 3D results
+
+These previews come from saved experiments and the actual model viewer. Animations play in this README; interactive mouse-controlled rotation is available in the **local demo links below**. Start with the rhino mesh for a clear shape demonstration, then the Lego vehicle for an appearance demonstration.
+
+| Rhino: sharp shape preview | Lego vehicle: multi-angle appearance |
+| --- | --- |
+| ![Actual rotating four-image rhino mesh](./docs/assets/supervisor-showcase/rhino-mesh-rotation.gif) | ![Eight saved views of the reconstructed Lego vehicle](./docs/assets/supervisor-showcase/lego-views.gif) |
+| **Four images → generative mesh.** Actual viewer rotation of the saved Hunyuan3D-2mv output. 376,028 vertices; untextured, 9 components and not watertight. Sharp appearance does not establish accurate geometry. | **Four images → 20,000 Gaussians.** All eight reserved camera renders from the earlier Lego trial. Known dataset cameras and masks were supplied; fine detail remains soft. This is a discrete view loop, not a smooth orbit recording. |
+
+### Real-photo Gaussian appearance
+
+![Eight saved views of the four-photo rhino Gaussian density trial](./docs/assets/supervisor-showcase/rhino-gaussian-views.gif)
+
+The rhino density experiment exported **28,069 Gaussians** from four images using known dataset cameras and masks. The animation includes **all eight reserved views**. It shows photo-derived appearance, with remaining wisps/spikes and blur. It is an appearance asset, not a printable mesh or a successful reconstruction from arbitrary phone photos.
+
+| Result | Evidence you can defend |
+| --- | --- |
+| Rhino mesh | Tesla T4 inference 326.07 s; surface F-score **0.274 at 1% / 0.462 at 2%** of scan diagonal under the recorded oracle-assisted alignment. [Mesh experiment](./MESH_BASELINE.md) · [Scan check](./NAVI_SCAN_GEOMETRY.md) |
+| Lego Gaussian | Eight reserved views: **18.642 dB PSNR / 0.926 silhouette IoU**. Synthetic cameras/masks and initialization were supplied. [Experiment record](./EXPERIMENT_LOG.md#23-september-2026--gaussian-appearance-feasibility-on-lego) |
+| Rhino Gaussian | Eight reserved views: **19.045 dB PSNR / 0.870 silhouette IoU**. More contrast, with extra artifacts; known cameras/masks. [Density experiment](./RENDERER_DETAIL_ABLATION.md) |
+
+**Present it as:** “We implemented the capture/review/cloud/viewer workflow and evaluated several reconstruction adapters. These are our clearest shape and appearance demonstrations. Camera assumptions, blur and geometric errors are measured and disclosed; broad phone-photo reconstruction is still being improved.”
+
+**Source credit:** Lego uses the NeRF Synthetic benchmark (Mildenhall et al., ECCV 2020; [original project](https://www.matthewtancik.com/nerf)). Rhino uses NAVI v1.0 (Jampani et al., NeurIPS 2023; [official dataset](https://github.com/google/navi)); the generative adapter is Tencent Hunyuan3D-2mv. [Animation provenance](./docs/assets/supervisor-showcase/provenance.json) records every source frame and asset hash, display crop, resizing, timing and premultiplied-RGB compositing. No AI-generated presentation frames, sharpening or interpolated views were added. These selected development results are not the complete FYP acceptance test.
+
+### Open mouse-controlled 3D for the meeting
+
+On the computer containing the downloaded private result files:
+
+```powershell
+python scripts/run_local_app.py
+```
+
+- [Rotate the rhino mesh](http://127.0.0.1:8000/demo/rhino-mesh)
+- [Rotate the rhino Gaussian asset](http://127.0.0.1:8000/demo/rhino-densified)
+- [Open the earlier Lego point cloud](http://127.0.0.1:8000/viewer/) and choose **Load local Lego trial**. This is the earlier VGGT point representation, not the Gaussian model shown in the animation.
+
+These links run on the presenting computer; they are not externally hosted. The README animations work without the local app. The full trained assets and benchmark photographs remain in private local storage. [Access/setup details](./ACCESS_RESULTS.md).
+
 ## Results you can inspect
 
 ### Five-photo reconstruction — actual GPU output
