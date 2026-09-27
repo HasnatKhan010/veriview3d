@@ -17,4 +17,6 @@ Checked 24 September 2026. This records the sources used in the private experime
 
 The requested private supervisor showcase also includes a compact actual-viewer recording of the completed Hunyuan3D-2mv mesh pilot and a loop of saved NAVI Gaussian renders. These are attributed presentation figures with source hashes. Full generated GLBs, trained assets and source photographs remain outside Git; model and dataset terms are unchanged.
 
+The full railway scene is an **external precomputed reference**, loaded from `https://huggingface.co/cakewalk/splat-data/resolve/main/train.splat` by the upstream viewer's default fallback. It was not trained by this project, and its image count/settings/accuracy were not independently audited here. The requested README reference recording credits the upstream viewer and is labelled directly in the animation. The complete external scene asset remains out of Git; the viewer's MIT license does not establish dataset redistribution terms.
+
 The product demo should distinguish **student-owned code** (capture checks, policy, evidence map, evaluation and interface) from pretrained models and benchmark images. A private GitHub repository does not itself grant redistribution rights. Any human-photo demonstration needs the subject's permission and a deletion path; the current experiments use objects.
