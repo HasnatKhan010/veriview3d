@@ -1,0 +1,102 @@
+{
+  "classification": "External precomputed reference scene; NOT a VeriView3D reconstruction result",
+  "viewer": "Kevin Kwok / antimatter15/splat, MIT viewer code",
+  "viewer_commit": "ba182b51b7c2ad5738cdd6741cd63336d27470fb",
+  "viewer_main_js_sha256": "55f26449319c562acd483fb28ecb599a37cb2fc536b320b51bdff82eeedeef90",
+  "default_source_url": "https://huggingface.co/cakewalk/splat-data/resolve/main/train.splat",
+  "public_interactive_viewer": "https://antimatter15.com/splat/",
+  "capture_url": "http://127.0.0.1:8000/viewer/splat/",
+  "method": "Actual loaded train scene, 20 successive five-pixel horizontal mouse drags and browser screenshots; reverse playback appended",
+  "processing": "Whole viewport resized 1280x720 to 640x360; explicit external-reference banners; standard GIF palette. No model changes, generated frames, sharpening or view interpolation.",
+  "source_frames": [
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_000.png",
+      "sha256": "84a75b48e7ac79fba5be5e8136183b10241ad39a75bd54b92521f0fff132cc31"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_001.png",
+      "sha256": "ee728fa2cd332f5d9062212549718784cc3c6d4a0ed0ee5c7d8bae0e6b905dda"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_002.png",
+      "sha256": "977a5883ef07cdd80d1aa293787449eee5e81b5c6bbdc387472aa5756e0f34df"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_003.png",
+      "sha256": "6ab5e19732e7066cd4016324217362b688fcc8cdbd0061549f3dc1aa14617aec"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_004.png",
+      "sha256": "ce08d688d8e1720a6c938b3876894465bb1a8cdac9e185fd7a98b4861cb40354"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_005.png",
+      "sha256": "2d9fba4d5f798d4663477f445a095569ac1a0940407dbda3b3fea5c11934b83d"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_006.png",
+      "sha256": "cf25543d2783430373946ceeeb8d52d3fcecab8954f4ed6aa60124896dfb36ea"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_007.png",
+      "sha256": "99843005821f30e0e572985742d5a4ad5c7a20528e0deae95c778d77ae48068b"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_008.png",
+      "sha256": "12b9425e823d34beb9a0229edf808a371ab69cfc0ee9bf28381237ca7509e370"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_009.png",
+      "sha256": "466f32bdb9391dd29cab2f5b488fb59ce9eac6731f9ea6fd85f97fd6dcdb1043"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_010.png",
+      "sha256": "b35eb27bc8865b27c4aa18b12ad0d71872298031040937cce62920c5329cba9f"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_011.png",
+      "sha256": "3f9311de4434c4a0a0671efcc09245f11f51efb61c1fb131228174447aebf2d1"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_012.png",
+      "sha256": "fe1f85a0ce2e75579ccffc8d54ccefb7665018288405e77fe4752283aa4b95b7"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_013.png",
+      "sha256": "6bfa2347ee910db477488f033970525c9312fd38a5878913073d6f790c027ca0"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_014.png",
+      "sha256": "14777e39535e4ac971a80029787d3d7d82f7c3e3e0e8d849bdab760f8461bae9"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_015.png",
+      "sha256": "523b51eba7c6de59fe750f4254a41d8eb361147428d020b864c223ebcde43838"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_016.png",
+      "sha256": "80b2f20459d5f38d46d9a7cba03bc865eeda9ef912d9c2ea5162daf57a139c40"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_017.png",
+      "sha256": "d1c05c94333fa1c22668cceac8b2ad47c6db1fc49381731afd49d3ef866ab97e"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_018.png",
+      "sha256": "f5b88bb2395bb5d88e73b87be2884c514225bfd4d0a3421e79dc75ac3d1aca21"
+    },
+    {
+      "workspace_path": "results\\train_reference\\frames\\frame_019.png",
+      "sha256": "9c2b218f8b06d35c3a8dcdf80f03aefb52bb3a17410413714901678029582da8"
+    }
+  ],
+  "animation": {
+    "file": "train-reference.gif",
+    "sha256": "01bf5aa49d7303e5b8aece1823837209e0b72c3e06ef31cd8a6f7d84ff03d216",
+    "bytes": 5911361,
+    "frame_count": 38,
+    "duration_ms_per_frame": 120
+  },
+  "training_provenance": "Not run or independently audited by this project; input count, training settings and reconstruction quality are not claimed",
+  "sharing_scope": "Compact attributed reference recording in requested private academic README; complete external asset not copied into Git"
+}

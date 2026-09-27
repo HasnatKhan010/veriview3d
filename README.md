@@ -4,6 +4,16 @@
 
 **Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
 
+## Full railway scene — external 3D reference
+
+[![The full railway train and surroundings, explicitly labelled external reference](./docs/assets/train-reference/train-reference.gif)](https://antimatter15.com/splat/)
+
+**[Explore the complete train scene in interactive 3D](https://antimatter15.com/splat/)** — drag to orbit and use the viewer's navigation controls to move through the scene.
+
+This is the earlier railway scene displayed by Kevin Kwok's Gaussian viewer. **It is an externally supplied, precomputed `train.splat` demo, not a model reconstructed by VeriView3D from four or five photos.** The pinned viewer automatically loads it when opened without an explicit asset URL. Its sharpness cannot be reported as this FYP's reconstruction accuracy.
+
+For a supervisor presentation, describe it as **“an external reference illustrating the 3D viewing experience we aim to support.”** Our own saved experiments and their measured limitations are shown below. [Upstream viewer/source](https://github.com/antimatter15/splat) · [Reference recording provenance](./docs/assets/train-reference/provenance.json). The GIF records the actual viewer; no scene was regenerated or enhanced for the presentation.
+
 ## Supervisor showcase — real 3D results
 
 These previews come from saved experiments and the actual model viewer. Animations play in this README; interactive mouse-controlled rotation is available in the **local demo links below**. Start with the rhino mesh for a clear shape demonstration, then the Lego vehicle for an appearance demonstration.
