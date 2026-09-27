@@ -1,0 +1,262 @@
+{
+  "scope": "Presentation of selected actual development outputs, not a new quality result",
+  "processing": "Fixed display resize, caption panels, standard GIF palette quantization; no sharpening, generated frames or frame interpolation",
+  "results": [
+    {
+      "id": "lego",
+      "animation_type": "Discrete loop through all eight saved held-out camera renders; not a continuous orbit recording",
+      "source_frames": [
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_10.png",
+          "sha256": "b071efb45449ed802dc7820bc03ee7442abbbdc7e3fcf1ce9c536d0fbf9f9883"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_20.png",
+          "sha256": "fc19f8241971fbe041921128fe19db544887cde6a10efe8b1144ada67c2ac6de"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_30.png",
+          "sha256": "c32b5fab856f2bc5bdc077b62befdee1ec888e8cd355a91063b977f013b573e0"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_40.png",
+          "sha256": "c9f6d907ff1583e850ae4eabf5b3e2553a210a5b9da885df1bcaa6ded4d6ba16"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_50.png",
+          "sha256": "e65aebd6fa7149a6c646994b99d815a0251fb3e9df091915c55455cfbf43cd2e"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_60.png",
+          "sha256": "0c6552de6c601bbf8fcd5d1ebb71593131ad18acbdf7ffac29dfadbf40b6ed35"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_70.png",
+          "sha256": "a266f0a9e6d5f825534895e82e916add522d825db876dc9f350b0870e8757374"
+        },
+        {
+          "workspace_path": "results\\gsplat_lego_trial\\r_80.png",
+          "sha256": "3f1bb1febc9dea5a9f319aa6c732b59630dffeadc8e507e736bb773f66f08a67"
+        }
+      ],
+      "source_report": {
+        "workspace_path": "results\\gsplat_lego_trial\\gsplat_report.json",
+        "sha256": "f96268d189ceda84aa9837507271eb2b99f91a487f58392dc45da3325d80f681"
+      },
+      "animation": {
+        "file": "lego-views.gif",
+        "sha256": "4aac5e63c63b3ddbc5d47047e397b2b8baff70ec3139791b6fd4ea0afd04e061",
+        "bytes": 343541,
+        "frame_count": 8,
+        "duration_ms_per_frame": 650,
+        "loop": "forever"
+      }
+    },
+    {
+      "id": "rhino-gaussian",
+      "animation_type": "Discrete loop through all eight saved held-out camera renders; not a continuous orbit recording",
+      "source_frames": [
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_017.png",
+          "sha256": "09e906136f40786838b114a1f2d83ef73b5706585e0c6e915a59f432ed9a8434"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_018.png",
+          "sha256": "ebe39fbb50a2444bb3052e1ca4226ae605b40af3c0dd73bdba27730ad65e6ac4"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_023.png",
+          "sha256": "96e875f4d157282258a4c0903ca67487c06f442347d99285e581a49b072dcc37"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_025.png",
+          "sha256": "5b554274b4e844182cac89924cc9a5bb03310e52c1a9b78b43863c6a14274bb0"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_027.png",
+          "sha256": "4feb4432f5699c9f3aeb72cc04c01b8410cc953e9ce9b77bc33912765edb098d"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_028.png",
+          "sha256": "bb6ce3d2256e41b699977ce939161c45f36988389b4b13b8f994d6beab7c4839"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_029.png",
+          "sha256": "dc08da7063bafb9b8338a6bff12ef58335b70e75c0c495883cc88181a2889e3e"
+        },
+        {
+          "workspace_path": "results\\navi_rhino\\densify_kaggle\\step_3000\\r_030.png",
+          "sha256": "8e01ba5ef8a648c6aa3a9404a82e88ba29ae16f69d1694dd2a4e88467b76a026"
+        }
+      ],
+      "source_report": {
+        "workspace_path": "results\\navi_rhino\\densify_kaggle\\navi_rhino_gsplat_report.json",
+        "sha256": "e9615cdd4541bca164dc66ed7144aa6475ee7783446c3e31eab0f801129df8fc"
+      },
+      "animation": {
+        "file": "rhino-gaussian-views.gif",
+        "sha256": "60823eed5df9b3bd7eece67c611700503792db306ad579beb32a00b7c0cd82e9",
+        "bytes": 292109,
+        "frame_count": 8,
+        "duration_ms_per_frame": 650,
+        "loop": "forever"
+      }
+    },
+    {
+      "id": "rhino-mesh",
+      "animation_type": "Actual Google model-viewer browser captures after successive horizontal mouse drags, then reverse playback; not a newly generated model",
+      "asset_sha256": "ab390b58fe71c1ded42fcae0d85454a20461cc89a310ea07df8ff87f8f72a09c",
+      "asset_bytes": 13537844,
+      "source_frames": [
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_000.png",
+          "sha256": "8ee25531195f3dc305f69ff5dcfb2ca302e5bbfcb7999dd2768911cfcfe0a9f9"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_001.png",
+          "sha256": "8b031ef6dec47752c4a263664585ced091a53cc7481de7cf7e93ab706217ddd1"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_002.png",
+          "sha256": "4c65f1b568968f6043f7b1cbfbcc0691916a0cd0c86b6ff903183ce3e65bf87d"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_003.png",
+          "sha256": "dce2bebf22de0ab8249c481ee795243559fc8a124841e109be6bfeb5dee771c4"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_004.png",
+          "sha256": "4d5d68c5bdf7d5b54b78df31d58d1b814324db4815045a11ad87be37f52e2fff"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_005.png",
+          "sha256": "1507897364140f92c4b1d21542794bea9b749f9967cc2c715bfd51082c896f11"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_006.png",
+          "sha256": "a2213f612e4b99e1e520a7325962b43983282bc53950a6befc0ecdb6a78258b9"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_007.png",
+          "sha256": "5c8d2fa4c3edfa28dd9582a9f29d50d904278ca4236c2677f959700935f7a4bf"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_008.png",
+          "sha256": "bf4830385188b0c2c0b29f6963068eb2bd5f4945b28205969e37f4b8269b17fb"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_009.png",
+          "sha256": "0f83754ea92099dac1d11244aecd6bf0d177e3fc4c1b4f0f5e0d2ef361b3e046"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_010.png",
+          "sha256": "ad0e89f07bed88ece6695aed552852b7aa45c81ff99485f6f7f03470af80032b"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_011.png",
+          "sha256": "dd08d151eccfe6be4fae49e6945952ba799b490563b5b487f3fa4c7a7a6eb4d9"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_012.png",
+          "sha256": "51dd32c464ffa767ef84b44e697742e71c42fa5ff1912f5d23b5daefda8625e9"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_013.png",
+          "sha256": "45671a5fbb28a7f352b063cfa1b4347cc41d7f9bc277bc9bcab5ddf4cd40b341"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_014.png",
+          "sha256": "7d2f313860e50540f19ed03591ad94b5fa68ed7fd0358e9d0871d6d6fdbc6e7e"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_015.png",
+          "sha256": "9a08a01080dc2b557c5bcdc7e77a1d6b9327048af8975ba83e7735b60a506065"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_016.png",
+          "sha256": "13664c3f1ede586e964cf8b3a4220b3a3c0014eef39c0fd93b07fcbe61dcae42"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_017.png",
+          "sha256": "6eef74c27678c90a36d47e1da9ec774571a9df32aba7404e81de9d0d0faf0018"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_018.png",
+          "sha256": "33867bf98250cbe0b93523018032d83c42340fd3fd24a3d8620b005107946691"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_019.png",
+          "sha256": "1b08255d2312e0d8b9e6a7a274b879e4a3c524af1f08eb5c5644b8c38a8b3a5b"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_020.png",
+          "sha256": "a3b1bf048e11f07296ce8710a1def72fc01b188a795e5059cab0bf18a24607ba"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_021.png",
+          "sha256": "ad830e5ce6efeef2922ddb259468bbe47b194d3b33cfd30eaea51488ab82790a"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_022.png",
+          "sha256": "dca893ad5e5f20950f8feb60b9bad65f3eddc4639b81fc428042ee0af88a1909"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_023.png",
+          "sha256": "1f13f2158488d7fb843a1a6f27d40b6b84be21c100402059a0e49bad5ea34cc9"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_024.png",
+          "sha256": "2041cd6328207854b48d5ef3a4ab017e2b4d92c8da962437af1adacc81e7fc90"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_025.png",
+          "sha256": "e19dcb382fb6b20a20d04a4ec8b19aad796b1225038bb80709c141c022902d7f"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_026.png",
+          "sha256": "eaa0a83397b70704bd8987512d726da363ac433089977ad394720324000d366f"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_027.png",
+          "sha256": "b01b7b017767c18bbd46d8105828b6b2dcd088fc6e42126312054d9e1364953f"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_028.png",
+          "sha256": "535c6bff95fed8062a7c00d2d5a7f482fe8a82bd841855437f4fc225f8bc3741"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_029.png",
+          "sha256": "7b2abcc72ca3a989c239491430a839f4c5999b9599dbf498dd8a096363310a49"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_030.png",
+          "sha256": "e221d659dfb85b226069313192dbe52342aca5701dc4c6e0b4dcd922de8443d2"
+        },
+        {
+          "workspace_path": "results\\supervisor_showcase\\mesh_frames\\frame_031.png",
+          "sha256": "b8f9859d8804ac71c1ca48ffeafedd88a66cfc01b4e8d159f32f709eb2cb02ca"
+        }
+      ],
+      "camera_capture_crop": {
+        "x": 240,
+        "y": 160,
+        "width": 790,
+        "height": 445
+      },
+      "fixed_saved_frame_display_crop": [
+        55,
+        30,
+        479,
+        322
+      ],
+      "animation": {
+        "file": "rhino-mesh-rotation.gif",
+        "sha256": "3d74abee7fbab8819ee6460fa86e4b9b999057e96e879d464e33753ccd1f1eb1",
+        "bytes": 3477088,
+        "frame_count": 62,
+        "duration_ms_per_frame": 100,
+        "loop": "forever"
+      }
+    }
+  ]
+}
