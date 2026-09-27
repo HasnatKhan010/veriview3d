@@ -135,6 +135,29 @@ def test_monitoring_recovery_preserves_identity_and_blocks_duplicate_submission(
     assert jobs.read(jid)['kernel_ref']=='testowner/run'
 
 
+@pytest.mark.parametrize('wrong_field',['id','dataset_sources'])
+def test_monitor_requires_the_exact_notebook_and_dataset_before_polling(tmp_path,wrong_field):
+    import importlib.util
+    import sys
+    store,sid=session(tmp_path);jobs=ReconstructionJobs(tmp_path/'jobs')
+    record=jobs.create(store,sid,{},True);jid=record['job_id']
+    jobs.update(jid,dataset_ref='testowner/expected-inputs')
+    root=Path(__file__).resolve().parents[1]
+    spec=importlib.util.spec_from_file_location('monitor_identity_test',root/'scripts/kaggle_capture_worker.py')
+    worker=importlib.util.module_from_spec(spec);spec.loader.exec_module(worker)
+    class FakeAPI:
+        def kernels_pull(self,ref,folder,**kwargs):
+            path=Path(folder);path.mkdir()
+            metadata={'id':ref,'dataset_sources':['testowner/expected-inputs'],'is_private':True,'enable_gpu':True,'code_file':'run.py'}
+            metadata[wrong_field]='testowner/other' if wrong_field=='id' else ['testowner/other-inputs']
+            (path/'kernel-metadata.json').write_text(json.dumps(metadata))
+            (path/'run.py').write_text('pinned source')
+        def kernels_status(self,ref):
+            raise AssertionError('Wrong identity must be rejected before polling')
+    with pytest.raises(RuntimeError,match='identity/dataset'):
+        worker.monitor_existing(FakeAPI(),jobs,jid,jobs.directory(jid),'testowner/run','pinned source',sys.executable)
+
+
 def test_worker_rejects_unverified_remote_privacy_before_kernel_submission(tmp_path, monkeypatch):
     import importlib.util
     import sys
