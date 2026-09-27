@@ -17,8 +17,8 @@
   a {color:#a6d9ff}
 </style>
 <header><div class="panel">
-  <h1>Railway reconstruction · research baseline</h1>
-  <p>263 training photos · 38 reserved image views<br>Quality assessment is pending.</p>
+  <h1 id="scene-title">Railway reconstruction · research baseline</h1>
+  <p id="scene-summary">263 training photos · 38 reserved image views<br>Quality assessment is pending.</p>
   <p id="status" role="status">Checking for the saved reconstruction…</p>
   <button id="reset" disabled>Reset camera</button>
   <p>Drag to orbit · right-drag to pan · scroll to move closer</p>
@@ -40,6 +40,9 @@ try {
   const response = await fetch('/camera.json');
   if (!response.ok) throw new Error('Training output is not yet available.');
   const config = await response.json();
+  document.getElementById('scene-title').textContent = config.title;
+  document.getElementById('scene-summary').textContent = config.summary;
+  document.title = 'VeriView3D — '+config.title;
   const scene = new THREE.Scene();
   const renderer = new THREE.WebGLRenderer({antialias:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -47,8 +50,8 @@ try {
   renderer.setClearColor(0x000000, 1);
   document.body.appendChild(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(config.fov, innerWidth/innerHeight, .01, 1000);
-  camera.up.set(0,0,1);
   const originalMatrix = new THREE.Matrix4().fromArray(config.three_camtoworld_column_major);
+  camera.up.setFromMatrixColumn(originalMatrix, 1).normalize();
   originalMatrix.decompose(camera.position, camera.quaternion, camera.scale);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -63,9 +66,9 @@ try {
       onProgress:event => {if(event.total) status.textContent='Loading model: '+Math.round(100*event.loaded/event.total)+'%';}});
   scene.add(model);
   await model.initialized;
-  model.maxSh = 3;
+  model.maxSh = config.sh_degree;
   model.updateGenerator();
-  status.textContent = 'Our trained model loaded · '+model.numSplats.toLocaleString()+' Gaussians · directional colour enabled';
+  status.textContent = 'Our trained model loaded · '+model.numSplats.toLocaleString()+' Gaussians · '+(config.sh_degree ? 'directional colour' : 'constant colour');
   document.getElementById('reset').disabled = false;
   document.getElementById('reset').addEventListener('click', () => controls.reset());
   renderer.setAnimationLoop(() => {controls.update();renderer.render(scene,camera);});

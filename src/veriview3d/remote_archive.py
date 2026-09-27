@@ -1,8 +1,12 @@
 """Read selected members of a public ZIP using verified HTTPS byte ranges."""
 import io
+from http.client import IncompleteRead
 from pathlib import Path, PurePosixPath
 import urllib.request
+import urllib.error
+import time
 import zipfile
+import zlib
 
 
 class RangeReader(io.RawIOBase):
@@ -41,13 +45,22 @@ class RangeReader(io.RawIOBase):
                 start = index * self.block_size
                 end = min(start + self.block_size, self.size) - 1
                 request = urllib.request.Request(self.url, headers={'Range': f'bytes={start}-{end}'})
-                with urllib.request.urlopen(request, timeout=120) as response:
-                    expected = f'bytes {start}-{end}/{self.size}'
-                    if response.status != 206 or response.headers.get('Content-Range') != expected:
-                        raise ValueError('Server did not return the exact requested byte range')
-                    data = response.read(end - start + 2)
-                    if len(data) != end - start + 1:
-                        raise ValueError('Truncated/oversized byte range')
+                for attempt in range(3):
+                    try:
+                        with urllib.request.urlopen(request, timeout=120) as response:
+                            expected = f'bytes {start}-{end}/{self.size}'
+                            if response.status != 206 or response.headers.get('Content-Range') != expected:
+                                raise ValueError('Server did not return the exact requested byte range')
+                            data = response.read(end - start + 2)
+                            if len(data) != end - start + 1:
+                                raise ValueError('Truncated/oversized byte range')
+                        break
+                    except (OSError, urllib.error.URLError, IncompleteRead) as error:
+                        if isinstance(error, urllib.error.HTTPError) and error.code not in (429, 500, 502, 503, 504):
+                            raise
+                        if attempt == 2:
+                            raise
+                        time.sleep(2*(attempt+1))
                 if len(self.cache) >= 8:
                     self.cache.pop(next(iter(self.cache)))
                 self.cache[index] = data
@@ -81,9 +94,15 @@ def extract_scene(url, archive_size, destination, scene='train'):
         for index, (member, relative) in enumerate(selected):
             target = destination.joinpath(*relative.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
+            if target.is_file():
+                cached = target.read_bytes()
+                if len(cached) == member.file_size and zlib.crc32(cached) == member.CRC:
+                    continue
             # Read verifies the member CRC before anything is stored.
             data = archive.read(member)
-            target.write_bytes(data)
+            temporary = target.with_name(target.name + '.download')
+            temporary.write_bytes(data)
+            temporary.replace(target)
             if index % 25 == 0:
                 print(f'Fetched {index + 1}/{len(selected)} scene members', flush=True)
     return {'source_url': url, 'archive_bytes': archive_size,

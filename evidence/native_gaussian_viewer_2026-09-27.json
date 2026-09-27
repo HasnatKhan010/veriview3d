@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-09-27T11:07:07.133796+00:00",
+  "classification": "Native renderer compatibility only; no reconstruction-quality improvement claimed",
+  "renderer": "Spark 2.2.0 / Three.js 0.180.0, pinned local modules and MIT notices",
+  "actual_asset": "Existing four-photo NAVI rhino density-trial checkpoint, 28,069 Gaussians",
+  "checkpoint_sha256": "8ac1b7e6c644b41d50ab59a85a3b15319c99b61cacd9fcc4d61e2b63bfe833db",
+  "conversion": "Preserved positions/log scales/opacities/quaternions; RGB converted to equivalent DC SH; higher SH zero. Constant colour labelled in UI.",
+  "camera": "Saved annotated held-out camera 17; OpenCV to Three.js camera axes; original camera-up vector preserved",
+  "verified_ui": [
+    "Actual model loaded",
+    "Mouse orbit changed view",
+    "Reset returned to initial view",
+    "Constant-colour label",
+    "No browser console errors"
+  ],
+  "missing_result_ui": "Railway result unavailable; disabled reset; no reference asset fallback",
+  "screenshot_workspace_path": "results/standard_gsplat/native-viewer-proof.png",
+  "screenshot_sha256": "0d4521eed6771dbe5b60fcf9678eaac798711f6848d6109a511a7289637c74e1",
+  "limitation": "Earlier rhino remains blurry. Full SH rendering of the new railway checkpoint is still pending."
+}

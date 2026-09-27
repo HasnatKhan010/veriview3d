@@ -39,7 +39,10 @@ def serve(directory, vendor, port):
                     from PIL import Image
                     width, height = Image.open(output/'fit/renders/verified_0000.png').size
                     fov = math.degrees(2*math.atan(height/(2*saved['Ks'][index,1,1])))
-                    data = json.dumps({'fov':fov, 'target_distance':target_distance,
+                    title = report.get('viewer_title', 'Railway reconstruction · research baseline')
+                    summary = report.get('viewer_summary', '263 training photos · 38 reserved image views. Quality assessment is pending.')
+                    data = json.dumps({'title':title, 'summary':summary, 'fov':fov, 'target_distance':target_distance,
+                        'sh_degree': report.get('viewer_sh_degree', 3),
                         'three_camtoworld_column_major':matrix.T.reshape(-1).tolist()}).encode()
                 except (OSError, KeyError, ValueError):
                     self.send_error(503, 'Training output is not available')

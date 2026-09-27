@@ -31,6 +31,18 @@ def test_refuses_server_that_ignores_ranges(monkeypatch):
         RangeReader('https://example.org/capture.zip', 4).read()
 
 
+def test_read_only_network_retry_is_bounded(monkeypatch):
+    calls = []
+    def failed(request, timeout):
+        calls.append(request)
+        raise TimeoutError('transient transport failure')
+    monkeypatch.setattr('urllib.request.urlopen', failed)
+    monkeypatch.setattr('time.sleep', lambda seconds: None)
+    with pytest.raises(TimeoutError):
+        RangeReader('https://example.org/capture.zip', 4).read()
+    assert len(calls) == 3
+
+
 def test_extract_only_requested_scene_and_reject_traversal(monkeypatch, tmp_path):
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, 'w') as stream:
@@ -43,6 +55,10 @@ def test_extract_only_requested_scene_and_reject_traversal(monkeypatch, tmp_path
     assert report['member_count'] == 2
     assert (tmp_path / 'images/one.jpg').read_bytes() == b'photo'
     assert not (tmp_path / 'images/other.jpg').exists()
+    # A truncated cached image must be replaced, not accepted as source evidence.
+    (tmp_path / 'images/one.jpg').write_bytes(b'wrong')
+    extract_scene('https://example.org/capture.zip', len(payload), tmp_path)
+    assert (tmp_path / 'images/one.jpg').read_bytes() == b'photo'
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, 'w') as stream:
         stream.writestr('train/../../outside.txt', b'bad')
