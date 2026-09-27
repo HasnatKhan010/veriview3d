@@ -84,7 +84,7 @@ def extract_scene(url, archive_size, destination, scene='train'):
             if scene not in parts or member.is_dir():
                 continue
             relative = PurePosixPath(*parts[parts.index(scene) + 1:])
-            if not relative.parts or relative.is_absolute() or '..' in relative.parts or '\\' in member.filename:
+            if not relative.parts or relative.is_absolute() or '..' in relative.parts or '\\' in member.filename or ':' in member.filename:
                 raise ValueError('Unsafe archive member path')
             if relative.parts[0] not in ('images', 'sparse'):
                 continue
@@ -93,6 +93,8 @@ def extract_scene(url, archive_size, destination, scene='train'):
             raise ValueError('Scene images and cameras absent from archive')
         for index, (member, relative) in enumerate(selected):
             target = destination.joinpath(*relative.parts)
+            if not target.resolve().is_relative_to(destination.resolve()):
+                raise ValueError('Archive target resolves outside the selected directory')
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.is_file():
                 cached = target.read_bytes()
@@ -106,4 +108,5 @@ def extract_scene(url, archive_size, destination, scene='train'):
             if index % 25 == 0:
                 print(f'Fetched {index + 1}/{len(selected)} scene members', flush=True)
     return {'source_url': url, 'archive_bytes': archive_size,
-            'scene': scene, 'member_count': len(selected), 'download_bytes': reader.bytes_fetched}
+            'scene': scene, 'member_count': len(selected), 'download_bytes': reader.bytes_fetched,
+            'member_names': [str(relative) for _, relative in selected]}

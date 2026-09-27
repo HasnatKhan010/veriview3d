@@ -57,6 +57,7 @@ python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action 
 # Subsequent calls recover the exact saved source/identity; never repeat submit.
 python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action status
 python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action download
+python scripts/fetch_standard_reference.py results/standard_gsplat/reference_train
 python scripts/validate_standard_gsplat.py results/standard_gsplat/trial_v1/output results/standard_gsplat/reference_train --report results/standard_gsplat/trial_v1/validation.json
 python scripts/fetch_native_gaussian_viewer.py
 python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v1
