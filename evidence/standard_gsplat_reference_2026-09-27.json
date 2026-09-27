@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-09-27T11:25:09.194240+00:00",
+  "classification": "Independent official input retrieval only; no trained model result",
+  "source_url": "https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip",
+  "archive_bytes": 682628995,
+  "verified_files": 305,
+  "photos": 301,
+  "decoded_camera_models": 1,
+  "independently_decoded_camera_poses": 301,
+  "independently_decoded_sfm_points": 182686,
+  "points_finite": true,
+  "local_manifest_workspace_path": "results/standard_gsplat/local_input_manifest.json",
+  "local_manifest_sha256": "63d9a8bcaa9f98ab74948abc343bed005f2953aaf8a781d37fb77f99b7c54b15",
+  "files_manifest_canonical_sha256": "9d9d767f25b9a3ef58ea12ea162596c14606e978a2b421d78afc7345d3ba983f",
+  "camera_point_files": {
+    "sparse/0/cameras.bin": {
+      "bytes": 64,
+      "sha256": "25d6f6bc51d126c680a5f5598bae17722d9b29030eb0b9b0b242406f508b9cc0"
+    },
+    "sparse/0/images.bin": {
+      "bytes": 73111698,
+      "sha256": "14e48a5bd9afc87ce7f46fbf093852a4ff2185b4b24d79bdcd3ad58db7a101e0"
+    },
+    "sparse/0/points3D.bin": {
+      "bytes": 19486218,
+      "sha256": "e54fc1d534ed7cc248442dbb567de1094ecca5c28c61a8c96986cc95766d706f"
+    },
+    "sparse/0/project.ini": {
+      "bytes": 4964,
+      "sha256": "8feceff72e7a4a62e46f8716c9cb8f7b54ab00192208ed13c113f254653da813"
+    }
+  },
+  "method": "Independent HTTPS byte-range retrieval from official archive; ZIP member CRC verification, source file SHA-256, pinhole/pose/landmark binary decoding.",
+  "status": "Reference ready. GPU input hashes and saved normalized arrays still await the training output."
+}

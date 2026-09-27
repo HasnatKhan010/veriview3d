@@ -6,6 +6,8 @@ Started 27 September 2026. This run addresses the blurry reconstruction engine b
 
 The exact private notebook is `hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1`. Its source SHA-256 is `36323fe2678af788cd0b5a2bf6d0c9ecad08003bec0bc196510cc755803a2940`. The authenticated remote source, privacy, GPU setting and empty attached-dataset list were verified after submission. Kaggle assigned a slug from the initial title; the returned identity was recovered and verified without a second submission. Future prepared titles match the requested slug.
 
+The independent official source retrieval is complete: 305 files, 301 photos, 301 decoded camera poses and 182,686 finite SfM landmarks. [Source evidence](./evidence/standard_gsplat_reference_2026-09-27.json) records the local manifest and camera/point hashes. The [viewer compatibility check](./evidence/native_gaussian_viewer_2026-09-27.json) loaded and freely rotated the earlier rhino model; it does not establish railway or reconstruction-quality success.
+
 ## One sequence toward a better engine
 
 1. **Establish a quality ceiling:** train a maintained implementation with plentiful observations and reliable dataset cameras. Validate its saved checkpoint, reserved renders and actual rotating native asset.
