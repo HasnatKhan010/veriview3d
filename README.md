@@ -8,7 +8,7 @@
 
 ### Five-photo reconstruction — actual GPU output
 
-![Five saved views of the same reconstructed flower paperweight](./docs/assets/results/paperweight-approved-five-views.png)
+![Five saved views of the same reconstructed flower paperweight](./docs/assets/readme-results/paperweight-approved-five-views.png)
 
 **These are actual saved renders of one 20,000-Gaussian asset**, trained from five NAVI paperweight photos and explicitly approved foreground masks. The images use the five training-camera viewpoints; they are **not unseen-view tests** or five separate successful objects. Crops are enlarged for readability, so the remaining blur is visible.
 
@@ -25,11 +25,11 @@
 
 ### Mask correction — actual saved versions
 
-![Predicted and corrected foreground masks for paperweight photos four and five](./docs/assets/results/mask-review-before-after.png)
+![Predicted and corrected foreground masks for paperweight photos four and five](./docs/assets/readme-results/mask-review-before-after.png)
 
 The predictions omitted parts of the object. The editor saved corrections at the original photo dimensions, retained prior versions, and required approval before reconstruction. These corrections are **AI-assisted approximate development annotations, not human ground truth**. Better mask coverage did not resolve the blurry 3D result.
 
-**Image source:** NAVI v1.0 development object, Jampani et al., *NAVI*, NeurIPS 2023 ([official dataset](https://github.com/google/navi)). Figures show our saved reconstruction renders and mask-review outputs. [Figure provenance and source hashes](./docs/assets/results/provenance.json) record the crops, display resizing and correct premultiplied-RGB compositing. No generated mock results or sharpening are used.
+**Image source:** NAVI v1.0 development object, Jampani et al., *NAVI*, NeurIPS 2023 ([official dataset](https://github.com/google/navi)). Figures show our saved reconstruction renders and mask-review outputs. [Figure provenance and source hashes](./docs/assets/readme-results/provenance.json) record the crops, display resizing and correct premultiplied-RGB compositing. No generated mock results or sharpening are used.
 
 The FYP is **in progress**. The 1024-pixel training comparison is pending; no improved result from that trial is claimed here.
 
