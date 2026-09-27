@@ -58,6 +58,19 @@ def read_camera_poses(path):
     return result
 
 
+def read_initial_points(path):
+    positions, colors = [], []
+    with path.open('rb') as stream:
+        count, = struct.unpack('<Q', stream.read(8))
+        for _ in range(count):
+            values = struct.unpack('<Q3d3Bd', stream.read(43))
+            positions.append(values[1:4])
+            colors.append(values[4:7])
+            observations, = struct.unpack('<Q', stream.read(8))
+            stream.seek(observations*8, 1)
+    return np.asarray(positions, np.float32), np.asarray(colors, np.uint8)
+
+
 def validate(output, source, report_path):
     output, source = Path(output), Path(source)
     record = json.loads((output/'standard_gsplat_report.json').read_text())
@@ -95,6 +108,10 @@ def validate(output, source, report_path):
         intrinsic[0] *= actual[0]/width
         intrinsic[1] *= actual[1]/height
         np.testing.assert_allclose(intrinsic, saved['Ks'][index], atol=1e-5, rtol=1e-5)
+    original_points, original_colors = read_initial_points(source/'sparse/0/points3D.bin')
+    expected_points = original_points @ normalization[:3,:3].T + normalization[:3,3]
+    np.testing.assert_allclose(expected_points, saved['points'], atol=2e-5, rtol=2e-5)
+    np.testing.assert_array_equal(original_colors, saved['points_rgb'])
     # Do not rely solely on the export manifest. Check all native PLY coefficients
     # directly against the saved checkpoint, using the original channel order.
     import torch
@@ -140,6 +157,7 @@ def validate(output, source, report_path):
         raise ValueError('Independent PSNR differs beyond PNG quantization tolerance')
     result = {'artifact_integrity': 'passed', 'source_files_checked': len(record['input_files']),
               'reserved_rgb_views_checked': len(scores), 'saved_cameras_checked': len(names),
+              'initial_sfm_points_checked': len(original_points),
               'native_sh_checkpoint_match': True, 'gaussian_count': count,
               'mean_uint8_psnr_db': mean, 'trainer_float_psnr_db': official,
               'per_view': scores, 'quality_status': 'unverified_pending_actual_viewer_and_visual_review',
