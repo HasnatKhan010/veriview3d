@@ -17,7 +17,7 @@ from PIL import Image
 
 from .capture_input import load_capture, capture_manifest_hash
 from .approved_masks import load_approved_masks
-from .capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull
+from .capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull, capture_training_inputs
 
 
 def file_sha(path):
@@ -198,6 +198,14 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         report['hull_voxels'], report['gaussian_count'] = voxels, len(xyz)
         np.savez_compressed(output / 'initialization.npz', means=xyz, colors=colors)
         finish('initialization', beginning)
+        training_resolution = spec.get('training_resolution', 512)
+        training_rgb, training_masks, training_k = capture_training_inputs(photos, masks, k512, training_resolution)
+        report['training_resolution'] = training_resolution
+        report['saved_render_resolution'] = 512
+        report['training_intrinsics'] = training_k.tolist()
+        report['training_input_sha256'] = [{'rgb': hashlib.sha256(rgb.tobytes()).hexdigest(),
+                                           'mask': hashlib.sha256(mask.tobytes()).hexdigest()}
+                                          for rgb, mask in zip(training_rgb, training_masks)]
         beginning = stage('gaussian_training')
         torch.cuda.reset_peak_memory_stats()
         from gsplat import rasterization
@@ -209,14 +217,16 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         rates = {'means': .002, 'quats': .001, 'log_scales': .003, 'opacity_logits': .025, 'color_logits': .02}
         optimizer = torch.optim.Adam([{'params': [v], 'lr': rates[k]} for k, v in parameters.items()])
         viewmats = torch.tensor(normalized_views, dtype=torch.float32, device='cuda')
-        ks = torch.tensor(k512, dtype=torch.float32, device='cuda')
-        alpha_targets = torch.from_numpy(masks512.astype(np.float32)[..., None]).cuda()
-        targets = torch.from_numpy(rgb512.astype(np.float32) / 255).cuda() * alpha_targets + (1 - alpha_targets)
+        ks = torch.tensor(training_k, dtype=torch.float32, device='cuda')
+        preview_ks = torch.tensor(k512, dtype=torch.float32, device='cuda')
+        alpha_targets = torch.from_numpy(training_masks.astype(np.float32)[..., None]).cuda()
+        targets = torch.from_numpy(training_rgb.astype(np.float32) / 255).cuda() * alpha_targets + (1 - alpha_targets)
 
-        def render(index):
+        def render(index, preview=False):
             return rasterization(means=parameters['means'], quats=parameters['quats'], scales=parameters['log_scales'].exp(),
                                  opacities=parameters['opacity_logits'].sigmoid(), colors=parameters['color_logits'].sigmoid(),
-                                 viewmats=viewmats[index:index + 1], Ks=ks[index:index + 1], width=512, height=512, packed=True)
+                                 viewmats=viewmats[index:index + 1], Ks=(preview_ks if preview else ks)[index:index + 1],
+                                 width=512 if preview else training_resolution, height=512 if preview else training_resolution, packed=True)
 
         report['loss_history'] = []
         for step in range(1, spec['steps'] + 1):
@@ -239,7 +249,7 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         export_capture_splat(saved, output / 'preview.splat')
         with torch.no_grad():
             for index in range(len(photos)):
-                rgb, alpha, _ = render(index)
+                rgb, alpha, _ = render(index, preview=True)
                 rgba = torch.cat((rgb[0], alpha[0]), dim=-1).clamp(0, 1).cpu().numpy()
                 Image.fromarray(np.rint(rgba * 255).astype(np.uint8)).save(output / f'input_{index + 1}_render.png')
         finish('gaussian_training', beginning)

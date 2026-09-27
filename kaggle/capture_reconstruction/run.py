@@ -121,7 +121,7 @@ def load_approved_masks(path, capture_manifest, input_hash, expected_hash):
             masks.append(pixels>0)
         return manifest,masks
 
-# Source: src/veriview3d/capture_initialization.py; normalized-text SHA-256: ae6bd562ceaabf96e6706024a550ec92dd7d815255b7d48e43ea5f9d51fe3859
+# Source: src/veriview3d/capture_initialization.py; normalized-text SHA-256: 0be58a192b816cf09e44ed213933041f15cae732c36796eec30af805815369d2
 """Input-only camera/depth normalization and foreground hull initialization."""
 
 import numpy as np
@@ -220,7 +220,40 @@ def initialize_capture_hull(lower, upper, views, intrinsics, masks, rgb, resolut
     colors = np.clip(np.where(color_count > 0, colors / np.maximum(color_count, 1), 0.5), 0.01, 0.99)
     return xyz.astype(np.float32), colors.astype(np.float32), len(hull)
 
-# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: cbee539bf125ae3ca70ac6eee595a35dc9f1ae6fa1fb3d53557a73d9c158e056
+
+def capture_training_inputs(photos, masks, intrinsics_512, resolution=512):
+    """Higher-resolution RGB from original pixels; retain the 512 letterbox geometry.
+
+    Camera estimation and initialization remain at their frozen baseline resolution.
+    Integer scaling preserves the rounded content bounds and padding, avoiding a
+    different aspect transform from independently rounding another letterbox.
+    """
+    if type(resolution) is not int or resolution not in (512, 1024):
+        raise ValueError('Training resolution must be integer 512 or 1024')
+    if len(photos) != len(masks) or not photos:
+        raise ValueError('Training photos and masks differ')
+    intrinsics = np.asarray(intrinsics_512)
+    if intrinsics.shape != (len(photos), 3, 3) or not np.isfinite(intrinsics).all():
+        raise ValueError('Training intrinsics differ')
+    factor = resolution // 512
+    rgbs, foregrounds = [], []
+    for rgb, mask in zip(photos, masks):
+        height, width = rgb.shape[:2]
+        if rgb.shape != (height, width, 3) or mask.shape != (height, width):
+            raise ValueError('Training RGB and mask dimensions differ')
+        base_size = (round(width * 512 / max(width, height)), round(height * 512 / max(width, height)))
+        size = tuple(value * factor for value in base_size)
+        offset = tuple(((512 - value) // 2) * factor for value in base_size)
+        image = Image.new('RGB', (resolution, resolution), (127, 127, 127))
+        alpha = Image.new('L', (resolution, resolution), 0)
+        image.paste(Image.fromarray(rgb).resize(size, Image.Resampling.LANCZOS), offset)
+        alpha.paste(Image.fromarray(mask.astype(np.uint8) * 255).resize(size, Image.Resampling.NEAREST), offset)
+        rgbs.append(np.asarray(image)); foregrounds.append(np.asarray(alpha) > 127)
+    scaled = intrinsics.copy()
+    scaled[:, :2] *= factor
+    return np.stack(rgbs), np.stack(foregrounds), scaled
+
+# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: e631654954b67802541dfc318f5da4c831f79404ca332a61b4edd600571a7214
 """GPU orchestration for the frozen photo-only engineering baseline."""
 
 import gc
@@ -418,6 +451,14 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         report['hull_voxels'], report['gaussian_count'] = voxels, len(xyz)
         np.savez_compressed(output / 'initialization.npz', means=xyz, colors=colors)
         finish('initialization', beginning)
+        training_resolution = spec.get('training_resolution', 512)
+        training_rgb, training_masks, training_k = capture_training_inputs(photos, masks, k512, training_resolution)
+        report['training_resolution'] = training_resolution
+        report['saved_render_resolution'] = 512
+        report['training_intrinsics'] = training_k.tolist()
+        report['training_input_sha256'] = [{'rgb': hashlib.sha256(rgb.tobytes()).hexdigest(),
+                                           'mask': hashlib.sha256(mask.tobytes()).hexdigest()}
+                                          for rgb, mask in zip(training_rgb, training_masks)]
         beginning = stage('gaussian_training')
         torch.cuda.reset_peak_memory_stats()
         from gsplat import rasterization
@@ -429,14 +470,16 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         rates = {'means': .002, 'quats': .001, 'log_scales': .003, 'opacity_logits': .025, 'color_logits': .02}
         optimizer = torch.optim.Adam([{'params': [v], 'lr': rates[k]} for k, v in parameters.items()])
         viewmats = torch.tensor(normalized_views, dtype=torch.float32, device='cuda')
-        ks = torch.tensor(k512, dtype=torch.float32, device='cuda')
-        alpha_targets = torch.from_numpy(masks512.astype(np.float32)[..., None]).cuda()
-        targets = torch.from_numpy(rgb512.astype(np.float32) / 255).cuda() * alpha_targets + (1 - alpha_targets)
+        ks = torch.tensor(training_k, dtype=torch.float32, device='cuda')
+        preview_ks = torch.tensor(k512, dtype=torch.float32, device='cuda')
+        alpha_targets = torch.from_numpy(training_masks.astype(np.float32)[..., None]).cuda()
+        targets = torch.from_numpy(training_rgb.astype(np.float32) / 255).cuda() * alpha_targets + (1 - alpha_targets)
 
-        def render(index):
+        def render(index, preview=False):
             return rasterization(means=parameters['means'], quats=parameters['quats'], scales=parameters['log_scales'].exp(),
                                  opacities=parameters['opacity_logits'].sigmoid(), colors=parameters['color_logits'].sigmoid(),
-                                 viewmats=viewmats[index:index + 1], Ks=ks[index:index + 1], width=512, height=512, packed=True)
+                                 viewmats=viewmats[index:index + 1], Ks=(preview_ks if preview else ks)[index:index + 1],
+                                 width=512 if preview else training_resolution, height=512 if preview else training_resolution, packed=True)
 
         report['loss_history'] = []
         for step in range(1, spec['steps'] + 1):
@@ -459,7 +502,7 @@ def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
         export_capture_splat(saved, output / 'preview.splat')
         with torch.no_grad():
             for index in range(len(photos)):
-                rgb, alpha, _ = render(index)
+                rgb, alpha, _ = render(index, preview=True)
                 rgba = torch.cat((rgb[0], alpha[0]), dim=-1).clamp(0, 1).cpu().numpy()
                 Image.fromarray(np.rint(rgba * 255).astype(np.uint8)).save(output / f'input_{index + 1}_render.png')
         finish('gaussian_training', beginning)
