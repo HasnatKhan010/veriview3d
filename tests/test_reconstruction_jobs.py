@@ -118,6 +118,23 @@ def test_job_paths_and_public_fields_do_not_expose_local_records(tmp_path):
             jobs.directory(bad)
 
 
+def test_monitoring_recovery_preserves_identity_and_blocks_duplicate_submission(tmp_path):
+    store,sid=session(tmp_path);jobs=ReconstructionJobs(tmp_path/'jobs')
+    record=jobs.create(store,sid,{},True);jid=record['job_id']
+    jobs.update(jid,state='monitoring_interrupted',kernel_ref='testowner/run',remote_source_verified=True,kernel_private_verified=True,error_type='ConnectionError')
+    with pytest.raises(ValueError,match='unconfirmed'):jobs.create(store,sid,{},True)
+    with pytest.raises(ValueError,match='identity'):jobs.resume_monitoring(jid,'testowner/other')
+    jobs.resume_monitoring(jid,'testowner/run')
+    assert jobs.read(jid)['state']=='submitted'
+    assert jobs.read(jid)['monitoring_recovery_from']['state']=='monitoring_interrupted'
+    jobs.update(jid,state='failed',error_type='RuntimeError')
+    with pytest.raises(ValueError,match='eligible'):jobs.resume_monitoring(jid,'testowner/run')
+    # Recover only the legacy transport failure, never an actual validation failure.
+    jobs.update(jid,error_type='ConnectionError')
+    jobs.resume_monitoring(jid,'testowner/run')
+    assert jobs.read(jid)['kernel_ref']=='testowner/run'
+
+
 def test_worker_rejects_unverified_remote_privacy_before_kernel_submission(tmp_path, monkeypatch):
     import importlib.util
     import sys

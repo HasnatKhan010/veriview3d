@@ -29,7 +29,7 @@ async function load(){
     }
     const ready=data.state==='verified';el('result').hidden=!ready||data.job_kind==='segmentation';el('review').hidden=!ready;
     if(ready&&data.job_kind!=='segmentation'){el('preview').href=`/api/reconstructions/${job}/preview`;el('download').href=`/api/reconstructions/${job}/asset.splat`;}
-    const terminal=['verified','failed','submission_unknown'].includes(data.state);el('delete').hidden=!terminal;
+    const terminal=['verified','failed','submission_unknown','monitoring_interrupted'].includes(data.state);el('delete').hidden=!terminal;
     if(!terminal)timer=setTimeout(load,5000);
   }catch(error){el('state').textContent=error.message;el('result').hidden=true;el('review').hidden=true;}
 }

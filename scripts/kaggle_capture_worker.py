@@ -8,6 +8,13 @@ from veriview3d.reconstruction_jobs import ReconstructionJobs,atomic_json
 from build_capture_reconstruction_runner import build
 from build_capture_segmentation_runner import build as build_segmentation
 
+class MonitoringInterrupted(RuntimeError):
+    pass
+
+def monitoring_connection_error(error):
+    from requests.exceptions import ConnectionError as RequestsConnectionError, Timeout
+    return isinstance(error,(RequestsConnectionError,Timeout,ConnectionError,TimeoutError,MonitoringInterrupted))
+
 def submitted_ref(result, owner):
     ref=result.ref
     if not ref and result.url:
@@ -73,7 +80,8 @@ def run(job_root,job_id,owner,validation_python):
     except Exception as error:
         r=jobs.read(job_id)
         uncertain=attempted_submission and not r.get('kernel_ref')
-        jobs.update(job_id,state='submission_unknown' if uncertain else 'failed',message=('Submission could not be confirmed. Inspect your Kaggle notebooks before starting another job.' if uncertain else 'Reconstruction stopped during '+r['state']+'. Inspect the local job record and any saved Kaggle notebook.'),error_type=type(error).__name__)
+        interrupted=bool(r.get('kernel_ref')) and monitoring_connection_error(error)
+        jobs.update(job_id,state='submission_unknown' if uncertain else ('monitoring_interrupted' if interrupted else 'failed'),message=('Submission could not be confirmed. Inspect your Kaggle notebooks before starting another job.' if uncertain else ('Local monitoring stopped; the remote notebook may still be running or complete. Resume its saved identity without resubmitting.' if interrupted else 'Reconstruction stopped during '+r['state']+'. Inspect the local job record and any saved Kaggle notebook.')),error_type=type(error).__name__)
         raise
 
 def monitor_existing(api,jobs,job_id,directory,ref,source,validation_python):
@@ -89,7 +97,7 @@ def monitor_existing(api,jobs,job_id,directory,ref,source,validation_python):
         mapped='queued' if status=='QUEUED' else 'running'
         jobs.update(job_id,state=mapped,message='Waiting for a Kaggle GPU.' if mapped=='queued' else 'Kaggle reports the notebook running; individual model stages are not available live.')
         time.sleep(30)
-    else:raise RuntimeError('Remote notebook exceeded the four-hour monitoring window; inspect the saved kernel reference')
+    else:raise MonitoringInterrupted('Local monitoring window ended; remote completion is unknown. Inspect the saved kernel reference')
     jobs.update(job_id,state='downloading',message='Downloading saved reconstruction artifacts.')
     output=directory/'output'
     segmentation=jobs.read(job_id).get('job_kind')=='segmentation'

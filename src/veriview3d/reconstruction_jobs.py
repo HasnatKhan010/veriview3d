@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 ID=re.compile(r'^[0-9a-f]{32}$')
 ACTIVE={'prepared','uploading','submitted','queued','running','downloading','validating'}
-TERMINAL={'verified','failed','submission_unknown'}
+TERMINAL={'verified','failed','submission_unknown','monitoring_interrupted'}
 _lock=threading.RLock()
 def utc():return datetime.now(timezone.utc).isoformat()
 def atomic_json(path,payload):
@@ -40,7 +40,7 @@ class ReconstructionJobs:
             for p in self.root.iterdir():
                 if p.is_dir() and not p.is_symlink() and ID.fullmatch(p.name):
                     state=self.read(p.name)['state']
-                    if state=='submission_unknown':raise ValueError('A previous submission is unconfirmed; resolve its Kaggle status before starting another job')
+                    if state in {'submission_unknown','monitoring_interrupted'}:raise ValueError('A previous submission or remote status is unconfirmed; resolve its Kaggle status before starting another job')
                     if state in ACTIVE:raise ValueError('Another reconstruction is active; wait for its result')
             job_id=uuid4().hex;p=self.root/job_id;p.mkdir(mode=0o700)
             try:
@@ -79,6 +79,18 @@ class ReconstructionJobs:
             p=self.directory(job_id);record=self.read(job_id)
             if record['state']!='submission_unknown':raise ValueError('Only an unconfirmed submission can be recovered')
             record.update(state='submitted',kernel_ref=kernel_ref,kernel_private_verified=True,remote_source_verified=True,updated_at=utc(),message='Existing private notebook recovered; no duplicate submission.')
+            atomic_json(p/'job.json',record)
+    def resume_monitoring(self,job_id,kernel_ref):
+        """Resume an existing verified identity only after fresh remote checks."""
+        with _lock:
+            p=self.directory(job_id);record=self.read(job_id)
+            legacy=record['state']=='failed' and record.get('error_type') in {'ConnectionError','Timeout','ReadTimeout','ConnectTimeout'}
+            if not (record['state']=='monitoring_interrupted' or legacy):
+                raise ValueError('Job is not eligible for monitoring recovery')
+            if record.get('kernel_ref')!=kernel_ref or record.get('remote_source_verified') is not True or record.get('kernel_private_verified') is not True:
+                raise ValueError('Saved notebook identity was not verified')
+            record['monitoring_recovery_from']={'state':record['state'],'error_type':record.get('error_type'),'updated_at':record['updated_at']}
+            record.update(state='submitted',updated_at=utc(),message='Monitoring the existing verified notebook; no new submission.')
             atomic_json(p/'job.json',record)
     def delete(self,job_id):
         with _lock:
