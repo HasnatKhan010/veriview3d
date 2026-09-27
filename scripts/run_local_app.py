@@ -22,6 +22,9 @@ from veriview3d.viewer_navigation import object_orbit_script  # noqa: E402
 
 store = CaptureSessionStore(ROOT / "data" / "sessions")
 from veriview3d.reconstruction_jobs import ReconstructionJobs
+from veriview3d.mask_review import MaskReviews, enclosed_hole_preview
+mask_reviews = MaskReviews(ROOT / 'data/mask_reviews')
+mask_review_path = re.compile(r'^/api/mask-reviews/([0-9a-f]{32})(?:/(?:photos/([1-5])/(photo|mask|approve|hole-preview)|(approved\.zip)))?$')
 jobs = ReconstructionJobs(ROOT / "data" / "reconstruction_jobs")
 job_path = re.compile(r"^/api/reconstructions/([0-9a-f]{32})(?:/(asset\.splat|preview))?$")
 
@@ -42,6 +45,7 @@ session_photo_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])$"
 session_box_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/photos/([1-5])/box$")
 session_package_path = re.compile(r"^/api/sessions/([0-9a-f]{32})/foreground-package$")
 static_files = {
+    "/mask-review/": (ROOT / "viewer/mask_review.html", "text/html; charset=utf-8"),
     "/reconstruction/": (ROOT / "viewer/reconstruction_job.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/": (ROOT / "viewer" / "navi_third_appearance.html", "text/html; charset=utf-8"),
     "/experiments/navi-third/report.json": (
@@ -283,6 +287,24 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed_origin():
             return
         route = urlsplit(self.path).path
+        review_match = mask_review_path.fullmatch(route)
+        if review_match:
+            try:
+                review_id, index, kind, export = review_match.groups()
+                if not index and not export:
+                    return self._json(200, mask_reviews.read(review_id))
+                if kind == 'hole-preview':
+                    data = mask_reviews.preview_holes(review_id,int(index),int(self.headers.get('X-Mask-Revision','-1')))
+                else: data = mask_reviews.export(review_id) if export else mask_reviews.image(review_id, int(index), kind)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/zip' if export else 'image/png')
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                if export: self.send_header('Content-Disposition', 'attachment; filename="approved-masks.zip"')
+                self.end_headers(); self.wfile.write(data); return
+            except Exception as error:
+                return self._error(error)
         if route == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
@@ -430,6 +452,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, jobs.public(job_id))
                 if record["state"] != "verified":
                     return self._json(409, {"error": "A verified saved artifact is required"})
+                if record.get('job_kind') == 'segmentation':
+                    return self._json(409, {'error': 'This job produced masks; inspect and approve them before reconstruction'})
                 directory = jobs.directory(job_id)
                 if action == "preview":
                     if not static_files['/viewer/splat/main.js'][0].is_file():
@@ -507,6 +531,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/sessions":
             return self._json(201, {"session_id": store.create()})
+        if self.path == '/api/mask-reviews':
+            try:
+                if self.headers.get('Content-Type', '').split(';')[0] != 'application/json': raise ValueError('Expected JSON')
+                length = int(self.headers.get('Content-Length', '-1'))
+                if not 0 < length <= 4096: raise ValueError('Invalid review request size')
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict) or set(payload) != {'job_id'}: raise ValueError('Expected one job ID')
+                record = jobs.read(payload['job_id'])
+                if record['state'] != 'verified': raise ValueError('Mask review requires a verified saved job')
+                directory = jobs.directory(payload['job_id'])
+                return self._json(201, mask_reviews.create(directory / 'capture.zip', directory / 'output'))
+            except Exception as error:
+                return self._error(error)
         if self.path == "/api/reconstructions":
             try:
                 owner, python = cloud_config()
@@ -517,9 +554,13 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "-1"))
                 if not 0 < length <= 4096: raise ValueError("Invalid reconstruction request size")
                 payload = json.loads(self.rfile.read(length))
-                if not isinstance(payload,dict) or set(payload)!={"session_id","cloud_consent"}: raise ValueError("Unexpected reconstruction request fields")
+                if not isinstance(payload,dict) or set(payload) not in ({'session_id','cloud_consent'}, {'session_id','cloud_consent','job_kind'}, {'review_id','cloud_consent'}): raise ValueError('Unexpected capture job request fields')
                 protocol = json.loads((ROOT / "benchmarks/capture_reconstruction_v1.json").read_text(encoding="utf-8"))
-                record = jobs.create(store,payload["session_id"],protocol,payload["cloud_consent"])
+                if 'review_id' in payload:
+                    record = jobs.create(None, None, protocol, payload['cloud_consent'], review=(mask_reviews,payload['review_id']))
+                else:
+                    if payload.get('job_kind','segmentation')!='segmentation':raise ValueError('Inspect and approve masks before application reconstruction')
+                    record = jobs.create(store,payload['session_id'],protocol,payload['cloud_consent'],job_kind='segmentation')
                 try: launch_reconstruction(record)
                 except Exception:
                     jobs.update(record["job_id"],state="failed",message="Cloud worker could not be started.")
@@ -539,6 +580,23 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:
         if not self._allowed_origin():
             return
+        review_match = mask_review_path.fullmatch(urlsplit(self.path).path)
+        if review_match and review_match.group(2):
+            try:
+                review_id, index, kind, _ = review_match.groups()
+                revision = int(self.headers.get('X-Mask-Revision', '-1'))
+                if kind == 'approve':
+                    if int(self.headers.get('Content-Length', '0')) != 0: raise ValueError('Approval body must be empty')
+                    record = mask_reviews.approve(review_id, int(index), revision)
+                elif kind == 'mask':
+                    if self.headers.get('Content-Type', '').split(';')[0] != 'image/png': raise ValueError('Expected PNG')
+                    length = int(self.headers.get('Content-Length', '-1'))
+                    if not 0 < length <= MAX_IMAGE_BYTES: raise ValueError('Mask exceeds upload limit')
+                    record = mask_reviews.save(review_id, int(index), revision, self.rfile.read(length))
+                else: raise ValueError('Review photos are immutable')
+                return self._json(200, record)
+            except Exception as error:
+                return self._error(error)
         box_match = session_box_path.fullmatch(urlsplit(self.path).path)
         if box_match:
             try:
@@ -569,6 +627,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         if not self._allowed_origin():
             return
+        review_match = mask_review_path.fullmatch(urlsplit(self.path).path)
+        if review_match and not review_match.group(2) and not review_match.group(4):
+            try:
+                mask_reviews.delete(review_match.group(1))
+                return self._json(200, {'deleted': True, 'cloud_data_deleted': False, 'job_snapshots_deleted': False})
+            except Exception as error:
+                return self._error(error)
         job_match = job_path.fullmatch(urlsplit(self.path).path)
         if job_match and not job_match.group(2):
             try:

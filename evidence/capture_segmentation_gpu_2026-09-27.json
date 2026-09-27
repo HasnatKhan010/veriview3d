@@ -1,0 +1,83 @@
+{
+  "job_id": "182b51716c4e4782bf0ef38b3c6f522f",
+  "kernel_ref": "hasnatkhan010/veriview3d-capture-run-182b51716c4e4782",
+  "runner_normalized_text_sha256": "f6b1d74d0efbc45e970fe02685cba2c75226664a5adf8654279980788fe2f075",
+  "recovery": {
+    "state": "failed",
+    "error_type": "ConnectionError",
+    "updated_at": "2026-09-26T19:17:55.223303+00:00"
+  },
+  "validation": {
+    "status": "verified_saved_artifacts",
+    "mask_count": 5,
+    "files_checked": 6,
+    "quality_status": "unverified",
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "source_segmentation_report_sha256": "3b6cd8d16ce0944cda1f836c90137763391e3d469ea61411ec52e92a4b919b94"
+  },
+  "gpu_report": {
+    "status": "ok",
+    "schema": "veriview3d.capture_foreground.v1",
+    "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+    "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+    "checkpoint_sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+    "model_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+    "precision": "float32",
+    "seed": 2026,
+    "reference_masks_used": false,
+    "cameras_used": false,
+    "heldout_images_used": false,
+    "gpu": "Tesla T4",
+    "torch_version": "2.10.0+cu128",
+    "total_seconds": 30.292,
+    "peak_pytorch_allocated_vram_gb": 0.584,
+    "photos": [
+      {
+        "file": "photo_1.png",
+        "photo_sha256": "7f4d35f7397e265d0aa630600ac87e43994fd74ea005f7f2a36bd100ae4dde80",
+        "mask_file": "photo_1_mask.png",
+        "mask_sha256": "77bc4b599eeab7de847696e8831fa88beeafa6f5e0f5ed382443d27dbd087899",
+        "predicted_iou_score": 0.9832605719566345,
+        "foreground_fraction": 0.1059090793132782,
+        "inference_seconds": 2.079
+      },
+      {
+        "file": "photo_2.png",
+        "photo_sha256": "80a49511dc24784a70ee94f5043145c3ac7781adbb251c36eb5b79c9952b7cfa",
+        "mask_file": "photo_2_mask.png",
+        "mask_sha256": "00185243eaf719c19d01936df562bb519334f6692e2ab2b0f7398b96dd785f3b",
+        "predicted_iou_score": 0.9726043939590454,
+        "foreground_fraction": 0.08784802258014679,
+        "inference_seconds": 0.529
+      },
+      {
+        "file": "photo_3.png",
+        "photo_sha256": "ab52586d89fdbef55d6ef16291aab6ce818199e19fbaec329cb5cfc203967ef7",
+        "mask_file": "photo_3_mask.png",
+        "mask_sha256": "a8f33bd5c69a81a7c7d25aa036ca8ee91bf975a00f0c8892adff33d7e4966d35",
+        "predicted_iou_score": 0.9721565842628479,
+        "foreground_fraction": 0.08640790730714798,
+        "inference_seconds": 0.504
+      },
+      {
+        "file": "photo_4.png",
+        "photo_sha256": "600c9b54c715d26b679b45e1eaf9d4d0a18c879db75c37377d1fab7fb3ddeed9",
+        "mask_file": "photo_4_mask.png",
+        "mask_sha256": "7262793dd9717253abd7224fe1cdbc6c3807b122adf8a05a555f2b4fb858c1ef",
+        "predicted_iou_score": 0.6941415667533875,
+        "foreground_fraction": 0.061732154339551926,
+        "inference_seconds": 0.518
+      },
+      {
+        "file": "photo_5.png",
+        "photo_sha256": "794a05197dcb3f760b99d6d56d47a3a8b2351b5ed756337ff856e26d836cfde1",
+        "mask_file": "photo_5_mask.png",
+        "mask_sha256": "c5df9d8432eb4547c75cd1601bb1b743ce5e5828f1b69c0506990191708d2c82",
+        "predicted_iou_score": 0.677348792552948,
+        "foreground_fraction": 0.02995007112622261,
+        "inference_seconds": 0.501
+      }
+    ]
+  },
+  "limitations": "Artifact validation only. Predicted IoU scores are model estimates, not measured segmentation IoU. No new 3D training or fidelity pass."
+}

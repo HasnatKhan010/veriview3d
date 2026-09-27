@@ -83,6 +83,15 @@ def test_sdk_kernel_identity_uses_verified_url_when_ref_is_absent():
     for url in ('https://evil.example/code/testowner/capture-run','https://www.kaggle.com/code/otherowner/capture-run','https://www.kaggle.com/code/testowner/../../private'):
         with pytest.raises(RuntimeError):
             worker.submitted_ref(SimpleNamespace(ref=None,url=url),'testowner')
+    class AccountListing:
+        def kernels_list(self,**kwargs):
+            assert kwargs=={'mine':True,'search':'capture-run'}
+            return [SimpleNamespace(ref='otherowner/capture-run'),SimpleNamespace(ref='testowner/capture-run')]
+    assert worker.resolve_submitted_ref(AccountListing(),SimpleNamespace(ref='',url=''), 'testowner','testowner/capture-run')=='testowner/capture-run'
+    class AmbiguousListing:
+        def kernels_list(self,**kwargs):return [SimpleNamespace(ref='testowner/capture-run')]*2
+    with pytest.raises(RuntimeError,match='ambiguous'):
+        worker.resolve_submitted_ref(AmbiguousListing(),SimpleNamespace(ref='',url=''), 'testowner','testowner/capture-run')
 
 
 def test_recovery_is_limited_to_uncertain_submission(tmp_path):
@@ -107,6 +116,46 @@ def test_job_paths_and_public_fields_do_not_expose_local_records(tmp_path):
     for bad in ('../sessions', '/tmp', 'a' * 31, 'A' * 32):
         with pytest.raises(ValueError):
             jobs.directory(bad)
+
+
+def test_monitoring_recovery_preserves_identity_and_blocks_duplicate_submission(tmp_path):
+    store,sid=session(tmp_path);jobs=ReconstructionJobs(tmp_path/'jobs')
+    record=jobs.create(store,sid,{},True);jid=record['job_id']
+    jobs.update(jid,state='monitoring_interrupted',kernel_ref='testowner/run',remote_source_verified=True,kernel_private_verified=True,error_type='ConnectionError')
+    with pytest.raises(ValueError,match='unconfirmed'):jobs.create(store,sid,{},True)
+    with pytest.raises(ValueError,match='identity'):jobs.resume_monitoring(jid,'testowner/other')
+    jobs.resume_monitoring(jid,'testowner/run')
+    assert jobs.read(jid)['state']=='submitted'
+    assert jobs.read(jid)['monitoring_recovery_from']['state']=='monitoring_interrupted'
+    jobs.update(jid,state='failed',error_type='RuntimeError')
+    with pytest.raises(ValueError,match='eligible'):jobs.resume_monitoring(jid,'testowner/run')
+    # Recover only the legacy transport failure, never an actual validation failure.
+    jobs.update(jid,error_type='ConnectionError')
+    jobs.resume_monitoring(jid,'testowner/run')
+    assert jobs.read(jid)['kernel_ref']=='testowner/run'
+
+
+@pytest.mark.parametrize('wrong_field',['id','dataset_sources'])
+def test_monitor_requires_the_exact_notebook_and_dataset_before_polling(tmp_path,wrong_field):
+    import importlib.util
+    import sys
+    store,sid=session(tmp_path);jobs=ReconstructionJobs(tmp_path/'jobs')
+    record=jobs.create(store,sid,{},True);jid=record['job_id']
+    jobs.update(jid,dataset_ref='testowner/expected-inputs')
+    root=Path(__file__).resolve().parents[1]
+    spec=importlib.util.spec_from_file_location('monitor_identity_test',root/'scripts/kaggle_capture_worker.py')
+    worker=importlib.util.module_from_spec(spec);spec.loader.exec_module(worker)
+    class FakeAPI:
+        def kernels_pull(self,ref,folder,**kwargs):
+            path=Path(folder);path.mkdir()
+            metadata={'id':ref,'dataset_sources':['testowner/expected-inputs'],'is_private':True,'enable_gpu':True,'code_file':'run.py'}
+            metadata[wrong_field]='testowner/other' if wrong_field=='id' else ['testowner/other-inputs']
+            (path/'kernel-metadata.json').write_text(json.dumps(metadata))
+            (path/'run.py').write_text('pinned source')
+        def kernels_status(self,ref):
+            raise AssertionError('Wrong identity must be rejected before polling')
+    with pytest.raises(RuntimeError,match='identity/dataset'):
+        worker.monitor_existing(FakeAPI(),jobs,jid,jobs.directory(jid),'testowner/run','pinned source',sys.executable)
 
 
 def test_worker_rejects_unverified_remote_privacy_before_kernel_submission(tmp_path, monkeypatch):

@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 from .capture_input import load_capture, capture_manifest_hash
+from .approved_masks import load_approved_masks
 from .capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull
 
 
@@ -59,7 +60,7 @@ def export_capture_splat(saved, path):
         raise RuntimeError('Gaussian binary round-trip failed')
 
 
-def run_capture_reconstruction(path, output, spec):
+def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
@@ -89,6 +90,11 @@ def run_capture_reconstruction(path, output, spec):
         if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
             raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
+        approved_data = None
+        if spec.get('approved_masks_manifest_sha256'):
+            if approved_masks_path is None: raise ValueError('Approved mask snapshot required; no fallback')
+            approved_data = load_approved_masks(approved_masks_path, manifest, report['input_manifest_sha256'], spec['approved_masks_manifest_sha256'])
+        elif approved_masks_path is not None: raise ValueError('Approved masks are not declared in the protocol')
         import torch
         os.environ['MAX_JOBS'] = '1'
         os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
@@ -109,28 +115,40 @@ def run_capture_reconstruction(path, output, spec):
             raise ValueError('SAM2 checkpoint checksum mismatch')
         finish('dependencies', beginning)
 
-        from sam2.build_sam import build_sam2
-        from sam2.sam2_image_predictor import SAM2ImagePredictor
-        beginning = stage('foreground')
-        torch.cuda.reset_peak_memory_stats()
-        predictor = SAM2ImagePredictor(build_sam2('configs/sam2.1/sam2.1_hiera_t.yaml', str(checkpoint),
-                                                  device='cuda', apply_postprocessing=False),
-                                      max_hole_area=0, max_sprinkle_area=0)
-        masks, mask_rows = [], []
-        for index, (row, rgb) in enumerate(zip(manifest['photos'], photos), 1):
-            with torch.inference_mode():
-                predictor.set_image(rgb)
-                predicted, scores, _ = predictor.predict(box=np.asarray(row['box_xyxy'], dtype=np.float32), multimask_output=False)
-            if predicted.shape != (1, row['height'], row['width']) or not np.isfinite(scores).all() or not predicted[0].any():
-                raise ValueError(f'Invalid or empty foreground for photo {index}')
-            masks.append(predicted[0].astype(bool))
-            Image.fromarray(masks[-1].astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
-            mask_rows.append({'photo': index, 'model_predicted_iou_score': float(scores[0]), 'foreground_fraction': float(masks[-1].mean())})
-        report['foreground'] = mask_rows
-        finish('foreground', beginning)
-        del predictor
-        gc.collect()
-        torch.cuda.empty_cache()
+        if approved_masks_path is not None:
+            approved_manifest, masks = approved_data
+            report['approved_masks_manifest_sha256'] = spec['approved_masks_manifest_sha256']
+            report['user_approved_masks_used'] = True
+            report['foreground'] = []
+            for index, mask in enumerate(masks, 1):
+                Image.fromarray(mask.astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
+                report['foreground'].append({'photo': index, 'foreground_fraction': float(mask.mean()), 'source': 'user_approved_mask'})
+        else:
+            if spec.get('approved_masks_manifest_sha256'):
+                raise ValueError('Frozen approved mask package missing; no fallback to fresh segmentation')
+            from sam2.build_sam import build_sam2
+            from sam2.sam2_image_predictor import SAM2ImagePredictor
+            beginning = stage('foreground')
+            torch.cuda.reset_peak_memory_stats()
+            predictor = SAM2ImagePredictor(build_sam2('configs/sam2.1/sam2.1_hiera_t.yaml', str(checkpoint),
+                                                      device='cuda', apply_postprocessing=False),
+                                          max_hole_area=0, max_sprinkle_area=0)
+            masks, mask_rows = [], []
+            for index, (row, rgb) in enumerate(zip(manifest['photos'], photos), 1):
+                with torch.inference_mode():
+                    predictor.set_image(rgb)
+                    predicted, scores, _ = predictor.predict(box=np.asarray(row['box_xyxy'], dtype=np.float32), multimask_output=False)
+                if predicted.shape != (1, row['height'], row['width']) or not np.isfinite(scores).all() or not predicted[0].any():
+                    raise ValueError(f'Invalid or empty foreground for photo {index}')
+                masks.append(predicted[0].astype(bool))
+                Image.fromarray(masks[-1].astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
+                mask_rows.append({'photo': index, 'model_predicted_iou_score': float(scores[0]), 'foreground_fraction': float(masks[-1].mean())})
+            report['foreground'] = mask_rows
+            finish('foreground', beginning)
+            del predictor
+            gc.collect()
+            torch.cuda.empty_cache()
+
 
         beginning = stage('camera_depth')
         report['vggt_archive_sha256'] = source_checkout('facebookresearch/vggt', spec['vggt_source_commit'], temp)

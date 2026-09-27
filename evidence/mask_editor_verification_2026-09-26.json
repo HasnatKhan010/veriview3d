@@ -1,0 +1,35 @@
+{
+  "schema": "veriview3d.mask_editor_verification.v1",
+  "date": "2026-09-26",
+  "review_id": "17f3944275cc4a0282c38414f951c0bf",
+  "input_manifest_sha256": "e284a80bb02e37cfbbe96521649fbbe4ce6189df5d7c87c60860949de1b9def4",
+  "source_report_sha256": "dca7d41eb56fc05ddb1ebdb4eaabbb40aeadc9b6748652b141c35f0c408ec581",
+  "input_origin": "Previously validated public five-photo paperweight GPU result; not a new phone capture",
+  "browser_observations": [
+    "Original photo, binary mask and overlay inspected",
+    "Missing flowers and stone body observed in photo 5 prediction",
+    "Add foreground strokes saved; eraser initially changed no pixels because the viewport shifted after control focus; subsequent eraser removed 130318 pixels",
+    "Saved photo 5 version 2 reloaded and visible; subsequent boundary and enclosed-hole edits saved",
+    "Dirty edits disabled approval and reconstruction; all five masks remained unapproved"
+  ],
+  "photo_5": {
+    "current_revision": 6,
+    "current_mask_sha256": "80ee007d1a43f45ef4cc579f26896356afa0ca3173299f75b4f7131adb84f35c",
+    "source_mask_sha256": "c5df9d8432eb4547c75cd1601bb1b743ce5e5828f1b69c0506990191708d2c82",
+    "width": 4080,
+    "height": 3072,
+    "mode": "L",
+    "binary_pixels_verified": true,
+    "source_foreground_pixels": 375387,
+    "current_foreground_pixels": 1443579,
+    "source_file_preserved": true,
+    "approved_revision": null
+  },
+  "quality_status": "unverified",
+  "limitations": [
+    "Manual correction is approximate and still needs boundary inspection",
+    "No ground-truth segmentation score",
+    "No 3D result trained from these edits yet",
+    "Segmentation-only cloud job remains queued; full approved-mask cloud path is not yet verified"
+  ]
+}

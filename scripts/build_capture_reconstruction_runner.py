@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ['src/veriview3d/capture_input.py', 'src/veriview3d/capture_initialization.py',
+SOURCES = ['src/veriview3d/capture_input.py', 'src/veriview3d/approved_masks.py', 'src/veriview3d/capture_initialization.py',
            'src/veriview3d/capture_reconstruction.py']
 
 
@@ -14,7 +14,7 @@ def build(protocol_path=None):
         source = (ROOT / name).read_text(encoding='utf-8')
         checksum = hashlib.sha256(source.encode()).hexdigest()
         # These modules are concatenated in dependency order. No encoded source blobs.
-        body = '\n'.join(line for line in source.splitlines() if not line.startswith('from .capture_'))
+        body = '\n'.join(line for line in source.splitlines() if not line.startswith(('from .capture_', 'from .approved_masks')))
         sections.append(f'# Source: {name}; normalized-text SHA-256: {checksum}\n{body}\n')
     protocol = (Path(protocol_path) if protocol_path else ROOT / 'benchmarks/capture_reconstruction_v1.json').read_text(encoding='utf-8')
     sections.append('PROTOCOL = json.loads(r\'\'\'' + protocol + '\'\'\')\n')
@@ -30,11 +30,16 @@ def main():
                           'input_manifest_sha256': capture_manifest_hash(args.validate_only)}))
         return
     manifests = list(Path('/kaggle/input').rglob('capture_manifest.json'))
-    zips = list(Path('/kaggle/input').rglob('*.zip'))
+    zips = [p for p in Path('/kaggle/input').rglob('*.zip') if p.name != 'approved_masks.bin']
+    approved = list(Path('/kaggle/input').rglob('approved_masks.bin'))
+    if len(approved) > 1: raise ValueError('Duplicate approved mask packages')
+    approved_manifests = list(Path('/kaggle/input').rglob('approved_masks.json'))
+    if approved_manifests: raise ValueError('Approved masks must remain a ZIP package')
+    zips += list(Path('/kaggle/input').rglob('capture.bin'))
     if len(manifests) + len(zips) != 1:
         raise ValueError('Attach exactly one private photo-and-box capture package')
     path = manifests[0].parent if manifests else zips[0]
-    run_capture_reconstruction(path, Path('/kaggle/working'), PROTOCOL)
+    run_capture_reconstruction(path, Path('/kaggle/working'), PROTOCOL, approved[0] if approved else None)
 
 
 if __name__ == '__main__':

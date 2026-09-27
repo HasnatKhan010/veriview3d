@@ -13,9 +13,10 @@ sys.path.insert(0, str(ROOT / 'src'))
 from veriview3d.capture_input import load_capture, capture_manifest_hash
 from veriview3d.capture_initialization import capture_letterbox, unproject_capture_depth, normalized_capture_bounds, initialize_capture_hull
 from veriview3d.capture_reconstruction import file_sha
+from veriview3d.approved_masks import load_approved_masks
 
 
-def validate(capture, output, protocol_path=None):
+def validate(capture, output, protocol_path=None, approved_masks_path=None):
     output = Path(output)
     manifest, photos = load_capture(capture)
     report_path = output / 'capture_reconstruction_report.json'
@@ -35,6 +36,12 @@ def validate(capture, output, protocol_path=None):
         if file_sha(output / filename) != checksum:
             raise ValueError(f'Output checksum differs: {filename}')
     masks = [np.asarray(Image.open(output / f'photo_{i}_mask.png').convert('L')) > 127 for i in range(1, len(photos) + 1)]
+    if spec.get('approved_masks_manifest_sha256'):
+        if approved_masks_path is None or report.get('user_approved_masks_used') is not True or report.get('approved_masks_manifest_sha256') != spec['approved_masks_manifest_sha256']:
+            raise ValueError('Approved mask provenance missing')
+        _, approved = load_approved_masks(approved_masks_path, manifest, capture_manifest_hash(capture), spec['approved_masks_manifest_sha256'])
+        for actual, expected_mask in zip(masks, approved): np.testing.assert_array_equal(actual, expected_mask)
+    elif approved_masks_path is not None: raise ValueError('Protocol does not declare approved masks')
     boxed = [capture_letterbox(photo, mask) for photo, mask in zip(photos, masks)]
     rgb = np.stack([row[0] for row in boxed])
     masks512 = np.stack([row[1] for row in boxed])
@@ -110,8 +117,9 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--protocol', type=Path)
+    parser.add_argument('--approved-masks', type=Path)
     args = parser.parse_args()
-    result = validate(args.capture, args.output, args.protocol)
+    result = validate(args.capture, args.output, args.protocol, args.approved_masks)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2, allow_nan=False))

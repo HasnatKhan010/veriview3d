@@ -88,6 +88,39 @@ def capture_manifest_hash(path):
             data = archive.read("capture_manifest.json")
     return hashlib.sha256(data).hexdigest()
 
+# Source: src/veriview3d/approved_masks.py; normalized-text SHA-256: 49632ca1a060737dbbbb9d4ccff3567ff2a1458f8a9a6f31394d691e0f505efe
+"""Strict approved-mask input reader; human approval is not a quality guarantee."""
+from io import BytesIO
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+import numpy as np
+from PIL import Image
+
+def load_approved_masks(path, capture_manifest, input_hash, expected_hash):
+    with zipfile.ZipFile(path) as archive:
+        expected={'approved_masks.json',*(f'photo_{i}_mask.png' for i in range(1,len(capture_manifest['photos'])+1))}
+        if set(archive.namelist())!=expected or len(archive.namelist())!=len(expected) or sum(i.file_size for i in archive.infolist())>100_000_000:
+            raise ValueError('Approved mask inventory or size differs')
+        raw=archive.read('approved_masks.json')
+        if len(raw)>65536 or hashlib.sha256(raw).hexdigest()!=expected_hash:raise ValueError('Approved mask manifest hash differs')
+        manifest=json.loads(raw)
+        if (set(manifest)!={'schema','input_manifest_sha256','source_report_sha256','quality_status','photos'} or manifest['schema']!='veriview3d.approved_masks.v1'
+            or manifest['input_manifest_sha256']!=input_hash or manifest['quality_status']!='unverified' or len(manifest['photos'])!=len(capture_manifest['photos'])):raise ValueError('Approved masks do not match this capture')
+        masks=[]
+        for i,(row,photo) in enumerate(zip(manifest['photos'],capture_manifest['photos']),1):
+            if (row['index']!=i or row['photo_sha256']!=photo['photo_sha256'] or (row['width'],row['height'])!=(photo['width'],photo['height'])
+                or isinstance(row['revision'],bool) or not isinstance(row['revision'],int) or row['revision']<1 or type(row['approved_revision']) is not int or row['approved_revision']!=row['revision']):raise ValueError('Photo or mask approval revision differs')
+            data=archive.read(f'photo_{i}_mask.png')
+            if hashlib.sha256(data).hexdigest()!=row['mask_sha256']:raise ValueError('Approved mask checksum differs')
+            with Image.open(BytesIO(data)) as image:
+                if image.format!='PNG' or image.mode!='L' or image.size!=(photo['width'],photo['height']):raise ValueError('Approved mask format differs')
+                pixels=np.asarray(image)
+            if not np.isin(pixels,(0,255)).all() or not np.any(pixels):raise ValueError('Invalid approved foreground pixels')
+            masks.append(pixels>0)
+        return manifest,masks
+
 # Source: src/veriview3d/capture_initialization.py; normalized-text SHA-256: ae6bd562ceaabf96e6706024a550ec92dd7d815255b7d48e43ea5f9d51fe3859
 """Input-only camera/depth normalization and foreground hull initialization."""
 
@@ -187,7 +220,7 @@ def initialize_capture_hull(lower, upper, views, intrinsics, masks, rgb, resolut
     colors = np.clip(np.where(color_count > 0, colors / np.maximum(color_count, 1), 0.5), 0.01, 0.99)
     return xyz.astype(np.float32), colors.astype(np.float32), len(hull)
 
-# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: 9908f389b7052f460c861173832aabe8cf9cde575d8577be225ed8e32aa2d7c5
+# Source: src/veriview3d/capture_reconstruction.py; normalized-text SHA-256: cbee539bf125ae3ca70ac6eee595a35dc9f1ae6fa1fb3d53557a73d9c158e056
 """GPU orchestration for the frozen photo-only engineering baseline."""
 
 import gc
@@ -247,7 +280,7 @@ def export_capture_splat(saved, path):
         raise RuntimeError('Gaussian binary round-trip failed')
 
 
-def run_capture_reconstruction(path, output, spec):
+def run_capture_reconstruction(path, output, spec, approved_masks_path=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
@@ -277,6 +310,11 @@ def run_capture_reconstruction(path, output, spec):
         if spec.get('input_manifest_sha256') and report['input_manifest_sha256'] != spec['input_manifest_sha256']:
             raise ValueError('Capture differs from frozen protocol input manifest')
         report['inputs'] = manifest['photos']
+        approved_data = None
+        if spec.get('approved_masks_manifest_sha256'):
+            if approved_masks_path is None: raise ValueError('Approved mask snapshot required; no fallback')
+            approved_data = load_approved_masks(approved_masks_path, manifest, report['input_manifest_sha256'], spec['approved_masks_manifest_sha256'])
+        elif approved_masks_path is not None: raise ValueError('Approved masks are not declared in the protocol')
         import torch
         os.environ['MAX_JOBS'] = '1'
         os.environ['TORCH_CUDA_ARCH_LIST'] = '7.5'
@@ -297,28 +335,40 @@ def run_capture_reconstruction(path, output, spec):
             raise ValueError('SAM2 checkpoint checksum mismatch')
         finish('dependencies', beginning)
 
-        from sam2.build_sam import build_sam2
-        from sam2.sam2_image_predictor import SAM2ImagePredictor
-        beginning = stage('foreground')
-        torch.cuda.reset_peak_memory_stats()
-        predictor = SAM2ImagePredictor(build_sam2('configs/sam2.1/sam2.1_hiera_t.yaml', str(checkpoint),
-                                                  device='cuda', apply_postprocessing=False),
-                                      max_hole_area=0, max_sprinkle_area=0)
-        masks, mask_rows = [], []
-        for index, (row, rgb) in enumerate(zip(manifest['photos'], photos), 1):
-            with torch.inference_mode():
-                predictor.set_image(rgb)
-                predicted, scores, _ = predictor.predict(box=np.asarray(row['box_xyxy'], dtype=np.float32), multimask_output=False)
-            if predicted.shape != (1, row['height'], row['width']) or not np.isfinite(scores).all() or not predicted[0].any():
-                raise ValueError(f'Invalid or empty foreground for photo {index}')
-            masks.append(predicted[0].astype(bool))
-            Image.fromarray(masks[-1].astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
-            mask_rows.append({'photo': index, 'model_predicted_iou_score': float(scores[0]), 'foreground_fraction': float(masks[-1].mean())})
-        report['foreground'] = mask_rows
-        finish('foreground', beginning)
-        del predictor
-        gc.collect()
-        torch.cuda.empty_cache()
+        if approved_masks_path is not None:
+            approved_manifest, masks = approved_data
+            report['approved_masks_manifest_sha256'] = spec['approved_masks_manifest_sha256']
+            report['user_approved_masks_used'] = True
+            report['foreground'] = []
+            for index, mask in enumerate(masks, 1):
+                Image.fromarray(mask.astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
+                report['foreground'].append({'photo': index, 'foreground_fraction': float(mask.mean()), 'source': 'user_approved_mask'})
+        else:
+            if spec.get('approved_masks_manifest_sha256'):
+                raise ValueError('Frozen approved mask package missing; no fallback to fresh segmentation')
+            from sam2.build_sam import build_sam2
+            from sam2.sam2_image_predictor import SAM2ImagePredictor
+            beginning = stage('foreground')
+            torch.cuda.reset_peak_memory_stats()
+            predictor = SAM2ImagePredictor(build_sam2('configs/sam2.1/sam2.1_hiera_t.yaml', str(checkpoint),
+                                                      device='cuda', apply_postprocessing=False),
+                                          max_hole_area=0, max_sprinkle_area=0)
+            masks, mask_rows = [], []
+            for index, (row, rgb) in enumerate(zip(manifest['photos'], photos), 1):
+                with torch.inference_mode():
+                    predictor.set_image(rgb)
+                    predicted, scores, _ = predictor.predict(box=np.asarray(row['box_xyxy'], dtype=np.float32), multimask_output=False)
+                if predicted.shape != (1, row['height'], row['width']) or not np.isfinite(scores).all() or not predicted[0].any():
+                    raise ValueError(f'Invalid or empty foreground for photo {index}')
+                masks.append(predicted[0].astype(bool))
+                Image.fromarray(masks[-1].astype(np.uint8) * 255).save(output / f'photo_{index}_mask.png')
+                mask_rows.append({'photo': index, 'model_predicted_iou_score': float(scores[0]), 'foreground_fraction': float(masks[-1].mean())})
+            report['foreground'] = mask_rows
+            finish('foreground', beginning)
+            del predictor
+            gc.collect()
+            torch.cuda.empty_cache()
+
 
         beginning = stage('camera_depth')
         report['vggt_archive_sha256'] = source_checkout('facebookresearch/vggt', spec['vggt_source_commit'], temp)
@@ -464,11 +514,16 @@ def main():
                           'input_manifest_sha256': capture_manifest_hash(args.validate_only)}))
         return
     manifests = list(Path('/kaggle/input').rglob('capture_manifest.json'))
-    zips = list(Path('/kaggle/input').rglob('*.zip'))
+    zips = [p for p in Path('/kaggle/input').rglob('*.zip') if p.name != 'approved_masks.bin']
+    approved = list(Path('/kaggle/input').rglob('approved_masks.bin'))
+    if len(approved) > 1: raise ValueError('Duplicate approved mask packages')
+    approved_manifests = list(Path('/kaggle/input').rglob('approved_masks.json'))
+    if approved_manifests: raise ValueError('Approved masks must remain a ZIP package')
+    zips += list(Path('/kaggle/input').rglob('capture.bin'))
     if len(manifests) + len(zips) != 1:
         raise ValueError('Attach exactly one private photo-and-box capture package')
     path = manifests[0].parent if manifests else zips[0]
-    run_capture_reconstruction(path, Path('/kaggle/working'), PROTOCOL)
+    run_capture_reconstruction(path, Path('/kaggle/working'), PROTOCOL, approved[0] if approved else None)
 
 
 if __name__ == '__main__':
