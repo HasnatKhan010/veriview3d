@@ -1,0 +1,396 @@
+{
+  "recorded_at_utc": "2026-09-27T17:42:27.578725+00:00",
+  "state": "completed_and_independently_validated",
+  "classification": "Many-view established-trainer ceiling diagnostic, NOT a four/five-photo reconstruction",
+  "quality_decision": "Useful many-view appearance baseline; fails uniformly sharp complete free-navigation geometry. No sparse-input product adoption.",
+  "notebook": "hasnatkhan010/veriview3d-standard-train-v3",
+  "notebook_version": 1,
+  "remote_source_private_gpu_verified": true,
+  "frozen_runner_normalized_text_sha256": "50b759836e6f1fd7292ff3383adb5f61dfd282d4e8721212492367c88e9f87ec",
+  "frozen_source_git_commit": "f64ad170fe39bd926b5a2c51a8529ed0c49e66ac",
+  "gpu_report_sha256": "a2f9e769ee2a991b49f181c08b33ef760f4d7db453df49405cebd65e80a12009",
+  "saved_log_sha256": "8608141bd8dbde4b5c357b019cc86803aad7c701bea2050c161ade0ea59bf570",
+  "validation_sha256": "82b745d1f558dd24595db66a62f6eba3e7fd696c4ee6669af8d8173c06bae3a4",
+  "artifact_count_checked": 49,
+  "artifacts": {
+    "fit/ckpts/ckpt_29999_rank0.pt": {
+      "bytes": 259493761,
+      "sha256": "c930cbd79904ac82349ff8c729ca18a1671e97d98075092ed1bdc73dee4ce7b9"
+    },
+    "cameras_initialization.npz": {
+      "bytes": 4736587,
+      "sha256": "6efb42484dd51ee7ed591952c4b2a5cb87a1e8bf496ec6268a5002af08fc3132"
+    },
+    "assets/model-sh3.ply": {
+      "bytes": 272686708,
+      "sha256": "cb72deaa4d1f789ea1685eed44b7ef9b0fcbf65083b24c5136e10c4539c67ab6"
+    },
+    "assets/preview-dc.splat": {
+      "bytes": 35185184,
+      "sha256": "354327d87cc24082ef9e578e2e4602bc3b0537192f4eb1f0386c6d1780ffe514"
+    },
+    "fit/renders/verified_0000.png": {
+      "bytes": 1425919,
+      "sha256": "77947fe529a1ea3c93f8f85376a67ce47c90e23992d70540267aa616d2b23db3"
+    },
+    "fit/renders/verified_0001.png": {
+      "bytes": 1563289,
+      "sha256": "38594cd329ed79c3fa3e356f8e81f22e730b2b9827d622be5a988d04fe6aed28"
+    },
+    "fit/renders/verified_0002.png": {
+      "bytes": 1344974,
+      "sha256": "fc0e5738b4aa8cad5fd726817f6c1333e5be01676829715a381d0e5aa6d9b3e3"
+    },
+    "fit/renders/verified_0003.png": {
+      "bytes": 1640832,
+      "sha256": "28b6d83dcf089c90eb315b18ae389dc3aa193169f70c76965f77cef2c9fd4e3d"
+    },
+    "fit/renders/verified_0004.png": {
+      "bytes": 1527715,
+      "sha256": "6a8a520a688d6093a3803129a69d3153b4c7b46cedd7f6cc7b9130d03d55c8ad"
+    },
+    "fit/renders/verified_0005.png": {
+      "bytes": 1573145,
+      "sha256": "9bf246e1633897428bce0850059b58e18d2d4f7ac0095dd3588ff33d487839ae"
+    },
+    "fit/renders/verified_0006.png": {
+      "bytes": 1633303,
+      "sha256": "9b6ef84206c82cb28796c1b64604edcf0a153fe31eb32a88f5545a4f06be6746"
+    },
+    "fit/renders/verified_0007.png": {
+      "bytes": 1617752,
+      "sha256": "ecf4a8d555883ac48b251057282aeb7df99fedb18a4792aa1d0a3cc3276a5d08"
+    },
+    "fit/renders/verified_0008.png": {
+      "bytes": 1542509,
+      "sha256": "d25d0c4d4b6b02f4c3ea08b36e673c1c5a36484e2dd1a250f0e848d896361db3"
+    },
+    "fit/renders/verified_0009.png": {
+      "bytes": 1557312,
+      "sha256": "d1d18b67112d380180c03b23c4a04cbef640b327bc215c5c606f97c20e77dc70"
+    },
+    "fit/renders/verified_0010.png": {
+      "bytes": 1507258,
+      "sha256": "fdfae2d939f4381c376d1d38c3f2f9862cb7ace0bb274cb22a74ad72e90de142"
+    },
+    "fit/renders/verified_0011.png": {
+      "bytes": 1732057,
+      "sha256": "8a8edcc8b4af521ef849446354306db0dfa8a4235b67404c8a901bd33c88daff"
+    },
+    "fit/renders/verified_0012.png": {
+      "bytes": 1277221,
+      "sha256": "f64a8ea9ec071413dc8992101a7e815c88ee6a4e5c2bd223da22d8d9a0882ddb"
+    },
+    "fit/renders/verified_0013.png": {
+      "bytes": 1446530,
+      "sha256": "d39150ad2cd1563a0f2c425771a75b28e671ab2efdaf4b946c0f4f2868f28bb6"
+    },
+    "fit/renders/verified_0014.png": {
+      "bytes": 1756573,
+      "sha256": "d30ededf4f4a4fa78a51cc909aaff1713fc72f8a960c01e74a03c5c0aae5308f"
+    },
+    "fit/renders/verified_0015.png": {
+      "bytes": 1694286,
+      "sha256": "d7b4ee61a72b3a1f3516dbdc1233c1c3657cc01db7afd944107062506e77108f"
+    },
+    "fit/renders/verified_0016.png": {
+      "bytes": 1622984,
+      "sha256": "3253df5a8f64aeb4b79e0070ad03e4658193520cf6830dec488baab4f971355e"
+    },
+    "fit/renders/verified_0017.png": {
+      "bytes": 1759298,
+      "sha256": "09e6697fc89741bd8853b06546db1d82868901dd4bba984e50c0ca2fece51431"
+    },
+    "fit/renders/verified_0018.png": {
+      "bytes": 1820489,
+      "sha256": "a7510c04f1f8189f0d512304331a10f80f2eb1450bab36c932f04b7b2ac4a04c"
+    },
+    "fit/renders/verified_0019.png": {
+      "bytes": 1653355,
+      "sha256": "821545b08db60ed7e5d865db0b480cd34cd3612eb1fdb40c7bc60779ce1fb447"
+    },
+    "fit/renders/verified_0020.png": {
+      "bytes": 1685839,
+      "sha256": "2b57ad15aacd90e956c7f6e7ae72092d5a6cf68e8278ca1366a91ecc510c6735"
+    },
+    "fit/renders/verified_0021.png": {
+      "bytes": 1714360,
+      "sha256": "07bec2d134cc034d65b52d38537501e5380ce21184ed54875224332265036191"
+    },
+    "fit/renders/verified_0022.png": {
+      "bytes": 1340839,
+      "sha256": "45a6e9d5e2c2636884762c7039cb04a390b05e21c74535a601c540e1578c90de"
+    },
+    "fit/renders/verified_0023.png": {
+      "bytes": 1576771,
+      "sha256": "5031751eddf71fda8860f9216a6b1b5bea7e2f436a9a60d5620f22c75f7a14a7"
+    },
+    "fit/renders/verified_0024.png": {
+      "bytes": 1783082,
+      "sha256": "96e23235c93f6318c4120c44c2ec398376c03f33bc0267fe3fc93fc20f7868c4"
+    },
+    "fit/renders/verified_0025.png": {
+      "bytes": 1749056,
+      "sha256": "31f76d046b8f4895d23fbddb1989d640a23d936d69d8dfedb76618a4e308538e"
+    },
+    "fit/renders/verified_0026.png": {
+      "bytes": 1585298,
+      "sha256": "7bbe34630a2a8785a6b75d1e19bf4b2c1dc36b11d746195faaf5b2ef7ed82b61"
+    },
+    "fit/renders/verified_0027.png": {
+      "bytes": 1576710,
+      "sha256": "c9b376143f3d35820cf5c19713c1501f2592767d5d0f498fc3b230ae6253fe3b"
+    },
+    "fit/renders/verified_0028.png": {
+      "bytes": 1719224,
+      "sha256": "d98aad40900975952ad8349bcb34d0e8b5669a1a00528cab2c45949d70c30231"
+    },
+    "fit/renders/verified_0029.png": {
+      "bytes": 1381184,
+      "sha256": "0aaf634ab189c26a6210d891e8df7a718cc5194860d89207b47179efd64196e8"
+    },
+    "fit/renders/verified_0030.png": {
+      "bytes": 1439882,
+      "sha256": "47894c4291d8ba6440c0d0383521d5973f3f1c8bb57fe3a033e3b6660ee5c042"
+    },
+    "fit/renders/verified_0031.png": {
+      "bytes": 1325596,
+      "sha256": "6cbe06c0bbc12bf27214b4fe15d9cf08e2423522f7e59e9badabf89cdfae5c73"
+    },
+    "fit/renders/verified_0032.png": {
+      "bytes": 1404513,
+      "sha256": "32d8983683237ad76bfa80995a28d2fd7875d796c602d4233ea68852d6575074"
+    },
+    "fit/renders/verified_0033.png": {
+      "bytes": 1631850,
+      "sha256": "abd872a9f07f7c8c4b03e1f64959655ffda5dd845d374e39a114fe58841314a9"
+    },
+    "fit/renders/verified_0034.png": {
+      "bytes": 1518639,
+      "sha256": "a52b0d4ec00bc7067fd3977ef444856c59db22ad63ac83e013a9f4ebfec7bde3"
+    },
+    "fit/renders/verified_0035.png": {
+      "bytes": 1375055,
+      "sha256": "85b78dc9077c1203d1cded0a4b59b75cb701103de61a2e74f49c60426c6a402d"
+    },
+    "fit/renders/verified_0036.png": {
+      "bytes": 1822299,
+      "sha256": "e813f285e0db930db50ad796725a0daab4ce3a354cb3971339043a6aa26df55a"
+    },
+    "fit/renders/verified_0037.png": {
+      "bytes": 1693999,
+      "sha256": "cff16eacb47562347bbdec25538a3539a68c0ed50f1b4cb9525f06a03b61bc02"
+    },
+    "fit/stats/train_step29999_rank0.json": {
+      "bytes": 82,
+      "sha256": "e9fe54dac3baa3be68b7394206082f2ab8042e3f92dbaa67554d8c52eee730b2"
+    },
+    "fit/stats/train_step6999_rank0.json": {
+      "bytes": 81,
+      "sha256": "b555d501cd9b1a6ae390c7de4d53aa7e0f86005c30c23b24219bec3e24f3e474"
+    },
+    "fit/stats/val_step29999.json": {
+      "bytes": 141,
+      "sha256": "65e4090cb62b9dd7304847a3d1206682a86ac6868b75ac7530df5dc26ea2b155"
+    },
+    "fit/stats/val_step6999.json": {
+      "bytes": 139,
+      "sha256": "d3351f31df914c2eebace7b0664236a63e8214c89d3a40725693c026e7723c80"
+    },
+    "fit/stats/verified_step29999.json": {
+      "bytes": 139,
+      "sha256": "8190b2f5edfa0f7958f9fede82853f58c138927b3c219c82b3c9a606aa98147a"
+    },
+    "fit/videos/traj_29999.mp4": {
+      "bytes": 9374464,
+      "sha256": "704779f35e8447af2745e76f52eade431e1d68e5924036c142c896f4b65e27c1"
+    },
+    "fit/videos/traj_6999.mp4": {
+      "bytes": 7357339,
+      "sha256": "2ac32dfbac475a4ed11c89fe6e40c28db173f983e308aa54c118fea1d7f4f46d"
+    }
+  },
+  "independent_validation": {
+    "artifact_integrity": "passed",
+    "source_files_checked": 305,
+    "reserved_rgb_views_checked": 38,
+    "saved_cameras_checked": 301,
+    "initial_sfm_points_checked": 182686,
+    "native_sh_checkpoint_match": true,
+    "gaussian_count": 1099537,
+    "mean_uint8_psnr_db": 21.74917016502873,
+    "trainer_float_psnr_db": 21.72976303100586
+  },
+  "additional_validation": "Ordered saved train/heldout indices and all saved camera IDs independently checked against original source.",
+  "gpu_reported_metrics_exact_checkpoint": {
+    "psnr": 21.72976303100586,
+    "ssim": 0.8092695474624634,
+    "lpips": 0.166955828666687,
+    "ellipse_time": 0.03169807007438258,
+    "num_GS": 1099537
+  },
+  "ssim_lpips_scope": "Saved GPU values; not independently recomputed locally.",
+  "gpu": "Tesla T4",
+  "torch_version": "2.10.0+cu128",
+  "runner_seconds": 4315.243332386017,
+  "runtime_scope": "Includes public input download, pip setup, CUDA compilation, training, evaluation, trajectory and export; excludes Kaggle queue/startup and local download.",
+  "training_interval_seconds": 3962.9432774040006,
+  "training_interval_scope": "Includes CUDA compile, training-time evaluation and trajectories.",
+  "peak_torch_allocated_vram_gib": 1.9259629249572754,
+  "memory_scope": "PyTorch allocated only, not total GPU VRAM.",
+  "visual_review": {
+    "all_38_reference_render_pairs_inspected": true,
+    "reviewer": "Codex visual inspection; not an independent human study",
+    "method": "All ten full-resolution labeled contact pages reviewed; original reference left and exact-checkpoint prediction right. No enhancement.",
+    "reviewed_names": [
+      "00001.jpg",
+      "00009.jpg",
+      "00017.jpg",
+      "00025.jpg",
+      "00033.jpg",
+      "00041.jpg",
+      "00049.jpg",
+      "00057.jpg",
+      "00065.jpg",
+      "00073.jpg",
+      "00081.jpg",
+      "00089.jpg",
+      "00097.jpg",
+      "00105.jpg",
+      "00113.jpg",
+      "00121.jpg",
+      "00129.jpg",
+      "00137.jpg",
+      "00145.jpg",
+      "00153.jpg",
+      "00161.jpg",
+      "00169.jpg",
+      "00177.jpg",
+      "00185.jpg",
+      "00193.jpg",
+      "00201.jpg",
+      "00209.jpg",
+      "00217.jpg",
+      "00225.jpg",
+      "00233.jpg",
+      "00241.jpg",
+      "00249.jpg",
+      "00257.jpg",
+      "00265.jpg",
+      "00273.jpg",
+      "00281.jpg",
+      "00289.jpg",
+      "00297.jpg"
+    ],
+    "specific_observations": {
+      "00041.jpg": "Floating dark streaks across sky.",
+      "00057.jpg": "Floating dark streaks across sky.",
+      "00073.jpg": "Thin coupling/rail detail softens.",
+      "00089.jpg": "Thin coupling/rail detail softens.",
+      "00113.jpg": "Bright source; washed/smeared background and ground.",
+      "00129.jpg": "Neighbouring locomotive softens; lower ground has elongated streaks.",
+      "00145.jpg": "Ghosted/soft cabin and background structure.",
+      "00161.jpg": "Front signage recognizable; lower ground streaks.",
+      "00185.jpg": "Near train texture/edges soften and mismatch.",
+      "00193.jpg": "Close undercarriage/coupling/paint blur.",
+      "00225.jpg": "Shadowed front and coupler soften.",
+      "00233.jpg": "Lettering retained; fine wheels/ground soften.",
+      "00241.jpg": "Cab number retained; vents/rails and distant ground soften.",
+      "00249.jpg": "Paint/shape retained; near body and ground soften.",
+      "00257.jpg": "Main lettering retained; undercarriage and distant vegetation soften.",
+      "00265.jpg": "Severe close-view blur/mismatch of steps/body; stretched ground. Lowest PSNR.",
+      "00273.jpg": "Front railings/couplers soften; background smearing and sky streaks.",
+      "00281.jpg": "Front number retained; fine rail/texture softens and sky colour mismatch.",
+      "00289.jpg": "Major body/paint retained; foreground gravel and vegetation smear.",
+      "00297.jpg": "Major train/lettering retained; foreground ground and distant hillside smear."
+    },
+    "general_observation": "Major train paint/lettering/structure retained in many views; backgrounds, thin parts and ground often blur or smear.",
+    "manual_review_panels": "Ignored trial_v3/review/reserved_pairs_*.png; recreate with scripts/build_standard_review_panels.py."
+  },
+  "native_viewer_review": {
+    "url": "http://127.0.0.1:8012/",
+    "model_sha256": "cb72deaa4d1f789ea1685eed44b7ef9b0fcbf65083b24c5136e10c4539c67ab6",
+    "loaded_gaussian_count": 1099537,
+    "native_degree_three_directional_colour": true,
+    "actions": [
+      "Initial source camera; horizontal orbit",
+      "Scroll and vertical orbit into poorly observed angle",
+      "Reload starting camera; low orbit",
+      "Visible Reset camera recovered source view",
+      "Further horizontal orbit exposed obscuring floaters; Reset recovered"
+    ],
+    "observed_limitations": [
+      "Stretched foreground ground",
+      "Large obscuring floaters on free orbit",
+      "Poorly supported off-capture angles",
+      "Soft vegetation/sky/background",
+      "No complete recovered surface demonstrated"
+    ],
+    "console_errors": [],
+    "console_warning": "Three shader signed/unsigned mismatch warning; rendering remained operational.",
+    "proof_files": {
+      "01-side.png": {
+        "sha256": "78b943fb444ea70b9013928480829bb1f77121d1f9a67ae857d73d1203ee34ad",
+        "bytes": 60128
+      },
+      "02-off-capture.png": {
+        "sha256": "353f24568ddee031ae88b5a209367ea6eafb7e37412fed7ac27606eea32f67ef",
+        "bytes": 40273
+      },
+      "03-initial.png": {
+        "sha256": "70b9f2d04f7f5676fc994e15568c97b2ac434d6a4d55d3baa6c1abe5416f2d8d",
+        "bytes": 60471
+      },
+      "04-low-orbit.png": {
+        "sha256": "f1e9365d9e217b9a40938d3a774c15d6a637e772d20be7194e34559b463e9f48",
+        "bytes": 43998
+      },
+      "05-obstructed-orbit.png": {
+        "sha256": "15ac9bfca606f8a7c73aa0b820fa2e5e28c3be9d09b0615aaf126a2f3c0891ca",
+        "bytes": 40615
+      },
+      "06-reset.png": {
+        "sha256": "70b9f2d04f7f5676fc994e15568c97b2ac434d6a4d55d3baa6c1abe5416f2d8d",
+        "bytes": 60471
+      },
+      "07-final-labelled.png": {
+        "sha256": "7acecfd6b80188118eda2e69b5af846f0edb6eade23e33e1b3d5c35ca038c456",
+        "bytes": 61216
+      }
+    }
+  },
+  "preview_selection": {
+    "best_worst_rule": "Highest and lowest independent reserved-view PNG PSNR; original pair pixels unchanged with label margins.",
+    "animation": "Exact saved-checkpoint trajectory, sampled evenly across the full path; RGB upper half, display resize/palette only. Native free orbit also inspected separately."
+  },
+  "limitations": [
+    "Dataset COLMAP poses/points were prepared with the complete capture, including reserved images. Only reserved RGB supervision is withheld from Gaussian fitting.",
+    "Different scene and input count from current object baseline; cannot claim an improvement of the four/five-photo product.",
+    "The browser .splat preview drops directional SH; native PLY and saved SH renders retain it.",
+    "This is our own new training run, not the external precomputed train.splat demo.",
+    "All-capture geometry and colours include reserved-view information; RGB-loss reservation is not strict end-to-end unseen data.",
+    "One scene and one seed; no geometry ground truth or matched sparse-input engine comparison."
+  ],
+  "readme_assets": {
+    "docs/assets/standard-gsplat/best-worst.png": {
+      "sha256": "a109fd9d410511ea4706cf6e1510601f18997b153aa24fc6c0d5ceb2c96ce234",
+      "bytes": 3045866
+    },
+    "docs/assets/standard-gsplat/native-off-capture.png": {
+      "sha256": "353f24568ddee031ae88b5a209367ea6eafb7e37412fed7ac27606eea32f67ef",
+      "bytes": 40273
+    },
+    "docs/assets/standard-gsplat/native-reset.png": {
+      "sha256": "7acecfd6b80188118eda2e69b5af846f0edb6eade23e33e1b3d5c35ca038c456",
+      "bytes": 61216
+    },
+    "docs/assets/standard-gsplat/provenance.json": {
+      "sha256": "4ddf8aa77340cf5bc83c10f397e8d26cdbcdcf34e993641ac0bd925a39af69d6",
+      "bytes": 1402
+    },
+    "docs/assets/standard-gsplat/trained-train.gif": {
+      "sha256": "aba38f7a47de2fd6834b2f6e2f58c1148ee17c8ed63b0c7b8043a97b6821ddf4",
+      "bytes": 8323617
+    }
+  }
+}

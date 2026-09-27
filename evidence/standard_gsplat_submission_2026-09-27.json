@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-09-27T11:04:42.300823+00:00",
+  "kernel_ref": "hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1",
+  "state": "queued",
+  "quality_status": "unverified",
+  "runner_source_sha256": "36323fe2678af788cd0b5a2bf6d0c9ecad08003bec0bc196510cc755803a2940",
+  "frozen_source_git_commit": "ab9b547cf76704dc42f12429d7ea730396be63ac",
+  "remote_source_private_gpu_verified": true,
+  "submission_count": 1,
+  "requested_id": "hasnatkhan010/veriview3d-standard-train-v1",
+  "returned_url": "https://www.kaggle.com/code/hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1",
+  "identity_note": "Kaggle used the title-derived slug; exact returned private source recovered without another push.",
+  "absence_check": {
+    "account_notebook_count": 46,
+    "requested_notebook_absent": true,
+    "control_notebook_accessible": true,
+    "control_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0"
+  },
+  "scope": "Many-view reference-engine quality diagnostic; not a four/five-photo improvement result."
+}

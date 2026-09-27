@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriView3D — railway reconstruction baseline</title>
+<style>
+  body {margin:0;background:#10171d;color:#edf2f5;font:15px system-ui,sans-serif}
+  canvas {display:block;width:100vw;height:100vh}
+  header {position:fixed;top:16px;left:16px;right:16px;z-index:2;pointer-events:none}
+  .panel {max-width:510px;background:#12202be8;padding:16px 18px;border:1px solid #60788c;border-radius:12px}
+  h1 {font-size:20px;margin:0 0 8px}
+  p {margin:8px 0;line-height:1.5}
+  #status {color:#c6e6f7}
+  button {pointer-events:auto;border:1px solid #8ea5b8;border-radius:6px;padding:8px 12px;background:#203a4e;color:white;cursor:pointer}
+  button:disabled {opacity:.5;cursor:default}
+  footer {position:fixed;bottom:12px;left:16px;background:#12202be8;border-radius:6px;padding:8px 12px;font-size:12px}
+  a {color:#a6d9ff}
+</style>
+<header><div class="panel">
+  <h1 id="scene-title">Railway reconstruction · research baseline</h1>
+  <p id="scene-summary">263 RGB fitting views · 38 reserved RGB views<br>All-capture SfM initialization. Research result; inspect blur and geometry limits.</p>
+  <p id="status" role="status">Checking for the saved reconstruction…</p>
+  <button id="reset" disabled>Reset camera</button>
+  <p>Drag to orbit · right-drag to pan · scroll to move closer</p>
+</div></header>
+<footer>Renderer: <a href="https://sparkjs.dev/">Spark 2.2.0</a> / Three.js · Local native SH model · Public research dataset</footer>
+<script>
+  addEventListener('error', event => { document.getElementById('status').textContent='Viewer error: '+event.message; });
+  addEventListener('unhandledrejection', event => { document.getElementById('status').textContent='Viewer error: '+String(event.reason); });
+</script>
+<script type="importmap">
+{"imports":{"three":"/vendor/three.module.js","three/addons/controls/OrbitControls.js":"/vendor/OrbitControls.js","three/addons/postprocessing/Pass.js":"/vendor/Pass.js","@sparkjsdev/spark":"/vendor/spark.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {SparkRenderer, SplatMesh} from '@sparkjsdev/spark';
+const status = document.getElementById('status');
+try {
+  const response = await fetch('/camera.json');
+  if (!response.ok) throw new Error('Training output is not yet available.');
+  const config = await response.json();
+  document.getElementById('scene-title').textContent = config.title;
+  document.getElementById('scene-summary').textContent = config.summary;
+  document.title = 'VeriView3D — '+config.title;
+  const scene = new THREE.Scene();
+  const renderer = new THREE.WebGLRenderer({antialias:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x000000, 1);
+  document.body.appendChild(renderer.domElement);
+  const camera = new THREE.PerspectiveCamera(config.fov, innerWidth/innerHeight, .01, 1000);
+  const originalMatrix = new THREE.Matrix4().fromArray(config.three_camtoworld_column_major);
+  camera.up.setFromMatrixColumn(originalMatrix, 1).normalize();
+  originalMatrix.decompose(camera.position, camera.quaternion, camera.scale);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  const direction = camera.getWorldDirection(new THREE.Vector3());
+  controls.target.copy(camera.position).addScaledVector(direction, config.target_distance);
+  controls.update();
+  controls.saveState();
+  const spark = new SparkRenderer({renderer, sortRadial:false, enableLod:false, focalAdjustment:1});
+  scene.add(spark);
+  status.textContent = 'Loading our saved native Gaussian model…';
+  const model = new SplatMesh({url:'/model-sh3.ply', extSplats:true, enableLod:false,
+      onProgress:event => {if(event.total) status.textContent='Loading model: '+Math.round(100*event.loaded/event.total)+'%';}});
+  scene.add(model);
+  await model.initialized;
+  model.maxSh = config.sh_degree;
+  model.updateGenerator();
+  status.textContent = 'Our trained model loaded · '+model.numSplats.toLocaleString()+' Gaussians · '+(config.sh_degree ? 'directional colour' : 'constant colour');
+  document.getElementById('reset').disabled = false;
+  document.getElementById('reset').addEventListener('click', () => controls.reset());
+  renderer.setAnimationLoop(() => {controls.update();renderer.render(scene,camera);});
+  addEventListener('resize', () => {camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+} catch(error) {
+  status.textContent = String(error.message || error);
+}
+</script>
+</html>
