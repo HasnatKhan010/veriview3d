@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-09-27T16:00:38.248182+00:00",
+  "kernel_ref": "hasnatkhan010/veriview3d-standard-train-preflight-v3",
+  "runner_source_sha256": "0b7d842e53d668d606ff6474b2c2e4d276e18ad5171661fd94190a53e31e2d5f",
+  "frozen_source_git_commit": "f64ad17",
+  "state": "complete",
+  "report_state": "preflight_passed",
+  "remote_source_private_compute_verified": true,
+  "enable_gpu": false,
+  "cpu_runtime_seconds": 146.51103043556213,
+  "runtime_scope": "Source/input retrieval, installation, fresh interpreter, imports and loading all photos; excludes queue/startup",
+  "torch_version": "2.10.0+cpu",
+  "all_input_files_independently_byte_hash_verified": 305,
+  "upstream_source_hashes_verified": 6,
+  "ordered_split_verified": {
+    "train": 263,
+    "reserved": 38
+  },
+  "sfm_point_count": 182686,
+  "training_started": false,
+  "cuda_training_verified": false,
+  "reconstruction_quality": "not_evaluated_no_model",
+  "report_sha256": "04a9fc677b708daf12f294aa8e1f2f553f69f38049785765b9d0248173fae281"
+}

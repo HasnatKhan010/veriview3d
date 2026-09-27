@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-09-27T16:02:11.503082+00:00",
+  "kernel_ref": "hasnatkhan010/veriview3d-standard-train-v3",
+  "returned_url": "https://www.kaggle.com/code/hasnatkhan010/veriview3d-standard-train-v3",
+  "returned_version": 1,
+  "state": "running",
+  "runner_source_sha256": "50b759836e6f1fd7292ff3383adb5f61dfd282d4e8721212492367c88e9f87ec",
+  "frozen_source_git_commit": "f64ad170fe39bd926b5a2c51a8529ed0c49e66ac",
+  "remote_source_private_gpu_verified": true,
+  "submission_count_for_this_identity": 1,
+  "absence_check": {
+    "account_notebook_count": 49,
+    "requested_notebook_absent": true,
+    "control_notebook_accessible": true,
+    "control_ref": "hasnatkhan010/veriview3d-capture-run-7b9e08e9a6c349d0"
+  },
+  "preflight": {
+    "directory": "D:\\final year project\\results\\standard_gsplat\\preflight_v3",
+    "kernel_ref": "hasnatkhan010/veriview3d-standard-train-preflight-v3",
+    "runner_source_sha256": "0b7d842e53d668d606ff6474b2c2e4d276e18ad5171661fd94190a53e31e2d5f",
+    "report_sha256": "04a9fc677b708daf12f294aa8e1f2f553f69f38049785765b9d0248173fae281",
+    "scope": "CPU imports and all input loading; not CUDA/training/quality validation"
+  },
+  "quality_status": "unverified",
+  "metrics": null,
+  "scope": "Corrected many-view provided-SfM appearance ceiling; not four/five-photo improvement",
+  "first_failed_gpu_source_preserved": true
+}
