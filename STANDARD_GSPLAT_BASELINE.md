@@ -1,0 +1,65 @@
+# Established Gaussian trainer: quality baseline
+
+## Status: private GPU notebook queued, quality unverified
+
+Started 27 September 2026. This run addresses the blurry reconstruction engine by checking an established trainer before modifying the product adapter. It is **not a completed result**, and it is not evidence for four/five-photo reconstruction.
+
+The exact private notebook is `hasnatkhan010/veriview3d-established-trainer-railway-baseline-v1`. Its source SHA-256 is `36323fe2678af788cd0b5a2bf6d0c9ecad08003bec0bc196510cc755803a2940`. The authenticated remote source, privacy, GPU setting and empty attached-dataset list were verified after submission. Kaggle assigned a slug from the initial title; the returned identity was recovered and verified without a second submission. Future prepared titles match the requested slug.
+
+## One sequence toward a better engine
+
+1. **Establish a quality ceiling:** train a maintained implementation with plentiful observations and reliable dataset cameras. Validate its saved checkpoint, reserved renders and actual rotating native asset.
+2. **Compare engines on matching inputs:** after the ceiling passes, use the same object, training images, reserved references and cameras for our current adapter versus the established implementation. Do not call a different scene or larger input count a sparse-view improvement.
+3. **Separate camera failure from appearance failure:** repeat the successful matched comparison with input-only estimated cameras and initialization. Avoid importing points triangulated from reserved RGB into a sparse-input claim.
+4. **Adopt only a verified useful improvement:** retain the working capture/job/mask-review modules and replace or strengthen the reconstruction adapter after the matched quality gate passes. Extra-photo capture can be offered separately; the existing four/five-photo mode must expose its limits.
+
+This is a bounded engine decision, not a new collection of unrelated demonstrations. No claim is made that this implementation is universally best or that arbitrary objects can be accurately reconstructed from four photos.
+
+## Frozen many-view run
+
+| Setting | Value |
+|---|---|
+| Dataset | Official 3DGS prepared Tanks and Temples `train` capture |
+| Source | [Official implementation/dataset links](https://github.com/graphdeco-inria/gaussian-splatting) |
+| Capture | 301 railway-scene photos plus provided COLMAP poses/points |
+| Supervision | Sorted filenames; every eighth image reserved: 263 train / 38 reserved RGB views |
+| Trainer | `gsplat` v1.3.0 `examples/simple_trainer.py`, commit `507f26e118afb78ef0224ad5e0d0701f1b973853` |
+| Training | 30,000 steps, seed 42, original supplied image size, L1/SSIM loss |
+| Representation | Degree-three spherical harmonics; adaptive Gaussian splitting/pruning |
+| Resource choice | Single T4, packed rendering; pose and appearance-embedding optimization disabled |
+| Source preservation | Six fetched upstream file hashes checked before imports; installed package versions recorded |
+| Input preservation | Verified HTTPS ranges select only train images/cameras; ZIP CRC checks; every extracted file hash recorded |
+
+The official prepared archive is 682,628,995 bytes. Selecting its train members avoids downloading unrelated truck and indoor scenes. The 305 selected files include 301 photos and four camera/point/configuration files. The original dataset poses/points were estimated from the complete capture, including reserved images: reserved RGB is excluded from Gaussian optimization, **but this is not an input-only camera/geometry benchmark**.
+
+The original trainer saves before the final optimizer update. We reload that exact saved checkpoint and regenerate `verified_*.png` and metrics before exporting. This avoids accidentally showing one model while scoring another.
+
+## Evidence gate before reporting success
+
+- Verify remote source/private identity and saved output hashes.
+- Independently retrieve the official scene and match every photo/camera file hash.
+- Check the sorted 263/38 split, all saved normalized cameras and camera intrinsics against the original COLMAP binaries.
+- Check every native PLY spherical-harmonic coefficient, position, log scale, opacity and rotation against the checkpoint.
+- Inspect all 38 reserved reference/render pairs and independently recompute PSNR. PNG quantization can differ slightly from float-render scores.
+- Load and rotate the actual native SH PLY in several directions; record blur, missing structure, floaters and view limits. Camera-path video is additional evidence, not a substitute for free rotation.
+- Keep image fidelity separate from mesh/geometry accuracy. Record actual runtime scope and PyTorch allocated memory, without presenting it as total GPU memory.
+
+`validate_standard_gsplat.py` performs the independent file/camera/export/render checks. It deliberately leaves visual quality unverified pending inspection.
+
+## Native viewer and reproducibility
+
+The native `model-sh3.ply` retains directional colour. `preview-dc.splat` is a separately labelled compatibility preview; it drops higher SH coefficients because the older WebGL viewer does not support them. The pinned [Spark](https://sparkjs.dev/docs/) viewer supports native Gaussian PLY. All renderer modules/notices are stored locally and hash-checked; model data is served only on loopback. No external reference model loads when the reconstruction is missing.
+
+```powershell
+python scripts/prepare_standard_gsplat.py results/standard_gsplat/trial_v1/kernel
+# Exactly one explicit submission; requires the configured authenticated Kaggle SDK.
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action submit
+# Subsequent calls recover the exact saved source/identity; never repeat submit.
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action status
+python scripts/run_standard_gsplat.py results/standard_gsplat/trial_v1 --action download
+python scripts/validate_standard_gsplat.py results/standard_gsplat/trial_v1/output results/standard_gsplat/reference_train --report results/standard_gsplat/trial_v1/validation.json
+python scripts/fetch_native_gaussian_viewer.py
+python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v1
+```
+
+The preparation command rejects an existing submission record. A lost API response requires source/identity recovery, not blind resubmission. No credits reset, subscription change or purchase is used. Inputs, full checkpoints and models stay outside Git. The current product engine/defaults are unchanged until the quality gates pass.

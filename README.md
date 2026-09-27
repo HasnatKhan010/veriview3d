@@ -4,6 +4,8 @@
 
 **Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
 
+**Engine improvement in progress:** an [established-trainer railway baseline](./STANDARD_GSPLAT_BASELINE.md) is queued on a private GPU notebook. It uses 263 training photos and 38 reserved image views to check achievable appearance quality before a matched sparse-input comparison. No new reconstruction result or four/five-photo improvement is claimed yet.
+
 ## Full railway scene — external 3D reference
 
 [![The full railway train and surroundings, explicitly labelled external reference](./docs/assets/train-reference/train-reference.gif)](https://antimatter15.com/splat/)
