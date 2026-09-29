@@ -6,11 +6,11 @@
 
 **Established-trainer benchmark completed:** our own railway Gaussian model trained successfully, passed independent source/checkpoint/render checks, and was inspected in free rotation. This establishes a many-view appearance baseline; the four/five-photo product quality gate remains open. [Completed evidence and limitations](./STANDARD_GSPLAT_BASELINE.md).
 
-## Our trained railway scene — verified many-view result
+## Watch our trained railway scene — our own 3D result
 
-[![Our actual trained railway model rendered along the saved camera path](./docs/assets/standard-gsplat/trained-train.gif)](./STANDARD_GSPLAT_BASELINE.md)
+![Our actual trained railway model rendered along the saved camera path](./docs/assets/standard-gsplat/trained-train.gif)
 
-**[Rotate our native 3D model in the running local viewer](http://127.0.0.1:8012/)** — drag to orbit; scroll to zoom; use Reset camera to recover the starting view. This link works on the computer hosting the demo. GitHub renders the animation above; it cannot embed this interactive viewer directly.
+**This looping preview plays directly in the GitHub README.** It shows the 3D model we trained, moving along a saved camera path; it does not need a local server. For mouse-controlled rotation, use the [local native viewer instructions](#open-mouse-controlled-3d-for-the-meeting) on the computer holding the saved model. A GitHub README cannot run that interactive viewer itself.
 
 | Verified result | Value |
 | --- | --- |
@@ -21,25 +21,15 @@
 | Model / compute | **1,099,537 Gaussians** · 30,000 steps · one Tesla T4 |
 | Runner duration | **71.92 minutes**, including setup/download/training/evaluation/export; queue and local download excluded |
 
-This is **our new training run**, separate from the external reference below. The complete capture supplies COLMAP cameras, initial geometry and point colours, including information from reserved images. It is therefore a **many-view provided-SfM appearance benchmark**, not a strict unseen-image test or a reconstruction from four/five photos.
+This is **our own training run**. The complete capture supplies COLMAP cameras, initial geometry and point colours, including information from reserved images. It is therefore a **many-view provided-SfM appearance benchmark**, not a strict unseen-image test or a reconstruction from four/five photos.
 
 Train paint, lettering and much of the body structure are recognizable. Background vegetation, thin parts and ground remain blurred or stretched; free orbit can expose severe floaters and missing structure outside capture coverage. **This is not an accurate recovered mesh or a finished universal reconstruction engine.** All 38 pairs were inspected, including the poorest view (13.61 dB).
 
 [Highest/lowest PSNR comparisons](./docs/assets/standard-gsplat/best-worst.png) · [Actual free-orbit limitations](./docs/assets/standard-gsplat/native-off-capture.png) · [Independent validation](./evidence/standard_gsplat_validation_2026-09-27.json) · [Visual review and runtime](./evidence/standard_gsplat_completed_2026-09-27.json) · [Animation provenance](./docs/assets/standard-gsplat/provenance.json)
 
-## Full railway scene — external 3D reference
-
-[![The full railway train and surroundings, explicitly labelled external reference](./docs/assets/train-reference/train-reference.gif)](https://antimatter15.com/splat/)
-
-**[Explore the complete train scene in interactive 3D](https://antimatter15.com/splat/)** — drag to orbit and use the viewer's navigation controls to move through the scene.
-
-This is the earlier railway scene displayed by Kevin Kwok's Gaussian viewer. **It is an externally supplied, precomputed `train.splat` demo, not a model reconstructed by VeriView3D from four or five photos.** The pinned viewer automatically loads it when opened without an explicit asset URL. Its sharpness cannot be reported as this FYP's reconstruction accuracy.
-
-For a supervisor presentation, describe it as **“an external reference illustrating the 3D viewing experience we aim to support.”** Our own saved experiments and their measured limitations are shown below. [Upstream viewer/source](https://github.com/antimatter15/splat) · [Reference recording provenance](./docs/assets/train-reference/provenance.json). The GIF records the actual viewer; no scene was regenerated or enhanced for the presentation.
-
 ## Supervisor showcase — real 3D results
 
-These previews come from saved experiments and the actual model viewer. Animations play in this README; interactive mouse-controlled rotation is available in the **local demo links below**. Start with the rhino mesh for a clear shape demonstration, then the Lego vehicle for an appearance demonstration.
+These previews come from saved experiments and the actual model viewer. Animations play in this README; interactive mouse-controlled rotation is available in the **local demo links below**. Lead with our trained railway scene above as the many-view result, then use the rhino mesh and Lego vehicle to explain the smaller-input experiments.
 
 | Rhino: sharp shape preview | Lego vehicle: multi-angle appearance |
 | --- | --- |
@@ -75,6 +65,15 @@ python scripts/run_local_app.py
 - [Open the earlier Lego point cloud](http://127.0.0.1:8000/viewer/) and choose **Load local Lego trial**. This is the earlier VGGT point representation, not the Gaussian model shown in the animation.
 
 These links run on the presenting computer; they are not externally hosted. The README animations work without the local app. The full trained assets and benchmark photographs remain in private local storage. [Access/setup details](./ACCESS_RESULTS.md).
+
+For **our train model**, on that same computer with `results/standard_gsplat/trial_v3/output` already downloaded, start the native viewer in a separate terminal:
+
+```powershell
+python scripts/fetch_native_gaussian_viewer.py
+python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v3
+```
+
+Then [drag to rotate the train](http://127.0.0.1:8012/). This localhost link works only on the computer running the viewer; GitHub visitors can always watch the animation at the top of this README.
 
 ## Results you can inspect
 
