@@ -13,8 +13,8 @@ Five new geometric tests passed: projection and depth-scale preservation under a
 After downloading GPU artifacts into `results/navi_third/photo_only_reserved_gpu_v1`, run:
 
 ```powershell
-python scripts/evaluate_photo_only_reserved.py --source-workspace 'D:\final year project'
-python scripts/audit_photo_only_reserved.py --source-workspace 'D:\final year project'
+python scripts/evaluate_photo_only_reserved.py --source-workspace '.'
+python scripts/audit_photo_only_reserved.py --source-workspace '.'
 ```
 
 Evaluation checks all eight render hashes, source annotations and fixed alignment before scoring. The independent PIL/NumPy rescore checks PSNR, foreground PSNR and IoU; SSIM arithmetic only. Inspect every reserved direction in the generated contact sheet. Annotated evaluation alignment is disclosed assistance and cannot establish the team's independent real-phone quality gate.

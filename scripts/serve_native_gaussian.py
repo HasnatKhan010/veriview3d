@@ -13,6 +13,28 @@ from fetch_native_gaussian_viewer import FILES
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def camera_config(output):
+    report = json.loads((output/'standard_gsplat_report.json').read_text())
+    if report['state'] != 'completed':
+        raise ValueError('Training did not complete')
+    with np.load(output/'cameras_initialization.npz', allow_pickle=False) as saved:
+        index = int(saved['heldout_indices'][0])
+        matrix = saved['camtoworlds'][index].copy()
+        matrix[:3, :3] = matrix[:3, :3] @ np.diag([1,-1,-1])
+        camera_position = matrix[:3, 3]
+        target_distance = max(.1, float(np.linalg.norm(camera_position-np.median(saved['points'], axis=0))))
+        # The saved evaluation PNG supplies the actual camera size.
+        from PIL import Image
+        with Image.open(output/'fit/renders/verified_0000.png') as image:
+            height = image.height
+        fov = math.degrees(2*math.atan(height/(2*saved['Ks'][index,1,1])))
+        title = report.get('viewer_title', 'Railway reconstruction · research baseline')
+        summary = report.get('viewer_summary', '263 RGB fitting views · 38 reserved RGB views. Camera/point/colour initialization uses the complete capture. Research result; inspect blur and geometry limits.')
+        return {'title':title, 'summary':summary, 'fov':fov, 'target_distance':target_distance,
+            'sh_degree': report.get('viewer_sh_degree', 3),
+            'three_camtoworld_column_major':matrix.T.reshape(-1).tolist()}
+
+
 def serve(directory, vendor, port):
     directory, vendor = Path(directory), Path(vendor)
     for name, (_, digest) in FILES.items():
@@ -26,24 +48,7 @@ def serve(directory, vendor, port):
             route = urlsplit(self.path).path
             if route == '/camera.json':
                 try:
-                    report = json.loads((output/'standard_gsplat_report.json').read_text())
-                    if report['state'] != 'completed':
-                        raise ValueError('Training did not complete')
-                    saved = np.load(output/'cameras_initialization.npz', allow_pickle=False)
-                    index = int(saved['heldout_indices'][0])
-                    matrix = saved['camtoworlds'][index].copy()
-                    matrix[:3, :3] = matrix[:3, :3] @ np.diag([1,-1,-1])
-                    camera_position = matrix[:3, 3]
-                    target_distance = max(.1, float(np.linalg.norm(camera_position-np.median(saved['points'], axis=0))))
-                    # The saved evaluation PNG supplies the actual camera size.
-                    from PIL import Image
-                    width, height = Image.open(output/'fit/renders/verified_0000.png').size
-                    fov = math.degrees(2*math.atan(height/(2*saved['Ks'][index,1,1])))
-                    title = report.get('viewer_title', 'Railway reconstruction · research baseline')
-                    summary = report.get('viewer_summary', '263 RGB fitting views · 38 reserved RGB views. Camera/point/colour initialization uses the complete capture. Research result; inspect blur and geometry limits.')
-                    data = json.dumps({'title':title, 'summary':summary, 'fov':fov, 'target_distance':target_distance,
-                        'sh_degree': report.get('viewer_sh_degree', 3),
-                        'three_camtoworld_column_major':matrix.T.reshape(-1).tolist()}).encode()
+                    data = json.dumps(camera_config(output)).encode()
                 except (OSError, KeyError, ValueError):
                     self.send_error(503, 'Training output is not available')
                     return

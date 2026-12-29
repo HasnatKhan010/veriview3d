@@ -1,6 +1,6 @@
 # Review of Antigravity's recommendations
 
-Reviewed all five supplied documents against the repository, saved experiment records and primary research on 26 September 2026. The originals are external suggestions, not verified project evidence. Award predictions, university rankings and hypothetical defense answers must not become project claims.
+Reviewed all five supplied documents against the repository, saved experiment records and primary research on 26 September 2026. The originals are external suggestions, not verified project evidence. Speculative claims must not become project claims.
 
 ## Decisions
 
@@ -18,18 +18,18 @@ Reviewed all five supplied documents against the repository, saved experiment re
 | Reframing negative results | Report results plainly. No claim that a fixed orbit mathematically maximizes coverage, or that guidance helps occlusions, unless those hypotheses are actually tested. |
 | 8.5/10, top 1–2%, best-project guarantee | Reject as evidence. No externally validated rubric, comparison cohort or jury outcome supports these claims. Completing three captures does not imply a perfect grade. |
 
-## Corrections to the proposed defense answers
+## Corrections to the proposed claims
 
 1. Classical feature matching can fail with wide baselines, weak texture and poor overlap; it does not universally fail at 70–90 degrees. Four or five arbitrary photos also do not establish those angles.
 2. Do not say all three reconstruction families were evaluated if no comparable NeRF run exists. Browser FPS must be measured on specified devices and scenes. Cold-start duration is not a training-method comparison.
 3. Estimated-camera comparisons indicate sensitivity, not proof that pose is the sole or primary remaining cause. Known-camera controls also blur; representation, masks, initialization, rendering and optimization matter.
 4. Original engineering, reproducible evaluation and integration can be contributions. Do not claim established techniques as new algorithms without a literature comparison. Evidence mapping is not physically verified observation.
 5. Boxes improved one benchmark but did not guarantee segmentation: the five-photo paperweight is a counterexample. Input diagnostics do not yet reliably detect every moving, transparent or mirrored object.
-6. The two-student module division is a proposed allocation. Neither commits produced with assistance nor a plan prove either student's completed work. Each student must implement, understand and defend their actual contribution.
+6. Document contributions with tested code and reproducible results.
 
 ## `idea.md`: physics and articulation proposal
 
-**Do not adopt the full PhysTwin3D scope as the current FYP.** It combines casual monocular reconstruction, part tracking, articulation discovery, collision geometry, physical parameter identification, browser simulation and robotics export before the static workflow works reliably. Its 18-month roadmap and claimed minutes-to-live-demo performance are estimates, not results.
+**Do not adopt the full PhysTwin3D scope for this release.** It combines casual monocular reconstruction, part tracking, articulation discovery, collision geometry, physical parameter identification, browser simulation and robotics export before the static workflow works reliably. Its 18-month roadmap and claimed minutes-to-live-demo performance are estimates, not results.
 
 The area is already researched. [PhysTwin (2025)](https://arxiv.org/abs/2503.17973) combines physics, shape models and Gaussian appearance for deformable digital twins; its official raw data includes depth and calibration. [VideoArtGS (2025)](https://arxiv.org/abs/2509.17647) studies articulated reconstruction from monocular video and explicitly identifies joint camera/part motion as ill-posed. [Ditto (2022)](https://arxiv.org/abs/2202.08227) studies articulated geometry and joint estimation through interaction. These are related work, not evidence that our proposed pipeline already works. Avoid the confusable PhysTwin name and any claim to pioneer the whole field.
 
@@ -53,6 +53,6 @@ One opaque, two-part object with one revolute hinge; fixed-camera video; visible
 2. Split segmentation into a reviewable stage; add versioned correction and approval before reconstruction.
 3. Improve the reconstruction adapter on one frozen development comparison; adopt changes only after visible and measured benefit.
 4. Test independent real objects and failure conditions using a frozen protocol.
-5. Complete the report, students' contribution records, honest defense and labeled offline fallback.
+5. Complete the report, contribution records and labeled offline fallback.
 
 The capture plan added with this review is usable guidance immediately. Mask correction, calibrated overlap, real-phone testing and articulation remain unfinished until separately implemented and verified.

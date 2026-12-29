@@ -4,7 +4,7 @@ Drafted 23 September 2026 from the completed feasibility trials; updated 24 Sept
 
 ## Decision this experiment must answer
 
-Can the two-student team produce a **recognizable, freely rotatable object preview** from four or five real photos of one stationary rigid object, using available T4-class compute, while identifying missing surfaces and failed captures? This is a feasibility gate for the FYP scope. It does not promise an editable mesh or a full human body.
+Can the pipeline produce a **recognizable, freely rotatable object preview** from four or five real photos of one stationary rigid object, using available T4-class compute, while identifying missing surfaces and failed captures? This is a feasibility gate for the project scope. It does not promise an editable mesh or a full human body.
 
 The current evidence is insufficient: the synthetic Lego Gaussian model has a reasonable outline but blurred or spiky detail, and the real apple and Dog point clouds are incomplete. A matched drums/ficus/ship Gaussian study found estimated-camera PSNR losses of 0.866/5.280/1.851 dB across eight held-out views per scene, while annotated-camera renders still blurred thin parts. On the NAVI rhino, the 3,000-step Gaussian run fell from 19.376 dB corrected PSNR and 0.878 silhouette IoU with annotated cameras to 13.827 dB and 0.616 with VGGT cameras and their larger starting hull. A later third-object NAVI **mask-hull** diagnostic found VGGT cameras at 0.86353 versus annotated cameras at 0.84206 mean held-out silhouette IoU, with six of eight views improved; it still required oracle alignment to annotated input camera centers and did not transfer to rendered appearance: the subsequent matched Gaussian trial lost 4.148 dB foreground PSNR under estimated cameras, with zero of eight foreground views improved. Camera recovery and appearance quality remain separate engineering gates; two tested guidance policies did not beat a fixed orbit. See [NAVI_THIRD_VGGT_CAMERA.md](./NAVI_THIRD_VGGT_CAMERA.md) and [EXPERIMENT_LOG.md](./EXPERIMENT_LOG.md).
 
@@ -36,14 +36,10 @@ The known-camera branch is an **oracle reference control** when annotations are 
 
 ## Gate and pivot
 
-The feasibility gate passes only if a four- or five-view **real phone** set yields a rotatable asset on at least two of the three preselected objects, with recognizable shape from the eight unseen directions and no severe floaters or missing main parts on more than two of those directions. Both students independently score every view using the fixed anchors and pass rule in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md); retain both raw ratings and disagreements. This is a practical pilot rule, not a statistical claim. If it fails, narrow the FYP title to *guided capture and evidence-aware sparse reconstruction assessment* and keep realistic rendering as an experimental output, not a guaranteed feature.
+The feasibility gate passes only if a four- or five-view **real phone** set yields a rotatable asset on at least two of the three preselected objects, with recognizable shape from the eight unseen directions and no severe floaters or missing main parts on more than two of those directions. Both reviewers independently score every view using the fixed anchors and pass rule in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md); retain both raw ratings and disagreements. This is a practical pilot rule, not a statistical claim. If it fails, narrow the scope to *guided capture and evidence-aware sparse reconstruction assessment* and keep realistic rendering as an experimental output, not a guaranteed feature.
 
 Do not tune view guidance on these three gate objects and then claim them as an untouched guidance test. The frozen three-scene synthetic evaluation already found no mean improvement; a new policy must be developed on separate objects and evaluated on a new, predeclared real set before claiming a benefit.
 
-## Two-person division
+## Reproducibility
 
-- Student A: capture app, calibration, masks, quality/overlap diagnostics, privacy and UI.
-- Student B: reconstruction adapter, viewer/export, benchmark scripts, run manifests and resource logging.
-- Both: preregister scene splits, review each failure, verify held-out scores, write report and rehearse the defense. Swap code review so neither module is known by only one student.
-
-Public dataset work can continue without student-supplied photos. The team's **own** phone-orbit photo set and campus/supervisor rubric are required for the later real-phone product claim and formal submission, not for the current public benchmark. Public CO3D, THU and NAVI images remain useful diagnostics but do not substitute for that gate; THU's turntable setup is especially different from the intended capture workflow.
+Record scene splits before evaluation, review failures and verify held-out scores independently. Public CO3D, THU and NAVI images support development. Validation of the phone workflow requires new phone captures of stationary objects with a moving camera.

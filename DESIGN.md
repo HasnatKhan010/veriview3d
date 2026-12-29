@@ -1,4 +1,4 @@
-# VeriView3D: FYP blueprint and decision record
+# VeriView3D: design and decision record
 
 Version 0.3 — 26 September 2026. This is a working design, not a claim of completed research.
 
@@ -20,15 +20,11 @@ Version 0.3 — 26 September 2026. This is a working design, not a claim of comp
 
 **Decision after the multi-category pilot.** Treat an **input-only reliability warning and actionable recapture guidance** as a core research module, alongside the rotatable preview. The current ORB/SIFT overlap and capture checks are diagnostics; they are not yet calibrated predictors of reconstruction quality. Develop a warning rule on separate development objects, freeze it, then measure false accepts, false rejects and completion rate on new objects. A photo-count or inlier threshold alone must not be presented as a proven quality score. Retain the fixed-orbit baseline: the first guidance policies failed to improve its mean score.
 
-**Key distinction.** Photorealistic novel views, a metrically accurate surface mesh, and a rigged human body are different outputs. A Gaussian splat can look convincing but does not by itself provide a reliable printable mesh. We will specify the output format after the feasibility study. If mesh quality fails, the core deliverable will be a rotatable visual 3D asset with an explicit limitation; if the department requires a mesh, the mesh branch becomes a gate before proposal approval.
+**Key distinction.** Photorealistic novel views, a metrically accurate surface mesh, and a rigged human body are different outputs. A Gaussian splat can look convincing but does not by itself provide a reliable printable mesh. We will specify the output format after the feasibility study. If mesh quality fails, the core deliverable will be a rotatable visual 3D asset with an explicit limitation.
 
-## 2. Why this is a strong BSCS FYP
+## 2. Project scope
 
-This is a combined engineering and experimental project, not a wrapper around a pretrained model. The student-owned contributions are the capture quality logic, five-view selection policy, visibility/coverage computation, integration and failure handling, evaluation protocol, and user study. The reconstruction backbone may be an open implementation, with version, license, compute requirements, and contribution clearly disclosed.
-
-The proposal addresses the kinds of criteria published by NUST SEECS: problem statement, literature review, methodology, presentation, and work division. FAST's FYP material emphasizes a working tested demonstration and report. COMSATS Lahore publishes separate templates for development and research-and-development FYPs. These are **reference standards, not the student's binding university rules**. Obtain the actual campus template and supervisor sign-off before formal submission.
-
-Potential local use case: digital display of small Pakistani craft objects for a shop or museum. Do not claim commercial suitability or cultural impact until a real partner and permission exist.
+VeriView3D implements capture checks, view selection, reconstruction adapters and evaluation tools. Keep each external model's version, license and compute requirements alongside its benchmark results.
 
 ## 3. Critical feasibility assessment
 
@@ -38,7 +34,7 @@ Potential local use case: digital display of small Pakistani craft objects for a
 | Rotatable appearance of a rigid object from 4–5 guided photos | Plausible for selected cases; must benchmark | Core experiment |
 | Mesh faithful enough for dimensions or 3D printing | Uncertain with five RGB views | Stretch goal with explicit geometry tests |
 | Full human body, clothing and identity from 4–5 images | Different specialized pipeline, privacy and pose issues | Separate optional track |
-| Train a new large 3D foundation model | Beyond normal BSCS compute/data budget | Exclude |
+| Train a new large 3D foundation model | Beyond available compute/data budget | Exclude |
 | Reuse a public reconstruction model and add guidance, coverage, evaluation | Feasible if compute works | Recommended |
 
 Important failure modes: little overlap, textureless areas, shiny/transparent material, shadows that move, background mistaken for object, camera calibration errors, missing backside, and overfitting to the input views. Better looking unseen surfaces may be plausible *guesses*. Directly observed surface coverage must be distinguished from true surface accuracy.
@@ -92,7 +88,7 @@ Pin versions for executed experiments and record the hardware, while avoiding a 
 
 **Datasets.** Use a small, predeclared sample of real-scanned objects with ground-truth mesh. OmniObject3D provides multi-view renders; Google Scanned Objects provides meshes from which we can create documented, fixed-camera renders ourselves. Add a held-out real-photo set for practical behavior. CO3D can supply real camera paths and held-out view images but its estimated point clouds should not be described as exact mesh ground truth. Record dataset licenses and exact object IDs. Avoid choosing only attractive successes.
 
-**Pilot, before committing the title.** Select 10 objects across easy/hard textures and shapes. For each, run four and five input views, keep at least eight unseen evaluation views, and record GPU memory, runtime, failures, and output. Use a small local phone-photo set to check domain shift. The pilot is a feasibility test, not a statistically persuasive performance claim.
+**Pilot study.** Select 10 objects across easy/hard textures and shapes. For each, run four and five input views, keep at least eight unseen evaluation views, and record GPU memory, runtime, failures, and output. Use a small local phone-photo set to check domain shift. The pilot is a feasibility test, not a statistically persuasive performance claim.
 
 **Final protocol.** Freeze object IDs and viewpoint splits before tuning. Use at least 30 diverse objects if compute permits, and report the actual N and category mix. Compare (A) fixed-angle capture with the chosen reconstruction engine, (B) guided capture with the same engine and view budget, (C) a classical reconstruction baseline where it completes, and optionally (D) a single-view model. If different engines are compared, report that separately from the view-selection experiment. Include failures in summary statistics.
 
@@ -100,7 +96,7 @@ Pin versions for executed experiments and record the hardware, while avoiding a 
 
 **Ablations.** Fixed vs guided view choice; quality gate on/off; masks on/off if the chosen backend uses them; four vs five images; evidence overlay on/off for the user task. Change one factor at a time. Do not claim an ablation for a component the final engine does not use.
 
-**Success criteria.** First require a reproducible end-to-end run on the pilot, a viewable export, and honest failures. The primary research result is an improvement over fixed capture on held-out views or coverage at the same photo budget. Set a numeric target only after the baseline pilot gives a credible reference; preregister it before final experiments. A negative result can still make a rigorous FYP if the limits and failure conditions are measured well.
+**Success criteria.** First require a reproducible end-to-end run on the pilot, a viewable export, and honest failures. The primary research result is an improvement over fixed capture on held-out views or coverage at the same photo budget. Set a numeric target only after the baseline pilot gives a credible reference; preregister it before final experiments. A negative result can still make a useful benchmark if the limits and failure conditions are measured well.
 
 **Coverage validity.** Coverage computed from a predicted mesh is a statement about visibility *on that predicted mesh*, not proof that its shape is correct. The displayed legend must say this. Validate the visibility calculation first on known synthetic geometry, then test whether its low-coverage regions correlate with higher geometric/rendering error on ground-truth objects. If correlation is weak, label it a view-coverage map rather than an accuracy/confidence map.
 
@@ -126,28 +122,28 @@ Pin versions for executed experiments and record the hardware, while avoiding a 
 
 | Stage | Target duration | Gate and deliverable |
 |---|---:|---|
-| 0. Clarify scope and resources | 1–2 days | Object vs human, group size, GPU access, supervisor template |
+| 0. Clarify scope and resources | 1–2 days | Object vs human, group size, GPU access, compute budget |
 | 1. Reproduce one reference pipeline | Week 1 | One public object turned into a viewable 3D asset; actual runtime/VRAM recorded |
 | 2. Five-view pilot and engine selection | Week 2 | Ten-case matrix, failures, selected backend/output; stop or pivot if unacceptable |
 | 3. Capture MVP and asset viewer | Weeks 3–4 | End-to-end upload, process, view and error display |
 | 4. Quality gate and guidance | Weeks 5–6 | Fixed-vs-guided prototype and logged decisions |
 | 5. Evidence map and export | Weeks 7–8 | Coverage overlay verified on synthetic geometry; export opened independently |
 | 6. Frozen benchmark and ablations | Weeks 9–10 | Reproducible results, failure analysis, cost table |
-| 7. Report, defense and polish | Weeks 11–12 | SRS, diagrams, poster, slides, demo video and defense Q&A |
+| 7. Release preparation | Weeks 11–12 | Documentation, diagrams, demo and reproducibility checks |
 
-The 12-week plan is an aggressive path to a defensible core, not a guarantee. The remaining FYP calendar can strengthen data, user study, mesh quality, and robustness. A private Kaggle T4 has now run the foundation-model and Gaussian pilots, but the real-photo Gaussian success still used annotated cameras. Stage 1 closes only when the estimated-camera path is assessed and a freely rotatable real-object asset is demonstrated. If the selected reconstruction model is too slow or unreliable, pivot early to a narrower capture-assessment and sparse-reconstruction benchmark rather than claiming arbitrary high-fidelity meshes.
+The 12-week plan is an aggressive path to a defensible core, not a guarantee. Later work can strengthen data, user study, mesh quality, and robustness. A private Kaggle T4 has now run the foundation-model and Gaussian pilots, but the real-photo Gaussian success still used annotated cameras. Stage 1 closes only when the estimated-camera path is assessed and a freely rotatable real-object asset is demonstrated. If the selected reconstruction model is too slow or unreliable, pivot early to a narrower capture-assessment and sparse-reconstruction benchmark rather than claiming arbitrary high-fidelity meshes.
 
 ### Two-week stop/pivot rules
 
 - **Green:** 4–5 images of controlled objects produce repeatable viewable results on available compute. Continue full plan.
-- **Yellow:** only appearance is convincing, geometry is poor. State a novel-view/visualization FYP; drop dimension/printability claims.
-- **Red:** pose or reconstruction fails on most pilot cases, or no viable GPU exists. Narrow to active capture assessment with a 3D preview from a simpler method, or increase permitted image count with supervisor agreement.
+- **Yellow:** only appearance is convincing, geometry is poor. Limit the scope to visualization; drop dimension/printability claims.
+- **Red:** pose or reconstruction fails on most pilot cases, or no viable GPU exists. Narrow to active capture assessment with a 3D preview from a simpler method, or increase permitted image count and document the new budget.
 
-## 8. Work division (adapt to actual team)
+## 8. Contributing across modules
 
-**Confirmed group: two students.** Student A owns capture UI, image quality, view recommendation and usability study. Student B owns camera estimation, reconstruction adapter, evidence map and export. Both jointly own benchmark design, experiment review, integration, report, poster and defense. The tasks are balanced by complexity, not by line count. Both students should be able to explain camera geometry, the selected model, limitations, metrics and ablations. AI assistance may speed implementation and writing, but students must verify code, cite methods and personally defend every claim.
+Capture changes should include example inputs and expected feedback. Reconstruction changes should record the camera assumptions, model version, compute cost and held-out comparisons. Test the full path from capture through export when changing shared formats.
 
-## 9. Defense questions to prepare
+## 9. Technical questions
 
 1. **Can four views recover the whole object?** No, not uniquely. Unseen surfaces require prior assumptions; we display coverage and evaluate held-out views/geometry.
 2. **What did the team invent?** The capture guidance, evidence display and evaluation protocol; the reconstruction backbone is cited and measured as a dependency.
@@ -158,12 +154,11 @@ The 12-week plan is an aggressive path to a defensible core, not a guarantee. Th
 7. **What if your pretrained model fails or license changes?** Adapter boundary permits a documented replacement; preserve baseline and run manifests.
 8. **Can it reconstruct humans?** Human reconstruction needs a specialized body model, pose consistency, consent and separate evaluation. It is a future track, not an implied object-system capability.
 
-## 10. Open decisions requiring student input
+## 10. Open research questions
 
 1. The first research benchmark is rigid objects; a human branch remains optional. Which object categories and physical props can the team collect for the three-object phone gate?
-2. The group has two students and access to a Kaggle T4. What phone model(s), camera settings, campus lab GPU/credits and paid-compute budget are actually available for the independent real-phone study?
-3. Exact university/campus, supervisor, proposal deadline and required template.
-4. Whether a polygon GLB mesh is mandatory or a splat-based rotatable asset is acceptable for the FYP assessment.
+2. Which phones, camera settings and GPU budgets should the independent study cover?
+3. Which geometry checks should be required before offering GLB export?
 
 ## 11. Primary references
 
@@ -176,6 +171,3 @@ The 12-week plan is an aggressive path to a defensible core, not a guarantee. Th
 - CO3D dataset: https://ai.meta.com/datasets/CO3D-dataset/
 - NAVI dataset and official annotation format: https://github.com/google/navi
 - Google Scanned Objects: https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/
-- NUST SEECS FYP guide (published older guide; verify current local rules): https://seecs.nust.edu.pk/wp-content/uploads/2020/06/FYP_Guidelines_02_11_2017_v1.4.pdf
-- FAST FYP handbook and Lahore FYP page: https://nu.edu.pk/public/downloads/FYP-Handbook-2023.pdf and https://lhr.nu.edu.pk/fsc/fyp/
-- COMSATS Lahore FYP templates: https://lahore.comsats.edu.pk/cs/fyp/Downloads.aspx

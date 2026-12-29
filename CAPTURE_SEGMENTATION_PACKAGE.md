@@ -12,7 +12,7 @@ The browser endpoint builds a temporary ZIP and removes that server copy after t
 
 `kaggle/capture_foreground/run.py` is a pinned SAM 2.1 Tiny box-prompt job. It checks filenames, dimensions, digests and boxes before inference. It accepts the ZIP itself or Kaggle's automatic expansion into five or six files. The output should include one binary PNG mask per photo and a JSON provenance report. The model's predicted IoU score is recorded as a model output, not a verified quality measure.
 
-The job requires a private Kaggle dataset, a T4 GPU and Internet access to download the pinned source and checkpoint. The metadata under `kaggle/capture_foreground/` points to a **private development dataset** in the student account; replace that dataset source when processing a different private session. Do not upload personal capture photos publicly. The current code does not estimate camera poses, reconstruct a surface, or feed its masks into the end-to-end renderer.
+The job requires a private Kaggle dataset, a T4 GPU and Internet access to download the pinned source and checkpoint. The metadata under `kaggle/capture_foreground/` points to a **private development dataset** in the configured account; replace that dataset source when processing a different private session. Do not upload personal capture photos publicly. The current code does not estimate camera poses, reconstruct a surface, or feed its masks into the end-to-end renderer.
 
 ## Verification, 25 September 2026
 

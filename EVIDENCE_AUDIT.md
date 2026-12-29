@@ -1,6 +1,6 @@
 # Evidence audit — 25 September 2026
 
-The audit passed the checks below. This is a bounded verification of saved evidence, not a statement that the FYP is complete or every output is accurate.
+The audit passed the checks below. This is a bounded verification of saved evidence, not a statement that the project is complete or every output is accurate.
 
 ## Checks actually performed
 

@@ -15,8 +15,8 @@ Protocol `benchmarks/navi_third_intrinsics_v1.json` was committed as `fcba434` b
 After GPU completion, download all artifacts into `results/navi_third/intrinsics_gpu_v1` in the private workspace. Run:
 
 ```powershell
-python scripts/evaluate_navi_third_intrinsics.py --source-workspace 'D:\final year project'
-python scripts/audit_navi_third_intrinsics.py --source-workspace 'D:\final year project'
+python scripts/evaluate_navi_third_intrinsics.py --source-workspace '.'
+python scripts/audit_navi_third_intrinsics.py --source-workspace '.'
 ```
 
 Evaluation checks completion, split, protocol, checkpoint and render hashes before scoring all eight views at both fixed checkpoints. The separate PIL/NumPy rescore verifies PSNR and silhouette IoU; SSIM arithmetic is checked, not independently reimplemented. Inspect the entire contact sheet before interpreting aggregate scores. GPU artifact production, training fit, and an oracle diagnostic cannot pass the independent real-phone quality gate.

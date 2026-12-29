@@ -18,7 +18,7 @@ Completed 27 September 2026. The corrected run produced a real native Gaussian r
 | Memory | 1.926 GiB peak PyTorch-allocated memory; not total GPU memory |
 | GPU | Tesla T4; Torch 2.10.0+cu128; 30,000 steps |
 
-**Decision:** useful appearance baseline and supervisor demonstration; **fails a claim of uniformly sharp, complete freely navigable geometry**. Many views preserve train paint, lettering, vents and major structure. Vegetation/sky/ground smear; thin couplers/railings soften; close view 00265 has severe blur/mismatch. Free orbit reveals obscuring floaters, streaked ground and poorly supported angles. Neither metric scores nor a Gaussian asset establish a watertight mesh or measurement accuracy. No matched sparse-input comparison has yet established an improvement of our product engine.
+**Decision:** useful appearance baseline and interactive demonstration; **fails a claim of uniformly sharp, complete freely navigable geometry**. Many views preserve train paint, lettering, vents and major structure. Vegetation/sky/ground smear; thin couplers/railings soften; close view 00265 has severe blur/mismatch. Free orbit reveals obscuring floaters, streaked ground and poorly supported angles. Neither metric scores nor a Gaussian asset establish a watertight mesh or measurement accuracy. No matched sparse-input comparison has yet established an improvement of our product engine.
 
 [Our actual camera-path animation](./docs/assets/standard-gsplat/trained-train.gif) · [Highest/lowest score pairs](./docs/assets/standard-gsplat/best-worst.png) · [Native-viewer proof](./docs/assets/standard-gsplat/native-reset.png) · [Off-capture failure](./docs/assets/standard-gsplat/native-off-capture.png).
 

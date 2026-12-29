@@ -44,4 +44,4 @@ Source-photo coloring versus depth-average changes means by -0.11515 dB PSNR, -0
 
 Actual inspection of all eight comparison rows shows blurred handles, locks and warped faces in all variants. All 48 browser branch/checkpoint/view combinations loaded both 512-square images. All three local checkpoint exports (20,000 records / 640,000 bytes each) rendered and rotated in the pinned WebGL viewer. Export files were created locally from the verified checkpoints, not reported as GPU-produced files. Observed viewer FPS is not a benchmark.
 
-These small numerical changes do not resolve the reported blur or justify changing the production capture default. The variants remain explicit research comparisons. The FYP and independent phone quality gate are not complete.
+These small numerical changes do not resolve the reported blur or justify changing the production capture default. The variants remain explicit research comparisons. Independent phone validation and reconstruction quality are not complete.

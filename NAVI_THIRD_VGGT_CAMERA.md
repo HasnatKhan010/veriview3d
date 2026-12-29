@@ -22,7 +22,7 @@ This is an exploratory follow-up to the frozen third-object segmentation and mas
 
 The estimated-minus-control mean is **+0.02147**, and six of eight held-out views improve. The estimated branch is worse on frames 23 and 13. After oracle center alignment, input-camera center RMS is 0.03423 relative to the annotated camera-radius RMS, and mean input forward-direction error is 1.505 degrees. VGGT's mean focal length is 382.719 pixels at 518-square input; NAVI's annotated focal length at that scale is 345.333 pixels. The annotated-camera control reproduces the earlier committed 0.84206 result exactly.
 
-This result is a silhouette overlap on one selected object, using official held-out annotations, an oracle coordinate alignment, and segmentation masks frozen from a separate GPU model. It says nothing about surface detail, texture, editability, photorealism, or accuracy across arbitrary picture types. The protocol was frozen after prior third-object mask development, so this is an exploratory result rather than a blind generalization estimate. A real capture with no annotated cameras is still needed for the FYP product claim.
+This result is a silhouette overlap on one selected object, using official held-out annotations, an oracle coordinate alignment, and segmentation masks frozen from a separate GPU model. It says nothing about surface detail, texture, editability, photorealism, or accuracy across arbitrary picture types. The protocol was frozen after prior third-object mask development, so this is an exploratory result rather than a blind generalization estimate. A real capture with no annotated cameras is still needed for the product claim.
 
 ## Reproduction and evidence
 

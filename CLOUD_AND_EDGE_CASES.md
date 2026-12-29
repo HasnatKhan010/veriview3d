@@ -16,7 +16,7 @@ Run `python scripts/probe_compute.py` inside every new environment and save its 
 The official Kaggle CLI is installed in the ignored `.venv` folder. The account owner must complete Kaggle OAuth once in a local terminal:
 
 ```powershell
-& "D:\final year project\.venv\Scripts\kaggle.exe" auth login
+& ".\.venv\Scripts\kaggle.exe" auth login
 ```
 
 After the owner completes sign-in, the project can submit a notebook using `kaggle kernels push`, check its status, and retrieve results through the CLI. Credentials remain in Kaggle's local CLI store, outside the repository; do not paste passwords or tokens into chat or notebooks. The account owner can revoke access later with `kaggle auth revoke`. No paid plan is needed to test the free GPU quota. The official Colab runtime API is beta and allowlisted, so the ordinary direct route for this project is browser interaction when available; direct CLI control is currently better supported by Kaggle.

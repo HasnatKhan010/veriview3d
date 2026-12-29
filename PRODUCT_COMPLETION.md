@@ -1,6 +1,6 @@
 # Completion plan and current limits
 
-The deliverable is a usable BSCS application with a measured reconstruction engine. A collection of demonstrations or failed ablations does not complete it.
+The deliverable is a usable application with a measured reconstruction engine. A collection of demonstrations or failed ablations does not complete it.
 
 ## Immediate implementation sequence
 
@@ -8,7 +8,7 @@ The deliverable is a usable BSCS application with a measured reconstruction engi
 2. Add predicted-mask inspection and correction before relying on 3D output. The five-photo paperweight exposed holes in foreground masks and lost body shape. This is a pipeline defect to address, not an acceptable final model.
 3. Improve or replace the reconstruction adapter against a fixed development comparison. Stop adding unrelated dataset demonstrations. A change must produce a visible improvement and pass saved-pixel/geometry checks appropriate to its output before adoption.
 4. Freeze the resulting workflow and test separate objects, capture conditions and edge cases. Unsupported cases should produce actionable recapture/failure messages. Human bodies and accurate editable meshes require separate adapters and evidence.
-5. Finish the report, module ownership, demonstration, reproducibility package and defense with claims that match verified results.
+5. Finish the report, module ownership, demonstration, reproducibility package with claims that match verified results.
 
 ## Acceptance criteria
 

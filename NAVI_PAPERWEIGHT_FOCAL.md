@@ -4,7 +4,7 @@ The four-view estimated-camera mask hull lost **0.17577** heldout silhouette IoU
 
 `benchmarks/navi_paperweight_focal_v1.json` freezes the baseline camera report and split, and preselects three focal-only interventions: exact annotated input focal, **0.9×** and **1.1×** annotated focal. The primary contrast is exact annotated focal minus the unchanged predicted-focal baseline. The two scaled values test how sensitive the result is to a plausible calibration error; they are not chosen after heldout scoring. Every variant keeps VGGT poses and principal points, the four-input-center Sim(3) gauge, oracle source masks, the 128³ grid, 5×5 heldout rasterizer and the same eight reserved evaluation cameras/masks. No GPU rerun or heldout photo enters camera estimation.
 
-The annotated focal values are **oracles supplied by NAVI**, not a student phone calibration. A pose network estimates poses and intrinsics jointly, so swapping focal after inference changes a coupled solution and cannot prove that focal alone caused the original loss. The resulting silhouette proxy says nothing about realistic flowers/glitter appearance, hidden surface fidelity or an editable mesh. Camera arrays, photos, score JSON and overlays remain ignored/private.
+The annotated focal values are **oracles supplied by NAVI**, not a phone calibration. A pose network estimates poses and intrinsics jointly, so swapping focal after inference changes a coupled solution and cannot prove that focal alone caused the original loss. The resulting silhouette proxy says nothing about realistic flowers/glitter appearance, hidden surface fidelity or an editable mesh. Camera arrays, photos, score JSON and overlays remain ignored/private.
 
 ## Completed result
 

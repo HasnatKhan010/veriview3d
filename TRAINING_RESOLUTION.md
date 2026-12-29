@@ -33,7 +33,7 @@ Means of five common-512 training views:
 
 Runtime excludes queue, upload and base environment startup. Foreground PSNR declines in four of five views; view 1 gains only 0.0276 dB. Silhouette IoU improves only in view 4. White-background metrics and training fit cannot establish unseen surfaces or accurate geometry.
 
-All five comparison rows were inspected. The actual saved baseline and candidate `.splat` assets were loaded in the WebGL viewer and rotated. Both retain smeared flower/lettering detail. Candidate side and rear directions expose stretched, overlapping translucent surfaces; the matched baseline side rotation shows similar distortion. The candidate therefore fails the useful-3D visual gate. This is an AI-assisted development assessment; the independent student evaluation remains outstanding.
+All five comparison rows were inspected. The actual saved baseline and candidate `.splat` assets were loaded in the WebGL viewer and rotated. Both retain smeared flower/lettering detail. Candidate side and rear directions expose stretched, overlapping translucent surfaces; the matched baseline side rotation shows similar distortion. The candidate therefore fails the useful-3D visual gate. This is an AI-assisted development assessment; the independent review remains outstanding.
 
 Higher resolution alone is insufficient under this fixed-density, constant-color renderer and estimated geometry. The comparison does not isolate which remaining limitation dominates. The next adapter change must target structure/detail and pass the same fixed comparison before adoption.
 

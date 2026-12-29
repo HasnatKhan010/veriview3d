@@ -1,6 +1,6 @@
 # Public-image coverage and remaining validation
 
-Checked 26 September 2026. This is the experiment inventory for a two-student BSCS FYP. Public benchmark images are sufficient for the current engineering and algorithm comparisons; no student phone photographs are needed to run the next benchmark. The target product remains a moving-phone capture workflow, which requires a later, separately consented phone-photo validation.
+Checked 26 September 2026. This is the experiment inventory for VeriView3D. Public benchmark images are sufficient for the current engineering and algorithm comparisons; no phone photographs are needed to run the next benchmark. The target product remains a moving-phone capture workflow, which requires a later, separately consented phone-photo validation.
 
 | Source and local experiment | Image/scene type | What has actually been measured | What remains open |
 |---|---|---|---|
@@ -19,7 +19,7 @@ The evaluation set is deliberately varied in **appearance, geometry and capture 
 
 1. Diagnose severe ficus and mic camera/shape losses using **input-only** evidence or separately labeled oracle ablations. The six-scene four-view hull replication found losses in every scene; the fifth-photo follow-up improved ficus only modestly and worsened ship. White alpha compositing worsened held-out hull quality on drums/ficus/ship and the separate Materials stress scene; exact oracle focal partly repaired Materials but still trailed raw. Test independent intrinsic calibration on real phone captures and improve the appearance/surface backend before another final evaluation.
 2. Expand real-object **reconstruction** evidence beyond the two NAVI camera/hull cases. The third NAVI box-prompt foreground run verifies masking on a new object, while the paperweight replication shows a second estimated-camera loss and no appearance or mesh score. The CO3D apple eight-view point projection is another diagnostic, but its red-threshold mask proxy and partial cloud cannot replace a held-out appearance or shape result.
-3. Once the public benchmark is stable, photograph ordinary student-owned rigid objects with consent and varied phones. Test capture instructions, overlap checks, camera calibration and full end-to-end reconstruction without annotated camera poses. This final gate is necessary for the user-facing claim.
+3. Once the public benchmark is stable, photograph ordinary locally sourced rigid objects with consent and varied phones. Test capture instructions, overlap checks, camera calibration and full end-to-end reconstruction without annotated camera poses. This final gate is necessary for the user-facing claim.
 
 Source photos, derived meshes, splats, weights and dataset packages remain in ignored local/private storage. [THIRD_PARTY.md](./THIRD_PARTY.md) records source and redistribution checks. The combined local cross-check `python scripts/compare_synthetic_fifth_evidence.py` verifies that the four/five-view overlap reports and prior held-out oracle-hull report use identical frozen scene IDs; it cannot make a camera-transfer claim.
 

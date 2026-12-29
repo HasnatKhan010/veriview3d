@@ -1,6 +1,6 @@
 # Local object boxes for capture photos
 
-The localhost capture page now lets a student draw a rough box around the **whole visible object** in each stored photo. Open `http://127.0.0.1:8000/`, upload photos, choose **Mark object in photo N**, drag a rectangle over the preview and save. The box is a manual prompt for a later segmentation step. It is **not** a segmentation mask, a checked coverage score, or a completed 3D reconstruction.
+The localhost capture page now lets a user draw a rough box around the **whole visible object** in each stored photo. Open `http://127.0.0.1:8000/`, upload photos, choose **Mark object in photo N**, drag a rectangle over the preview and save. The box is a manual prompt for a later segmentation step. It is **not** a segmentation mask, a checked coverage score, or a completed 3D reconstruction.
 
 Each box uses normalized `[left, top, right, bottom]` coordinates from 0 to 1 in the already orientation-corrected PNG. The local session keeps `box_N.json` next to `photo_N.png` under ignored `data/sessions/`. The JSON records a SHA-256 of those exact PNG bytes. The browser sends the photo version it saw; the server rejects a stale version. Replacing a photo removes its box. A malformed replacement preserves both the original photo and its box. Deleting a session deletes both. No box or photo is committed to GitHub.
 

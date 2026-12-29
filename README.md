@@ -1,16 +1,31 @@
-# VeriView3D — BSCS final year project
+# VeriView3D
 
-**Working title:** VeriView3D: Guided Sparse-View 3D Reconstruction with Visible Evidence and Quality Assessment
+VeriView3D is an open-source toolkit for reconstructing a stationary object from four or five photos. Check your shots, mark the object, correct foreground masks and inspect the resulting 3D preview in a browser.
 
-**Status:** integrated experimental photo-to-Gaussian pipeline plus audited public development trials (27 September 2026). No final reconstruction-quality claim is made yet.
+**Experimental status.** The capture and viewing workflow works. Sparse reconstructions still lose fine detail and can stretch or warp when rotated. The railway example below uses 301 photos. [See the four- and five-photo results](./PRODUCT_COMPLETION.md).
 
-**Established-trainer benchmark completed:** our own railway Gaussian model trained successfully, passed independent source/checkpoint/render checks, and was inspected in free rotation. This establishes a many-view appearance baseline; the four/five-photo product quality gate remains open. [Completed evidence and limitations](./STANDARD_GSPLAT_BASELINE.md).
+## Run locally
 
-## Watch our trained railway scene — our own 3D result
+From the repository root with Python 3.11 or newer and an active virtual environment, run
+
+```sh
+python -m pip install -e ".[test,research]"
+python scripts/run_local_app.py
+```
+
+Open [the local app](http://127.0.0.1:8000/). The [reconstruction workflow](./CAPTURE_JOB_WORKFLOW.md) requires separate GPU setup. The repository excludes private photos and trained checkpoints.
+
+## Contributing
+
+Run `python -m pytest -q` before submitting changes. For reconstruction experiments, include the input split, settings, held-out scores and examples of failure cases. Keep credentials and private captures out of commits.
+
+Original code is licensed under [Apache 2.0](./LICENSE). Models, datasets, renderer dependencies and example media retain their [separate terms](./THIRD_PARTY.md). See the [design](./DESIGN.md) and [research goals](./RESEARCH.md).
+
+## Railway reconstruction
 
 ![Our actual trained railway model rendered along the saved camera path](./docs/assets/standard-gsplat/trained-train.gif)
 
-**This looping preview plays directly in the GitHub README.** It shows the 3D model we trained, moving along a saved camera path; it does not need a local server. For mouse-controlled rotation, use the [local native viewer instructions](#open-mouse-controlled-3d-for-the-meeting) on the computer holding the saved model. A GitHub README cannot run that interactive viewer itself.
+The animation follows a saved camera path. To rotate the model yourself, see [interactive viewing](#interactive-viewing). [Training evidence and limitations](./STANDARD_GSPLAT_BASELINE.md).
 
 | Verified result | Value |
 | --- | --- |
@@ -27,7 +42,7 @@ Train paint, lettering and much of the body structure are recognizable. Backgrou
 
 [Highest/lowest PSNR comparisons](./docs/assets/standard-gsplat/best-worst.png) · [Actual free-orbit limitations](./docs/assets/standard-gsplat/native-off-capture.png) · [Independent validation](./evidence/standard_gsplat_validation_2026-09-27.json) · [Visual review and runtime](./evidence/standard_gsplat_completed_2026-09-27.json) · [Animation provenance](./docs/assets/standard-gsplat/provenance.json)
 
-## Supervisor showcase — real 3D results
+## Object reconstruction examples
 
 These previews come from saved experiments and the actual model viewer. Animations play in this README; interactive mouse-controlled rotation is available in the **local demo links below**. Lead with our trained railway scene above as the many-view result, then use the rhino mesh and Lego vehicle to explain the smaller-input experiments.
 
@@ -50,9 +65,9 @@ The rhino density experiment exported **28,069 Gaussians** from four images usin
 
 **Present it as:** “We implemented the capture/review/cloud/viewer workflow and evaluated several reconstruction adapters. These are our clearest shape and appearance demonstrations. Camera assumptions, blur and geometric errors are measured and disclosed; broad phone-photo reconstruction is still being improved.”
 
-**Source credit:** Lego uses the NeRF Synthetic benchmark (Mildenhall et al., ECCV 2020; [original project](https://www.matthewtancik.com/nerf)). Rhino uses NAVI v1.0 (Jampani et al., NeurIPS 2023; [official dataset](https://github.com/google/navi)); the generative adapter is Tencent Hunyuan3D-2mv. [Animation provenance](./docs/assets/supervisor-showcase/provenance.json) records every source frame and asset hash, display crop, resizing, timing and premultiplied-RGB compositing. No AI-generated presentation frames, sharpening or interpolated views were added. These selected development results are not the complete FYP acceptance test.
+**Source credit:** Lego uses the NeRF Synthetic benchmark (Mildenhall et al., ECCV 2020; [original project](https://www.matthewtancik.com/nerf)). Rhino uses NAVI v1.0 (Jampani et al., NeurIPS 2023; [official dataset](https://github.com/google/navi)); the generative adapter is Tencent Hunyuan3D-2mv. [Animation provenance](./docs/assets/supervisor-showcase/provenance.json) records every source frame and asset hash, display crop, resizing, timing and premultiplied-RGB compositing. No AI-generated presentation frames, sharpening or interpolated views were added. These selected development results are not the complete product acceptance test.
 
-### Open mouse-controlled 3D for the meeting
+### Interactive viewing
 
 On the computer containing the downloaded private result files:
 
@@ -64,7 +79,7 @@ python scripts/run_local_app.py
 - [Rotate the rhino Gaussian asset](http://127.0.0.1:8000/demo/rhino-densified)
 - [Open the earlier Lego point cloud](http://127.0.0.1:8000/viewer/) and choose **Load local Lego trial**. This is the earlier VGGT point representation, not the Gaussian model shown in the animation.
 
-These links run on the presenting computer; they are not externally hosted. The README animations work without the local app. The full trained assets and benchmark photographs remain in private local storage. [Access/setup details](./ACCESS_RESULTS.md).
+These links run on the local computer; they are not externally hosted. The README animations work without the local app. The full trained assets and benchmark photographs remain in private local storage. [Access/setup details](./ACCESS_RESULTS.md).
 
 For **our train model**, on that same computer with `results/standard_gsplat/trial_v3/output` already downloaded, start the native viewer in a separate terminal:
 
@@ -74,6 +89,17 @@ python scripts/serve_native_gaussian.py results/standard_gsplat/trial_v3
 ```
 
 Then [drag to rotate the train](http://127.0.0.1:8012/). This localhost link works only on the computer running the viewer; GitHub visitors can always watch the animation at the top of this README.
+
+### Build a standalone railway viewer
+
+With the same verified trial files and renderer dependencies, create a new directory and serve it locally.
+
+```sh
+python scripts/build_static_train_viewer.py results/standard_gsplat/trial_v3 results/railway-site
+python -m http.server 8020 --bind 127.0.0.1 --directory results/railway-site
+```
+
+Open [the standalone viewer](http://127.0.0.1:8020/). The builder copies the full PLY by default. If you have the recorded trial_v3 conversion, append `--compressed path/to/train-v3.spz` to the build command. The bundle includes the model and renderer notices. Check redistribution rights before sharing it.
 
 ## Results you can inspect
 
@@ -108,11 +134,11 @@ The matched 1024-pixel training run passed all 19 artifact checks, but retained 
 
 [Inspect all five reference/baseline/candidate rows](./docs/assets/readme-results/training-resolution-comparison.png) · [Protocol, runtime and visual findings](./TRAINING_RESOLUTION.md) · [Completed evidence](./evidence/training_resolution_comparison_2026-09-27.json)
 
-The FYP is **in progress**. The workflow produces validated assets; useful reconstruction quality and independent final validation remain open.
+The workflow produces validated assets; useful reconstruction quality and independent final validation remain open.
 
 The [evidence audit](./EVIDENCE_AUDIT.md) independently rescored 104 saved Gaussian render pairs, checked 136 aggregate values and reproduced the rhino scan geometry result. Its versioned numeric snapshot records exactly what was checked and what remains unverified.
 
-Start with [the project blueprint](./FYP_BLUEPRINT.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
+Start with [the project blueprint](./DESIGN.md). The recommended research benchmark begins with **rigid, tabletop objects photographed from four or five views**. The product can accept more categories through separate reconstruction adapters and must explain unsupported cases. A human body requires a specialist branch.
 
 Source, model-checkpoint and dataset terms for the current experiments are recorded in [THIRD_PARTY.md](./THIRD_PARTY.md).
 
@@ -120,7 +146,7 @@ Source, model-checkpoint and dataset terms for the current experiments are recor
 
 The project aims to let a user photograph one object, receive advice on the next useful view, generate an interactive 3D asset, and see which surface regions were directly observed versus inferred. Its research question is whether guidance and evidence display improve the reliability of a four or five image workflow compared with fixed-angle capture and baseline reconstruction.
 
-The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support. University-specific submission documents must be adapted to the student's own department and supervisor.
+The first execution gate is a two-week feasibility study. It determines which reconstruction engine and output type the available hardware can actually support.
 
 Initial runnable tools:
 
@@ -131,9 +157,9 @@ python scripts/check_capture.py path/to/photo1.jpg path/to/photo2.jpg path/to/ph
 
 A private local capture session can be created with `python scripts/capture_session.py create`; then add photos with `python scripts/capture_session.py add SESSION_ID photo.jpg`, review after four or five photos with `python scripts/capture_session.py report SESSION_ID`, and remove all stored photos with `python scripts/capture_session.py delete SESSION_ID`. This is the storage/quality prototype behind the planned browser upload flow.
 
-The browser capture page now gives specific provisional retake advice and lets a student replace one photo without deleting the other four. Uploads lock conflicting controls, reject batches over the five-photo limit, and preserve the original if replacement decoding fails. See [the capture-flow verification record](./CAPTURE_RETAKE_FLOW.md) for the tests and remaining limits.
+The browser capture page now gives specific provisional retake advice and lets you replace one photo without deleting the other four. Uploads lock conflicting controls, reject batches over the five-photo limit, and preserve the original if replacement decoding fails. See [the capture-flow verification record](./CAPTURE_RETAKE_FLOW.md) for the tests and remaining limits.
 
-The page also lets the student [draw one rough object box per photo](./CAPTURE_OBJECT_BOX.md). Each box is tied to the exact stored photo version, and a retake clears it. These are manual prompts used by the integrated experimental SAM2/VGGT/Gaussian pipeline; the boxes themselves are not masks.
+The page also lets you [draw one rough object box per photo](./CAPTURE_OBJECT_BOX.md). Each box is tied to the exact stored photo version, and a retake clears it. These are manual prompts used by the integrated experimental SAM2/VGGT/Gaussian pipeline; the boxes themselves are not masks.
 
 The private [capture-to-foreground package](./CAPTURE_SEGMENTATION_PACKAGE.md) exports four or five photo/box pairs for a pinned SAM 2.1 Tiny cloud job. On four reused NAVI rhino development photos, the real T4 run returned four masks with **0.964 mean IoU** against locally held official masks. This verifies the package-to-mask path for that object; new-object, real-phone and downstream 3D validation remain open.
 
@@ -159,7 +185,7 @@ A separately frozen [reflective Materials stress test](./SYNTHETIC_MATERIALS_STR
 
 A matched Gaussian appearance trial has now scored all eight reserved views of each scene. Annotated versus VGGT input cameras gave **17.61→16.75 dB** PSNR on drums, **19.76→14.48 dB** on ficus and **16.64→14.79 dB** on ship. All 24 paired held-out views declined in both PSNR and silhouette IoU. The annotated-camera previews also show blur and missing thin detail; these are research baselines, not finished assets. Source photos and all-view comparisons are kept in ignored local/private storage.
 
-[DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data rather than requiring the students to collect photos now.
+[DATASET_COVERAGE.md](./DATASET_COVERAGE.md) lists the public image categories already used, the measurements available for each and the remaining validation gates. Current benchmark work uses public data.
 
 The [CO3D apple eight-view extension](./CO3D_APPLE_EXTENSION.md) checks the existing four-photo partial point cloud against eight reserved real views. It remains recognizable in some projections but clips badly in two and does not form a complete surface. Its 0.378 mean silhouette IoU uses an unvalidated red-pixel proxy, not official CO3D masks.
 
@@ -173,8 +199,8 @@ The next predeclared real-phone feasibility gate and two-person work split are i
 An [image-only foreground pilot](./NAVI_FOREGROUND.md) tested SAM 2.1 Tiny with fixed center prompts on eight original NAVI inputs. Mean mask IoU was **0.312**, and both four-mask hulls became empty. Whole-object prompting and mask review are needed before this baseline can replace the current oracle masks.
 A [prompted follow-up](./NAVI_BOX_FOREGROUND.md) used rough whole-object boxes on those same images and reached **0.963 mean mask IoU**; the fixed-camera four-mask hulls were close to the annotated-mask controls. The boxes were manually placed after seeing the first failure, so this is assisted development evidence, not proof of automatic segmentation or new-object performance.
 An independently selected [third NAVI object](./NAVI_THIRD_FOREGROUND.md) then tested the frozen capture-to-SAM 2 box workflow once: four manually boxed photos scored **0.971 mean mask IoU**, with every image above **0.968**. It passed the predeclared mask gate. Foreground evidence alone cannot establish fine openings, camera accuracy or 3D quality.
-A [mask-only eight-view hull diagnostic](./NAVI_THIRD_MASK_HULL.md) on that object scored **0.830→0.842** mean silhouette IoU when replacing annotated input masks with frozen SAM 2 masks under the same oracle annotated cameras. A subsequent [four-RGB camera diagnostic](./NAVI_THIRD_VGGT_CAMERA.md) scored **0.864** with VGGT cameras versus **0.842** with annotated cameras after oracle input-center alignment; six of eight views improved. These are exploratory silhouette results. The separate [matched appearance experiment](./NAVI_THIRD_APPEARANCE.md) completed at **21.337→20.194 dB** full-frame PSNR with shared initialization; foreground PSNR fell **16.372→12.223 dB**, with zero of eight views improved. Rotation exposes distorted surfaces and blur. It preserves the oracle assumptions explicitly; the FYP quality gate remains open.
-The two-student visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
+A [mask-only eight-view hull diagnostic](./NAVI_THIRD_MASK_HULL.md) on that object scored **0.830→0.842** mean silhouette IoU when replacing annotated input masks with frozen SAM 2 masks under the same oracle annotated cameras. A subsequent [four-RGB camera diagnostic](./NAVI_THIRD_VGGT_CAMERA.md) scored **0.864** with VGGT cameras versus **0.842** with annotated cameras after oracle input-center alignment; six of eight views improved. These are exploratory silhouette results. The separate [matched appearance experiment](./NAVI_THIRD_APPEARANCE.md) completed at **21.337→20.194 dB** full-frame PSNR with shared initialization; foreground PSNR fell **16.372→12.223 dB**, with zero of eight views improved. Rotation exposes distorted surfaces and blur. It preserves the oracle assumptions explicitly; the reconstruction quality gate remains open.
+The two-reviewer visual pass/fail anchors and disagreement procedure are in [EVALUATION_RUBRIC.md](./EVALUATION_RUBRIC.md).
 The camera-centered crop diagnostic on the existing NAVI development scene is frozen in [CAMERA_CROP_ABLATION.md](./CAMERA_CROP_ABLATION.md); it investigates whether preprocessing contributes to the blurry estimated-camera result.
 The controlled Gaussian density trial is frozen in [RENDERER_DETAIL_ABLATION.md](./RENDERER_DETAIL_ABLATION.md); it tests whether adaptive splitting/pruning improves detail under annotated cameras before changing the estimated-camera pipeline.
 An exploratory four-input generative mesh baseline, its input-only alignment, held-out shape check and failed vertex-color pilot are recorded in [MESH_BASELINE.md](./MESH_BASELINE.md). The mesh is a sharper, untextured shape preview; it is not a faithful or watertight recovered object.
