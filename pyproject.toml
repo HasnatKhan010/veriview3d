@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "opencv-python>=4.10", "Pillow>=10"]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "requests>=2.32,<3"]
+test = ["pytest>=8", "scipy>=1.10", "requests>=2.32,<3"]
 research = ["scipy>=1.10", "trimesh>=4"]
 
 [tool.setuptools.packages.find]
