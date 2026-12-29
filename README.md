@@ -55,6 +55,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Compare texture alignment and smoothing](TEXTURE_ALIGNMENT.md) on the same three objects. The optional `--texture guided` setting improved edge matching on 19 of 24 reserved views, with a slight drop in pixel accuracy. The default stays unchanged.
 
+[Try staged camera and surface refinement](JOINT_GEOMETRY.md) with `--refinement staged --texture guided`. Adjusting the cameras first and then allowing small surface changes improved average edge matching and silhouette overlap on all three development objects. Camera rotation estimates worsened on two, so the option remains experimental.
+
 ## More examples
 
 <details>

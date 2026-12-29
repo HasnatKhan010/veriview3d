@@ -1,0 +1,52 @@
+"""Protect the paired comparisons without requiring a GPU or private input files."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+
+def test_joint_results_share_the_same_views():
+    folder = Path(__file__).resolve().parents[1] / "evidence"
+    baseline = json.loads((folder / "texture_guided_trial.json").read_text())
+    reports = [
+        json.loads((folder / (name + "_trial.json")).read_text())
+        for name in ("joint", "bounded", "staged")
+    ]
+    seen = set()
+    count = 0
+    for report in reports:
+        for label, config in report["variants"].items():
+            assert label not in seen
+            seen.add(label)
+            for case, split in report["split"].items():
+                assert split == baseline[case]["split"]
+                assert not set(split["inputs"]).intersection(split["reserved"])
+                entry = report[case][label]
+                assert entry["source"] == baseline[case]["source"]
+                measured = entry["metrics"]
+                rows = measured["per_view"]
+                assert len(rows) == 8
+                assert {row["image"] for row in rows} == {
+                    f"r_{i:03}.png" for i in split["reserved"]
+                }
+                count += len(rows)
+                for key, mean in measured["mean"].items():
+                    assert np.mean([row[key] for row in rows]) == pytest.approx(mean, abs=1e-5)
+                if config is None:
+                    assert label == "guided"
+                    for key in ("silhouette_iou", "foreground_psnr_db"):
+                        assert measured["mean"][key] == pytest.approx(
+                            baseline[case]["metrics"]["guided"]["mean"][key], abs=0.001
+                        )
+                    continue
+                assert entry["max_motion"] <= config.get("limit", 0.04) + 1e-6
+                assert len(entry["rotation_deg"]) == len(split["inputs"])
+                assert max(entry["rotation_deg"]) <= np.degrees(0.055) + 1e-6
+                assert max(entry["translation"]) <= 0.028001
+                if config.get("mode") == "camera":
+                    assert entry["max_motion"] == 0
+                if config.get("mode") == "shape":
+                    assert max(entry["rotation_deg"]) == max(entry["translation"]) == 0
+    assert count == 264 and len(seen) == 11
