@@ -22,7 +22,7 @@ def render(records, case, variant, archive):
         archive.write(filename, f'{case}/{variant}/{filename}')
 
 
-def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224):
+def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224, sigma=.9):
     """Carve predicted free space, leaving a safety margin in normalized scene units."""
     from scipy.ndimage import distance_transform_edt
     from torch.nn.functional import grid_sample
@@ -51,7 +51,7 @@ def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224
         # Remove narrow webs left around unreliable depth borders before meshing.
         from scipy.ndimage import grey_opening, grey_closing
         field = grey_closing(grey_opening(field, size=7), size=5)
-    return discs_from_field(field, step, lo)
+    return discs_from_field(field, step, lo, sigma=sigma)
 
 
 def run(case, archive):

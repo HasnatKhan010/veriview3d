@@ -51,6 +51,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Why do the latch and lettering still blur?](DETAIL_TRIAL.md) We tested 13 configurations. The optional compact output uses about 40% fewer points and reduced average edge error on both objects, with softer contrast. The sharper-looking filters also amplified misplaced detail.
 
+[Inspect the camera and texture experiments](VISIBILITY_TRIAL.md) for 19 more comparisons. Depth registration improved foreground agreement on both development captures, but reduced silhouette overlap. The alternate export stays opt-in.
+
 ## More examples
 
 <details>

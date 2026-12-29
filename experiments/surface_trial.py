@@ -45,13 +45,13 @@ def surface(bounds, masks, views, ks, resolution=224):
     return discs_from_field(field, step, lo)
 
 
-def discs_from_field(field, step, lo):
+def discs_from_field(field, step, lo, sigma=.9):
     components, count = label(field > 0)
     if not count:
         raise ValueError('Empty silhouette intersection')
     keep = components == (np.bincount(components.ravel())[1:].argmax() + 1)
     field[~keep] = np.minimum(field[~keep], -0.25)
-    smooth = gaussian_filter(np.clip(field, -4, 4), 0.9)
+    smooth = gaussian_filter(np.clip(field, -4, 4), sigma)
     xyz, _, normals, _ = marching_cubes(np.pad(smooth, 1, constant_values=-4), 0)
     # Rotate local +Z onto the outward normal. Thin discs cannot grow long spikes.
     axis = np.cross([0., 0., 1.], normals)

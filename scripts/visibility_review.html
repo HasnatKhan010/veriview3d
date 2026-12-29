@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>VeriView3D · Surface review</title>
+<style>
+*{box-sizing:border-box}body{max-width:1600px;margin:auto;background:#f3f2ed;padding:4vw;color:#192621;font:16px system-ui}header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between;border-bottom:1px solid #999e96;padding-bottom:20px}h1{font-size:clamp(28px,4vw,60px);letter-spacing:-.05em;margin:.6em 0 .25em}p{line-height:1.55;color:#46584d}select,button{padding:10px 14px;font:inherit;border:1px solid #a6afa8;border-radius:8px;background:white;color:inherit}button{cursor:pointer}button:hover{background:#def1e6}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}figure{background:white;border-radius:12px;overflow:hidden;margin:0}figcaption,small{display:block;padding:18px;font-weight:600}small{font-size:14px;color:#506458}img{display:block;width:100%;height:auto}figure:last-child{border-top:4px solid #11795d}label{display:flex;align-items:center;gap:7px}input{accent-color:#11795d}#pair{font-variant-numeric:tabular-nums}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{font-size:14px}}
+</style>
+<header><b>VeriView3D / Lab</b><span>16 reserved views · Tesla T4</span></header>
+<h1>Where does detail change?</h1>
+<p>Compare the same crop across all three panels. Move the pointer over a panel to inspect a detail at 2×. Use the arrow keys to change views.</p>
+<nav><select id="object" aria-label="Capture"><option value="box">Box · 4 inputs</option><option value="flower">Paperweight · 5 inputs</option></select>
+<button id="prev" aria-label="Previous view">←</button><span id="pair"></span><button id="next" aria-label="Next view">→</button>
+<label>Experiment <select id="method"></select></label></nav>
+<main>
+<figure><figcaption>Reserved photo</figcaption><div style="overflow:hidden"><img alt="Photo"></div><small id="ref"></small></figure>
+<figure><figcaption>Previous reconstruction</figcaption><div style="overflow:hidden"><img alt="Previous"></div><small id="old"></small></figure>
+<figure><figcaption id="title"></figcaption><div style="overflow:hidden"><img alt="Candidate"></div><small id="score"></small></figure>
+</main>
+<p>Higher foreground PSNR and silhouette overlap are better. Lower edge error is better. Contrast alone can reward noise. These are repeated development comparisons.</p>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id),imgs=[...document.images]
+const labels={rigid:'Depth registration',damped:'Damped registration',rigid28:'Registration + mild contrast',rigid52:'Registration + high contrast',opaque:'Narrow opaque discs',opaque28:'Opaque + mild contrast',opaque52:'Opaque + high contrast',field:'Smoother surface',fill:'Depth completion',angle:'View weighting',combined:'Combined weighting',blend:'Completion + smoothing',coverage:'Wide translucent discs',thin:'Thin discs',optical:'Optical thickness',antialias:'Antialiasing',narrow:'Small depth closing',valley:'Medium depth closing',broad:'Large depth closing'}
+for(const [key,label] of Object.entries(labels))el('method').add(new Option(label,key))
+let index=0
+function stats({metrics:m}){return m.foreground_psnr_db.toFixed(2)+' dB · '+(100*m.silhouette_iou).toFixed(2)+'% overlap · '+m.gradient_mae.toFixed(5)+' edge error'}
+function show(step=0){
+ index=(index+step+8)%8
+ const [name,entry]=Object.entries(data[el('object').value])[index],key=el('method').value
+ el('pair').textContent=(index+1)+' / 8'
+ el('title').textContent=labels[key]
+ el('ref').textContent=name
+ el('old').textContent=stats(entry.optimized)
+ el('score').textContent=stats(entry[key])
+ const frames=[entry.photo,entry.optimized.rgb,entry[key].rgb]
+ imgs.forEach((img,i)=>img.src='data:image/png;base64,'+frames[i])
+}
+el('object').onchange=el('method').onchange=()=>show()
+el('prev').onclick=()=>show(-1)
+el('next').onclick=()=>show(1)
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))show(e.key==='ArrowLeft'?-1:1)}
+for(const img of imgs){
+ img.onpointermove=e=>{
+   const b=img.parentNode.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.width
+   for(const target of imgs){target.style.transformOrigin=(x*100)+'% '+(y*100)+'%';target.style.transform='scale(2)'}
+ }
+ img.onpointerleave=()=>imgs.forEach(t=>t.style.transform='')
+}
+show()
+</script></html>

@@ -1,0 +1,897 @@
+{
+  "box": {
+    "fill": {
+      "points": 135122,
+      "supported": 0.652987670401563,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 20.6508,
+            "foreground_psnr_db": 13.9037,
+            "ssim": 0.87048,
+            "silhouette_iou": 0.90575,
+            "gradient_mae": 0.03160732239484787,
+            "contrast_ratio": 0.6983379748274295
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 22.1246,
+            "foreground_psnr_db": 14.1684,
+            "ssim": 0.93365,
+            "silhouette_iou": 0.93081,
+            "gradient_mae": 0.028556305915117264,
+            "contrast_ratio": 0.864729443000919
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.1069,
+            "foreground_psnr_db": 17.4998,
+            "ssim": 0.93576,
+            "silhouette_iou": 0.92869,
+            "gradient_mae": 0.02581871673464775,
+            "contrast_ratio": 0.7735756074293281
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.6177,
+            "foreground_psnr_db": 16.8519,
+            "ssim": 0.94368,
+            "silhouette_iou": 0.92019,
+            "gradient_mae": 0.02616475336253643,
+            "contrast_ratio": 0.7640314332044406
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 20.087,
+            "foreground_psnr_db": 15.6057,
+            "ssim": 0.89903,
+            "silhouette_iou": 0.87704,
+            "gradient_mae": 0.028995033353567123,
+            "contrast_ratio": 0.7920773303698747
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 23.4521,
+            "foreground_psnr_db": 15.085,
+            "ssim": 0.91764,
+            "silhouette_iou": 0.94526,
+            "gradient_mae": 0.028991136699914932,
+            "contrast_ratio": 0.7431181622845959
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.0813,
+            "foreground_psnr_db": 17.1115,
+            "ssim": 0.8726,
+            "silhouette_iou": 0.87008,
+            "gradient_mae": 0.026857778429985046,
+            "contrast_ratio": 0.4427113041088818
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 20.9128,
+            "foreground_psnr_db": 17.1545,
+            "ssim": 0.86557,
+            "silhouette_iou": 0.91614,
+            "gradient_mae": 0.025616344064474106,
+            "contrast_ratio": 0.7270332916422996
+          }
+        ],
+        "mean": {
+          "psnr_db": 22.25415,
+          "foreground_psnr_db": 15.92256,
+          "ssim": 0.9048,
+          "silhouette_iou": 0.91175,
+          "gradient_mae": 0.027825923869386315,
+          "contrast_ratio": 0.7257018183584711
+        }
+      }
+    },
+    "field": {
+      "points": 119808,
+      "supported": 0.7288912259615384,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 20.5745,
+            "foreground_psnr_db": 13.8134,
+            "ssim": 0.87089,
+            "silhouette_iou": 0.90546,
+            "gradient_mae": 0.031750552356243134,
+            "contrast_ratio": 0.7007850927954368
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 22.1348,
+            "foreground_psnr_db": 13.9935,
+            "ssim": 0.93352,
+            "silhouette_iou": 0.93191,
+            "gradient_mae": 0.029266411438584328,
+            "contrast_ratio": 0.8924023918396061
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.153,
+            "foreground_psnr_db": 17.3142,
+            "ssim": 0.93684,
+            "silhouette_iou": 0.92777,
+            "gradient_mae": 0.025697357952594757,
+            "contrast_ratio": 0.7708256268982167
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.5846,
+            "foreground_psnr_db": 16.6218,
+            "ssim": 0.94392,
+            "silhouette_iou": 0.91961,
+            "gradient_mae": 0.026353664696216583,
+            "contrast_ratio": 0.7662791567918175
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 20.0398,
+            "foreground_psnr_db": 15.3332,
+            "ssim": 0.89832,
+            "silhouette_iou": 0.87466,
+            "gradient_mae": 0.02922873944044113,
+            "contrast_ratio": 0.7924218158691884
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 23.491,
+            "foreground_psnr_db": 14.9721,
+            "ssim": 0.9169,
+            "silhouette_iou": 0.94518,
+            "gradient_mae": 0.029208485037088394,
+            "contrast_ratio": 0.7540117745670544
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.0877,
+            "foreground_psnr_db": 17.114,
+            "ssim": 0.87281,
+            "silhouette_iou": 0.87148,
+            "gradient_mae": 0.026806756854057312,
+            "contrast_ratio": 0.4418196377544719
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 20.6772,
+            "foreground_psnr_db": 16.75,
+            "ssim": 0.86353,
+            "silhouette_iou": 0.91228,
+            "gradient_mae": 0.02596866339445114,
+            "contrast_ratio": 0.7317971681400821
+          }
+        ],
+        "mean": {
+          "psnr_db": 22.21782,
+          "foreground_psnr_db": 15.73903,
+          "ssim": 0.90459,
+          "silhouette_iou": 0.91104,
+          "gradient_mae": 0.028035078896209598,
+          "contrast_ratio": 0.7312928330819841
+        }
+      }
+    },
+    "blend": {
+      "points": 118998,
+      "supported": 0.7286172876855073,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 20.515,
+            "foreground_psnr_db": 13.7323,
+            "ssim": 0.87093,
+            "silhouette_iou": 0.903,
+            "gradient_mae": 0.03177030384540558,
+            "contrast_ratio": 0.7005674420286861
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 22.0521,
+            "foreground_psnr_db": 13.8858,
+            "ssim": 0.93348,
+            "silhouette_iou": 0.92993,
+            "gradient_mae": 0.02933303266763687,
+            "contrast_ratio": 0.8932828792847174
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.1717,
+            "foreground_psnr_db": 17.3502,
+            "ssim": 0.93724,
+            "silhouette_iou": 0.92789,
+            "gradient_mae": 0.025555476546287537,
+            "contrast_ratio": 0.7616618643407835
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.6402,
+            "foreground_psnr_db": 16.6816,
+            "ssim": 0.94443,
+            "silhouette_iou": 0.91944,
+            "gradient_mae": 0.02619953826069832,
+            "contrast_ratio": 0.7573194461768742
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 20.0429,
+            "foreground_psnr_db": 15.3334,
+            "ssim": 0.8987,
+            "silhouette_iou": 0.87423,
+            "gradient_mae": 0.02921152673661709,
+            "contrast_ratio": 0.7928366890306211
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 23.5,
+            "foreground_psnr_db": 14.9731,
+            "ssim": 0.91727,
+            "silhouette_iou": 0.94573,
+            "gradient_mae": 0.029169410467147827,
+            "contrast_ratio": 0.7499430760037266
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.1182,
+            "foreground_psnr_db": 17.143,
+            "ssim": 0.87401,
+            "silhouette_iou": 0.87306,
+            "gradient_mae": 0.026690715923905373,
+            "contrast_ratio": 0.4362684075324643
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 20.681,
+            "foreground_psnr_db": 16.7489,
+            "ssim": 0.86395,
+            "silhouette_iou": 0.91197,
+            "gradient_mae": 0.02588793635368347,
+            "contrast_ratio": 0.7295048727285146
+          }
+        ],
+        "mean": {
+          "psnr_db": 22.21514,
+          "foreground_psnr_db": 15.73104,
+          "ssim": 0.905,
+          "silhouette_iou": 0.91066,
+          "gradient_mae": 0.027977242600172758,
+          "contrast_ratio": 0.7276730846407985
+        }
+      }
+    },
+    "angle": {
+      "points": 136132,
+      "supported": 0.6522933623248024,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 20.5962,
+            "foreground_psnr_db": 13.9106,
+            "ssim": 0.86706,
+            "silhouette_iou": 0.90913,
+            "gradient_mae": 0.032263174653053284,
+            "contrast_ratio": 0.732084177241351
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 21.9797,
+            "foreground_psnr_db": 14.0208,
+            "ssim": 0.93293,
+            "silhouette_iou": 0.93297,
+            "gradient_mae": 0.028682637959718704,
+            "contrast_ratio": 0.8716462618996289
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 24.9292,
+            "foreground_psnr_db": 17.2298,
+            "ssim": 0.93403,
+            "silhouette_iou": 0.92811,
+            "gradient_mae": 0.02630956843495369,
+            "contrast_ratio": 0.7933304454481739
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.2926,
+            "foreground_psnr_db": 16.4878,
+            "ssim": 0.94242,
+            "silhouette_iou": 0.91918,
+            "gradient_mae": 0.026617366820573807,
+            "contrast_ratio": 0.8006985156542349
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 19.9343,
+            "foreground_psnr_db": 15.3557,
+            "ssim": 0.89654,
+            "silhouette_iou": 0.877,
+            "gradient_mae": 0.029568936675786972,
+            "contrast_ratio": 0.822644621802951
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 23.3866,
+            "foreground_psnr_db": 15.0281,
+            "ssim": 0.91721,
+            "silhouette_iou": 0.94392,
+            "gradient_mae": 0.02902739867568016,
+            "contrast_ratio": 0.7573884364245962
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 19.9555,
+            "foreground_psnr_db": 16.9672,
+            "ssim": 0.87194,
+            "silhouette_iou": 0.86762,
+            "gradient_mae": 0.026951540261507034,
+            "contrast_ratio": 0.4463307062136308
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 20.8487,
+            "foreground_psnr_db": 17.0914,
+            "ssim": 0.86474,
+            "silhouette_iou": 0.91731,
+            "gradient_mae": 0.025792952626943588,
+            "contrast_ratio": 0.7419652271165317
+          }
+        ],
+        "mean": {
+          "psnr_db": 22.11535,
+          "foreground_psnr_db": 15.76142,
+          "ssim": 0.90336,
+          "silhouette_iou": 0.9119,
+          "gradient_mae": 0.028151697013527155,
+          "contrast_ratio": 0.7457610489751373
+        }
+      }
+    },
+    "combined": {
+      "points": 118998,
+      "supported": 0.7275164288475436,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 20.3894,
+            "foreground_psnr_db": 13.6097,
+            "ssim": 0.86637,
+            "silhouette_iou": 0.903,
+            "gradient_mae": 0.03296869993209839,
+            "contrast_ratio": 0.7615335530938704
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 21.8273,
+            "foreground_psnr_db": 13.6288,
+            "ssim": 0.93282,
+            "silhouette_iou": 0.92993,
+            "gradient_mae": 0.029935255646705627,
+            "contrast_ratio": 0.9281052500198562
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 24.9709,
+            "foreground_psnr_db": 17.0613,
+            "ssim": 0.9356,
+            "silhouette_iou": 0.92789,
+            "gradient_mae": 0.026209069415926933,
+            "contrast_ratio": 0.7964904894478624
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.3476,
+            "foreground_psnr_db": 16.3253,
+            "ssim": 0.94357,
+            "silhouette_iou": 0.91944,
+            "gradient_mae": 0.026719767600297928,
+            "contrast_ratio": 0.8021529250343024
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 19.8892,
+            "foreground_psnr_db": 15.0626,
+            "ssim": 0.8978,
+            "silhouette_iou": 0.87423,
+            "gradient_mae": 0.029771968722343445,
+            "contrast_ratio": 0.8364811799953294
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 23.4301,
+            "foreground_psnr_db": 14.8974,
+            "ssim": 0.91726,
+            "silhouette_iou": 0.94573,
+            "gradient_mae": 0.02952101267874241,
+            "contrast_ratio": 0.7859210302597027
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.0415,
+            "foreground_psnr_db": 16.9574,
+            "ssim": 0.87389,
+            "silhouette_iou": 0.87306,
+            "gradient_mae": 0.026985950767993927,
+            "contrast_ratio": 0.4548018835324144
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 20.5472,
+            "foreground_psnr_db": 16.5474,
+            "ssim": 0.8642,
+            "silhouette_iou": 0.91197,
+            "gradient_mae": 0.026169689372181892,
+            "contrast_ratio": 0.7660108510520229
+          }
+        ],
+        "mean": {
+          "psnr_db": 22.0554,
+          "foreground_psnr_db": 15.51124,
+          "ssim": 0.90394,
+          "silhouette_iou": 0.91066,
+          "gradient_mae": 0.02853517676703632,
+          "contrast_ratio": 0.7664371453044201
+        }
+      }
+    }
+  },
+  "flower": {
+    "fill": {
+      "points": 84892,
+      "supported": 0.5334542713094285,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 22.0718,
+            "foreground_psnr_db": 11.458,
+            "ssim": 0.92933,
+            "silhouette_iou": 0.84544,
+            "gradient_mae": 0.08119028806686401,
+            "contrast_ratio": 0.45330990584129416
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.5258,
+            "foreground_psnr_db": 14.5292,
+            "ssim": 0.89559,
+            "silhouette_iou": 0.87428,
+            "gradient_mae": 0.0604805052280426,
+            "contrast_ratio": 0.42857783343032274
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.4539,
+            "foreground_psnr_db": 11.7121,
+            "ssim": 0.90275,
+            "silhouette_iou": 0.84848,
+            "gradient_mae": 0.060507163405418396,
+            "contrast_ratio": 0.453559416628725
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.1586,
+            "foreground_psnr_db": 12.6249,
+            "ssim": 0.91934,
+            "silhouette_iou": 0.89512,
+            "gradient_mae": 0.07032204419374466,
+            "contrast_ratio": 0.5076514600975438
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 20.184,
+            "foreground_psnr_db": 11.6468,
+            "ssim": 0.89737,
+            "silhouette_iou": 0.82788,
+            "gradient_mae": 0.0638561025261879,
+            "contrast_ratio": 0.4392378153657698
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 20.0862,
+            "foreground_psnr_db": 11.5235,
+            "ssim": 0.91049,
+            "silhouette_iou": 0.82845,
+            "gradient_mae": 0.07085384428501129,
+            "contrast_ratio": 0.46304996096584033
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.1739,
+            "foreground_psnr_db": 11.2295,
+            "ssim": 0.91822,
+            "silhouette_iou": 0.852,
+            "gradient_mae": 0.07752431929111481,
+            "contrast_ratio": 0.4338230882937125
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 20.1632,
+            "foreground_psnr_db": 13.3715,
+            "ssim": 0.88249,
+            "silhouette_iou": 0.86788,
+            "gradient_mae": 0.05881465598940849,
+            "contrast_ratio": 0.4592581903073086
+          }
+        ],
+        "mean": {
+          "psnr_db": 20.85218,
+          "foreground_psnr_db": 12.26194,
+          "ssim": 0.90695,
+          "silhouette_iou": 0.85494,
+          "gradient_mae": 0.06794361537322402,
+          "contrast_ratio": 0.4548084588663146
+        }
+      }
+    },
+    "field": {
+      "points": 84016,
+      "supported": 0.5354337269091601,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 22.0697,
+            "foreground_psnr_db": 11.4217,
+            "ssim": 0.9296,
+            "silhouette_iou": 0.8452,
+            "gradient_mae": 0.08069375157356262,
+            "contrast_ratio": 0.4461768822216069
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.6654,
+            "foreground_psnr_db": 14.4592,
+            "ssim": 0.89607,
+            "silhouette_iou": 0.87659,
+            "gradient_mae": 0.0602022223174572,
+            "contrast_ratio": 0.4230582683655286
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.4634,
+            "foreground_psnr_db": 11.7149,
+            "ssim": 0.90299,
+            "silhouette_iou": 0.8488,
+            "gradient_mae": 0.06033695116639137,
+            "contrast_ratio": 0.44944420656377415
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.1591,
+            "foreground_psnr_db": 12.6606,
+            "ssim": 0.91961,
+            "silhouette_iou": 0.89598,
+            "gradient_mae": 0.07027686387300491,
+            "contrast_ratio": 0.5043261825685758
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 20.2032,
+            "foreground_psnr_db": 11.6413,
+            "ssim": 0.89761,
+            "silhouette_iou": 0.82888,
+            "gradient_mae": 0.06372755765914917,
+            "contrast_ratio": 0.43407523471519543
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 19.7915,
+            "foreground_psnr_db": 11.6743,
+            "ssim": 0.90998,
+            "silhouette_iou": 0.82946,
+            "gradient_mae": 0.07060444355010986,
+            "contrast_ratio": 0.45317583578618664
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.1447,
+            "foreground_psnr_db": 11.1701,
+            "ssim": 0.91827,
+            "silhouette_iou": 0.85169,
+            "gradient_mae": 0.07713823020458221,
+            "contrast_ratio": 0.4267380806325649
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 20.2333,
+            "foreground_psnr_db": 13.3287,
+            "ssim": 0.88316,
+            "silhouette_iou": 0.87019,
+            "gradient_mae": 0.05872562527656555,
+            "contrast_ratio": 0.45661496981623045
+          }
+        ],
+        "mean": {
+          "psnr_db": 20.84129,
+          "foreground_psnr_db": 12.25885,
+          "ssim": 0.90716,
+          "silhouette_iou": 0.85585,
+          "gradient_mae": 0.06771320570260286,
+          "contrast_ratio": 0.44920120758370785
+        }
+      }
+    },
+    "blend": {
+      "points": 84028,
+      "supported": 0.5355119721997429,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 22.0681,
+            "foreground_psnr_db": 11.4193,
+            "ssim": 0.92958,
+            "silhouette_iou": 0.8452,
+            "gradient_mae": 0.08072198927402496,
+            "contrast_ratio": 0.4462486379118967
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.6746,
+            "foreground_psnr_db": 14.4796,
+            "ssim": 0.8961,
+            "silhouette_iou": 0.87659,
+            "gradient_mae": 0.06024080887436867,
+            "contrast_ratio": 0.4236628482278112
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.4733,
+            "foreground_psnr_db": 11.7138,
+            "ssim": 0.90313,
+            "silhouette_iou": 0.8488,
+            "gradient_mae": 0.06033484637737274,
+            "contrast_ratio": 0.4494323439129349
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.1582,
+            "foreground_psnr_db": 12.6592,
+            "ssim": 0.91962,
+            "silhouette_iou": 0.89598,
+            "gradient_mae": 0.07030443102121353,
+            "contrast_ratio": 0.5043926181869253
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 20.2011,
+            "foreground_psnr_db": 11.6319,
+            "ssim": 0.89764,
+            "silhouette_iou": 0.82881,
+            "gradient_mae": 0.06376781314611435,
+            "contrast_ratio": 0.4349336546771041
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 19.7896,
+            "foreground_psnr_db": 11.6707,
+            "ssim": 0.91002,
+            "silhouette_iou": 0.82942,
+            "gradient_mae": 0.07057930529117584,
+            "contrast_ratio": 0.45339045469968525
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.1462,
+            "foreground_psnr_db": 11.1721,
+            "ssim": 0.91826,
+            "silhouette_iou": 0.85173,
+            "gradient_mae": 0.07713884860277176,
+            "contrast_ratio": 0.42660242292236983
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 20.2441,
+            "foreground_psnr_db": 13.3482,
+            "ssim": 0.88321,
+            "silhouette_iou": 0.87019,
+            "gradient_mae": 0.058739855885505676,
+            "contrast_ratio": 0.45721412415007534
+          }
+        ],
+        "mean": {
+          "psnr_db": 20.8444,
+          "foreground_psnr_db": 12.26185,
+          "ssim": 0.9072,
+          "silhouette_iou": 0.85584,
+          "gradient_mae": 0.06772848730906844,
+          "contrast_ratio": 0.4494846380861003
+        }
+      }
+    },
+    "angle": {
+      "points": 84888,
+      "supported": 0.530746395250212,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 21.6641,
+            "foreground_psnr_db": 11.0474,
+            "ssim": 0.92888,
+            "silhouette_iou": 0.84544,
+            "gradient_mae": 0.08303748071193695,
+            "contrast_ratio": 0.49484502040909634
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.5332,
+            "foreground_psnr_db": 14.6749,
+            "ssim": 0.89525,
+            "silhouette_iou": 0.87428,
+            "gradient_mae": 0.06205594539642334,
+            "contrast_ratio": 0.47866285954953147
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.0757,
+            "foreground_psnr_db": 11.3562,
+            "ssim": 0.90252,
+            "silhouette_iou": 0.84848,
+            "gradient_mae": 0.061211951076984406,
+            "contrast_ratio": 0.48394926852635367
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 21.7203,
+            "foreground_psnr_db": 12.1754,
+            "ssim": 0.9187,
+            "silhouette_iou": 0.89512,
+            "gradient_mae": 0.07238657772541046,
+            "contrast_ratio": 0.5598908357892173
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 19.7484,
+            "foreground_psnr_db": 11.2434,
+            "ssim": 0.89641,
+            "silhouette_iou": 0.82795,
+            "gradient_mae": 0.06534332036972046,
+            "contrast_ratio": 0.4773622542726975
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 19.8899,
+            "foreground_psnr_db": 11.0969,
+            "ssim": 0.90926,
+            "silhouette_iou": 0.82845,
+            "gradient_mae": 0.07268929481506348,
+            "contrast_ratio": 0.5047560985702187
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 20.765,
+            "foreground_psnr_db": 10.845,
+            "ssim": 0.91743,
+            "silhouette_iou": 0.852,
+            "gradient_mae": 0.0792839527130127,
+            "contrast_ratio": 0.47425232874565265
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 20.0989,
+            "foreground_psnr_db": 13.4946,
+            "ssim": 0.88188,
+            "silhouette_iou": 0.86788,
+            "gradient_mae": 0.06047230213880539,
+            "contrast_ratio": 0.5115070055846481
+          }
+        ],
+        "mean": {
+          "psnr_db": 20.56194,
+          "foreground_psnr_db": 11.99172,
+          "ssim": 0.90629,
+          "silhouette_iou": 0.85495,
+          "gradient_mae": 0.06956010311841965,
+          "contrast_ratio": 0.498153208930927
+        }
+      }
+    },
+    "combined": {
+      "points": 84028,
+      "supported": 0.5320250392726235,
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 21.6418,
+            "foreground_psnr_db": 10.9904,
+            "ssim": 0.92905,
+            "silhouette_iou": 0.8452,
+            "gradient_mae": 0.0831625908613205,
+            "contrast_ratio": 0.5017157865058661
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.5966,
+            "foreground_psnr_db": 14.6156,
+            "ssim": 0.89556,
+            "silhouette_iou": 0.87659,
+            "gradient_mae": 0.06276015937328339,
+            "contrast_ratio": 0.505359928809023
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.0652,
+            "foreground_psnr_db": 11.3119,
+            "ssim": 0.90272,
+            "silhouette_iou": 0.8488,
+            "gradient_mae": 0.0613943412899971,
+            "contrast_ratio": 0.49537582572523164
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 21.6434,
+            "foreground_psnr_db": 12.1321,
+            "ssim": 0.91883,
+            "silhouette_iou": 0.89598,
+            "gradient_mae": 0.07344505190849304,
+            "contrast_ratio": 0.5862552864394996
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 19.7429,
+            "foreground_psnr_db": 11.1936,
+            "ssim": 0.89648,
+            "silhouette_iou": 0.82881,
+            "gradient_mae": 0.06573662161827087,
+            "contrast_ratio": 0.4878494508629297
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 19.3644,
+            "foreground_psnr_db": 11.1264,
+            "ssim": 0.90833,
+            "silhouette_iou": 0.82942,
+            "gradient_mae": 0.07345600426197052,
+            "contrast_ratio": 0.5286919004808236
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 20.7292,
+            "foreground_psnr_db": 10.7821,
+            "ssim": 0.91752,
+            "silhouette_iou": 0.85173,
+            "gradient_mae": 0.07918353378772736,
+            "contrast_ratio": 0.47923869541601255
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 20.1556,
+            "foreground_psnr_db": 13.4282,
+            "ssim": 0.88213,
+            "silhouette_iou": 0.87019,
+            "gradient_mae": 0.061292991042137146,
+            "contrast_ratio": 0.5390576014737735
+          }
+        ],
+        "mean": {
+          "psnr_db": 20.49239,
+          "foreground_psnr_db": 11.94754,
+          "ssim": 0.90633,
+          "silhouette_iou": 0.85584,
+          "gradient_mae": 0.07005391176789999,
+          "contrast_ratio": 0.5154430594641449
+        }
+      }
+    }
+  },
+  "gpu": "Tesla T4"
+}
