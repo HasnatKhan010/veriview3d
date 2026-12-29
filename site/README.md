@@ -5,3 +5,5 @@ Run `npm ci`, `npm run build` and `python -m http.server 8080 --bind 127.0.0.1 -
 The studio renders an original procedural camera. Each virtual view supplies a color buffer and an exact depth buffer. Inverting the view projection gives a point per visible pixel. The simulation demonstrates occlusion with known poses and depth. Real photo inference still requires the separate reconstruction pipeline.
 
 The file picker decodes positions, opacity and color from 32-byte splat records in browser memory. It does not upload files or reproduce anisotropic splat rendering.
+
+The separate /railway/ route uses Spark with Three.js to render the 27.8 MB SPZ derivative. The build verifies the model SHA-256. The studio entry bundle does not import Spark or request the train. Camera presets are normalized display transforms from the fitted scene. Source images and training checkpoints are excluded. See [attribution and limitations](../THIRD_PARTY.md#railway-viewer-and-feature-matching).

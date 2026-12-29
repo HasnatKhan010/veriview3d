@@ -11,7 +11,7 @@
 <body>
 <header>
 <a class="brand" href="#studio"><svg viewBox="0 0 40 40" width="37" aria-hidden="true"><path fill="#f45121" d="M1 8 10 3 20 23 30 3 39 8 20 39Z"/><path d="M14 3H26L20 15Z"/></svg>VeriView<span>3D</span></a>
-<nav aria-label="Main"><a href="#studio">Studio</a><a href="#results">Results</a><a href="#setup">Get started</a></nav>
+<nav aria-label="Main"><a href="#studio">Studio</a><a href="./railway/">Railway 3D</a><a href="#results">Results</a><a href="#setup">Get started</a></nav>
 <a class="github" href="https://github.com/HasnatKhan010/veriview3d">GitHub <svg width="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
 </header>
 <main>
@@ -41,7 +41,7 @@
 <section id="results" hidden>
 <div class="intro"><h2>What holds up<br>in rotation<span>?</span></h2><p id="scope"></p><a id="paper" href="https://github.com/HasnatKhan010/veriview3d/blob/main/FOCAL_TRIAL.md">Read the experiment ↗</a></div>
 <div class="chart">
-<label for="trial">Experiment</label><select id="trial"><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
+<label for="trial">Experiment</label><select id="trial"><option value="match-box">Box · 4 photos · Matching</option><option value="match-flower">Flower · 5 photos · Matching</option><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
 <label for="metric">Measurement</label><select id="metric"><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select>
 <label for="frame">View</label><select id="frame"><option value="-1">Average of eight views</option></select><div id="bars" aria-live="polite"></div><p id="finding"></p></div>
 </section>
