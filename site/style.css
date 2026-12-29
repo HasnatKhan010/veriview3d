@@ -82,3 +82,5 @@ p{font-size:16px;margin:14px 0;max-width:45ch}
 .chart,.guide{margin:36px 0}.chart label{display:block;margin-bottom:6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+select{max-width:100%}

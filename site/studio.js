@@ -2,6 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {rangefinder} from './camera.js'
+import focal from '../evidence/focal_trial.json'
 import report from '../evidence/sparse_surface_t4.json'
 
 const $=id=>document.getElementById(id), notice=t=>$('notice').textContent=t
@@ -17,13 +18,25 @@ function navigate(){
   scrollTo(0,0)
 }
 onhashchange=navigate;navigate()
-const stats=Object.values(report.reserved)
-for(const [i,row] of stats[0].per_view.entries())$('frame').add(new Option('Frame '+Number(row.image.slice(2,5)),i))
+let stats,names
+function choose(){
+  const key=$('trial').value, previous=key==='previous'
+  const experiment=previous?report.reserved:focal[key].metrics
+  const methods=previous?['baseline','surface','resampled','split','regularized']:['baseline','estimated','exif','carved','clean']
+  stats=methods.map(m=>experiment[m])
+  names=previous?['Baseline','Surface','Depth resampling','Selective split','Regularized surface']:
+    ['Baseline','Estimated focal length','Photo metadata','Metadata + depth carving','Depth carving + cleanup']
+  $('scope').textContent=(key==='flower'?'Five photos of a flower paperweight. ':'Four photos of a box. ')+
+    'Compare eight reserved views from the same object. These development trials measure the real pipeline, separately from the studio simulation.'
+  $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/'+(previous?'SPARSE_SURFACE':'FOCAL_TRIAL')+'.md'
+  $('frame').replaceChildren(new Option('Average of eight views',-1))
+  for(const [i,row] of stats[0].per_view.entries())$('frame').add(new Option('Frame '+Number(row.image.slice(2,5)),i))
+  results()
+}
 function results(){
   const m=$('metric').value,idx=+$('frame').value
   const values=stats.map(r=>(idx<0?r.mean:r.per_view[idx])[m])
   const max=Math.max(...values),best=m==='gradient_mae'?Math.min(...values):max
-  const names=['Baseline','Surface','Depth resampling','Selective split','Regularized surface']
   $('bars').replaceChildren()
   values.forEach((value,i)=>{
     const row=document.createElement('div');row.className=value===best?'row best':'row'
@@ -34,7 +47,8 @@ function results(){
   })
   $('finding').textContent=({silhouette_iou:'Higher overlap means a closer outline. Filled gaps can still hide behind a high score.',gradient_mae:'Lower error means edges match the photograph more closely. Noise and misplaced edges both increase error.',ssim:'Higher scores indicate more similar image structure. The background also contributes.',foreground_psnr_db:'Higher values mean closer color agreement inside the object mask.'})[m]
 }
-$('frame').onchange=$('metric').onchange=results;results()
+$('frame').onchange=$('metric').onchange=results
+$('trial').onchange=choose;choose()
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}
   catch{getSelection().selectAllChildren($('cmd'));$('copy').textContent='Selected for copying'}

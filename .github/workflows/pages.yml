@@ -2,7 +2,7 @@ name: Publish interactive viewer
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'evidence/sparse_surface_t4.json', '.github/workflows/pages.yml']
+    paths: ['site/**', 'evidence/sparse_surface_t4.json', 'evidence/focal_trial.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -42,6 +42,10 @@ def surface(bounds, masks, views, ks, resolution=224):
             score = torch.minimum(score, torch.where(z > 0, sample, -1.))
         slabs.append(score.reshape(grid.shape[:-1]))
     field = torch.cat(slabs).cpu().numpy()
+    return discs_from_field(field, step, lo)
+
+
+def discs_from_field(field, step, lo):
     components, count = label(field > 0)
     if not count:
         raise ValueError('Empty silhouette intersection')

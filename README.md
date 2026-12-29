@@ -8,6 +8,8 @@ VeriView3D is an open-source toolkit for reconstructing a stationary object from
 
 [Four- and five-photo T4 experiments](./SPARSE_SURFACE.md) compare four ways to reduce blur and stretching. Surface reconstruction improved the box outline in eight reserved views. Fine detail and the gap under the handle remain unreliable.
 
+[Camera calibration and depth carving](./FOCAL_TRIAL.md) improved foreground color agreement and silhouette overlap across 16 reserved views of two objects. Structural similarity fell, and some thin parts still break. The [optional Colab refinement](./FOCAL_TRIAL.md#refine-an-existing-capture) exports separate models for comparison.
+
 ## Run locally
 
 From the repository root with Python 3.11 or newer and an active virtual environment, run

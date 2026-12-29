@@ -13,12 +13,14 @@ sys.path.insert(0, str(ROOT / 'src'))
 from veriview3d.evaluation import evaluate_premultiplied_directory
 
 
-def measure(directory, references):
-    ids = json.loads((ROOT / 'benchmarks/photo_only_reserved_v1.json').read_text())['heldout_ids']
+def measure(directory, references, *, ids=None, methods=('baseline', 'surface', 'resampled', 'split', 'regularized')):
+    if ids is None:
+        ids = json.loads((ROOT / 'benchmarks/photo_only_reserved_v1.json').read_text())['heldout_ids']
+    if len(ids) != 8 or len(set(ids)) != 8:
+        raise ValueError('Expected eight distinct reserved views')
     names = {f'r_{i:03}.png' for i in ids}
     if {p.name for p in references.glob('*.png')} != names:
         raise ValueError('Expected exactly the eight reserved reference views')
-    methods = ('baseline', 'surface', 'resampled', 'split', 'regularized')
     results = {}
     rows = []
     for method in methods:
