@@ -51,6 +51,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Why do the latch and lettering still blur?](DETAIL_TRIAL.md) We tested 13 configurations. The optional compact output uses about 40% fewer points and reduced average edge error on both objects, with softer contrast. The sharper-looking filters also amplified misplaced detail.
 
+[What happens when one photo cuts away a real surface?](MULTIVIEW_TRIAL.md) A new optional reconstruction command uses Depth Anything 3 and lets one view disagree slightly near a predicted surface. With the same settings on all three objects, silhouette overlap improved in all 24 reserved views. Latches, lettering and thin legs still show errors. This is a noncommercial research experiment, separate from the local app.
+
 ## More examples
 
 <details>

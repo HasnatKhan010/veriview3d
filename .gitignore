@@ -4,6 +4,14 @@ uploads/
 outputs/
 results/
 checkpoints/
+/da3/
+/da3.part
+/capture/
+/capture.npz
+/model.splat
+/strict.splat
+/model.json
+/strict.json
 *.ckpt
 *.safetensors
 *.pth
