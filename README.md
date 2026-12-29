@@ -4,6 +4,8 @@ VeriView3D is an open-source toolkit for reconstructing a stationary object from
 
 **Experimental status.** The capture and viewing workflow works. Sparse reconstructions still lose fine detail and can stretch or warp when rotated. The railway example below uses 301 photos. [See the four- and five-photo results](./PRODUCT_COMPLETION.md).
 
+[Four- and five-photo T4 experiments](./SPARSE_SURFACE.md) compare four ways to reduce blur and stretching. Surface reconstruction improved the box outline in eight reserved views. Fine detail and the gap under the handle remain unreliable.
+
 ## Run locally
 
 From the repository root with Python 3.11 or newer and an active virtual environment, run
