@@ -53,6 +53,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [What happens when one photo cuts away a real surface?](MULTIVIEW_TRIAL.md) A new optional reconstruction command uses Depth Anything 3 and lets one view disagree slightly near a predicted surface. With the same settings on all three objects, silhouette overlap improved in all 24 reserved views. Latches, lettering and thin legs still show errors. This is a noncommercial research experiment, separate from the local app.
 
+[Compare texture alignment and smoothing](TEXTURE_ALIGNMENT.md) on the same three objects. The optional `--texture guided` setting improved edge matching on 19 of 24 reserved views, with a slight drop in pixel accuracy. The default stays unchanged.
+
 ## More examples
 
 <details>

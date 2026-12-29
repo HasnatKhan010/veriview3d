@@ -66,7 +66,7 @@ def discs_from_field(field, step, lo):
     return records
 
 
-def weights(records, view, k):
+def weights(records, view, k, size=SIZE):
     """Fixed front-to-back compositing weights, shared by fit and evaluation."""
     points = gpu(records['xyz'])
     uv, depth = project(points, view, k)
@@ -89,8 +89,8 @@ def weights(records, view, k):
             xy = uv[batch].round().long()[:, None] + offsets
             d = xy - uv[batch, None]
             a = opacity[batch, None] * torch.exp(-.5 * ((d @ inv[batch]) * d).sum(2))
-            i, j = torch.where((a >= 1 / 255) & ((xy >= 0) & (xy < SIZE)).all(2))
-            hits.append((xy[i, j, 1] * SIZE + xy[i, j, 0], batch[i], a[i, j]))
+            i, j = torch.where((a >= 1 / 255) & ((xy >= 0) & (xy < size)).all(2))
+            hits.append((xy[i, j, 1] * size + xy[i, j, 0], batch[i], a[i, j]))
     if ((radius > 512) & (depth > .001)).any():
         raise ValueError('Unbounded projected Gaussian')
     pixel, point, alpha = [torch.cat(col) for col in zip(*hits)]
@@ -114,7 +114,7 @@ def accumulate(index, values, length):
 
 def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False, smoothing=1.):
     # Only visible contributions receive gradients. Freeze geometry and opacity.
-    offset = SIZE ** 2
+    offset = images.shape[1] * images.shape[2]
     p, i, w = [torch.cat(col) for col in zip(*[(p + n * offset, i, w) for n, (p, i, w) in enumerate(maps)])]
     w = w[:, None]
     target = images.reshape(-1, 3)

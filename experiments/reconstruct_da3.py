@@ -11,7 +11,7 @@ from infer_da3 import infer, load_model
 from multiview_geometry import normalize
 
 
-def run(capture, output, mode, strict=False):
+def run(capture, output, mode, strict=False, texture="baseline"):
     with np.load(capture, allow_pickle=False) as package:
         inputs = {key: package[key] for key in ("rgb", "masks", "prior")}
         frames = package["original"] if mode == "original" else inputs["rgb"]
@@ -38,6 +38,11 @@ def run(capture, output, mode, strict=False):
         {"views": views, "depth": depth, "bounds": bounds},
         tolerance=0.0 if strict else 12.0,
     )
+    registration = []
+    if texture != "baseline":
+        from texture_fit import refine_texture
+
+        records, registration = refine_texture(records, inputs, views, texture)
     if (
         not len(records)
         or not np.isfinite(records["xyz"]).all()
@@ -47,6 +52,8 @@ def run(capture, output, mode, strict=False):
         raise ValueError("Invalid surface")
     summary = {
         "mode": mode,
+        "texture": texture,
+        "registration": registration,
         "strict": strict,
         "gpu": torch.cuda.get_device_name(),
         "points": len(records),
@@ -69,7 +76,13 @@ if __name__ == "__main__":
         "--mode", choices=["decoder", "rays", "large", "original"], default="original"
     )
     parser.add_argument("--strict", action="store_true", help="Require every view to agree")
+    parser.add_argument(
+        "--texture",
+        choices=["baseline", "aligned", "guided", "both"],
+        default="baseline",
+        help="Optional texture refit after surface recovery",
+    )
     args = parser.parse_args()
     if args.output.suffix != ".splat":
         parser.error("Output must end in .splat")
-    run(args.capture, args.output, args.mode, args.strict)
+    run(args.capture, args.output, args.mode, args.strict, args.texture)
