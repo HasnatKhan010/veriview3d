@@ -2,6 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {rangefinder} from './camera.js'
+import matched from '../evidence/bundle_trial.json'
 import focal from '../evidence/focal_trial.json'
 import report from '../evidence/sparse_surface_t4.json'
 
@@ -21,14 +22,15 @@ onhashchange=navigate;navigate()
 let stats,names
 function choose(){
   const key=$('trial').value, previous=key==='previous'
-  const experiment=previous?report.reserved:focal[key].metrics
-  const methods=previous?['baseline','surface','resampled','split','regularized']:['baseline','estimated','exif','carved','clean']
+  const bundle=key.startsWith('match-')
+  const experiment=bundle?matched[key.slice(6)].metrics:previous?report.reserved:focal[key].metrics
+  const methods=bundle?['control','bundle','optimized','detail']:previous?['baseline','surface','resampled','split','regularized']:['baseline','estimated','exif','carved','clean']
   stats=methods.map(m=>experiment[m])
-  names=previous?['Baseline','Surface','Depth resampling','Selective split','Regularized surface']:
+  names=bundle?['Depth carving','Bundle adjustment','Optimized depth','Detail refit']:previous?['Baseline','Surface','Depth resampling','Selective split','Regularized surface']:
     ['Baseline','Estimated focal length','Photo metadata','Metadata + depth carving','Depth carving + cleanup']
-  $('scope').textContent=(key==='flower'?'Five photos of a flower paperweight. ':'Four photos of a box. ')+
+  $('scope').textContent=(key.endsWith('flower')?'Five photos of a flower paperweight. ':'Four photos of a box. ')+
     'Compare eight reserved views from the same object. These development trials measure the real pipeline, separately from the studio simulation.'
-  $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/'+(previous?'SPARSE_SURFACE':'FOCAL_TRIAL')+'.md'
+  $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/'+(bundle?'BUNDLE_TRIAL':previous?'SPARSE_SURFACE':'FOCAL_TRIAL')+'.md'
   $('frame').replaceChildren(new Option('Average of eight views',-1))
   for(const [i,row] of stats[0].per_view.entries())$('frame').add(new Option('Frame '+Number(row.image.slice(2,5)),i))
   results()

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Western Pacific 713 · VeriView3D</title>
+<meta name="description" content="Orbit a locomotive reconstructed from a 301-photo capture in a live WebGL Gaussian viewer.">
+<link rel="stylesheet" href="railway.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Western Pacific locomotive. Drag to orbit, scroll to zoom, right-drag to pan or use arrow keys and plus or minus."></canvas>
+<header><a href="../" aria-label="Back to the 3D studio">← &nbsp;VeriView3D</a>
+<div class="actions"><button id="about">About</button><button id="full" aria-label="Full screen" title="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div></header>
+<div id="loading" role="status">
+<h1>Western Pacific 713</h1><p id="message">Loading the 3D scene · 27.8 MB</p>
+<progress max="1"></progress><a id="fallback" hidden href="https://github.com/HasnatKhan010/veriview3d/blob/main/docs/assets/standard-gsplat/trained-train.gif">Watch the saved preview ↗</a>
+</div>
+<footer hidden>
+<div class="legend"><div><h1>Western Pacific 713</h1><p id="count"></p></div>
+<p class="guide">Drag to orbit · Scroll to zoom · Right-drag to pan</p></div>
+<div class="dock">
+<button id="play">Play tour</button>
+<input type="range" min="0" max="900" value="0" id="seek" aria-label="Tour position">
+<select id="pose" aria-label="Viewpoint"><option value="path" disabled>On tour</option><option value="0">Trackside</option><option value="2">Cab detail</option><option value="5">Side view</option><option value="9">Rear steps</option><option value="10">Platform</option><option value="11">Across tracks</option><option value="12">Front quarter</option><option value="13">Wide view</option></select>
+<button id="reset">Reset</button>
+</div>
+</footer>
+<dialog>
+<button id="close" aria-label="Close">×</button>
+<h2>Western Pacific 713</h2>
+<p>A navigable Gaussian reconstruction trained by VeriView3D. The model used 263 of 301 photographs for RGB fitting. The other 38 were reserved for evaluation. The complete capture informed initial cameras and points.</p>
+<p>Follow the tour for views near the original camera path. Moving away from it can expose gaps, blur and stretched geometry. On a phone, drag with one finger or use two to pan and pinch.</p>
+<p>Research visualization based on the Train scene from <a href="https://www.tanksandtemples.org/">Tanks and Temples</a>, Knapitsch, Park, Zhou and Koltun (2017). Adapted through Gaussian training and SPZ compression. <a href="https://www.tanksandtemples.org/license/">Dataset terms</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/STANDARD_GSPLAT_BASELINE.md">Results and limitations</a> · <a href="../spark-LICENSE.txt">Spark</a> · <a href="../three-LICENSE.txt">Three.js</a></p>
+</dialog>
+<script type="module" src="railway.js"></script>
+</body>
+</html>

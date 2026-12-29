@@ -2,7 +2,7 @@
 
 **Reconstruct a stationary object from four or five photos, then check how well it holds up from another angle.**
 
-[Open the 3D studio](https://hasnatkhan010.github.io/veriview3d/) · [Compare real results](https://hasnatkhan010.github.io/veriview3d/#results) · [Run locally](#run-locally) · [Experiment archive](EXPERIMENT_GUIDE.md)
+[Open the 3D studio](https://hasnatkhan010.github.io/veriview3d/) · [Explore the railway in 3D](https://hasnatkhan010.github.io/veriview3d/railway/) · [Compare real results](https://hasnatkhan010.github.io/veriview3d/#results) · [Run locally](#run-locally) · [Experiment archive](EXPERIMENT_GUIDE.md)
 
 [![VeriView3D studio showing an orange camera and five selectable views](docs/assets/studio.png)](https://hasnatkhan010.github.io/veriview3d/)
 
@@ -34,20 +34,20 @@ Open [the capture app](http://127.0.0.1:8000/). Keep the object still, use the s
 | [Capture](CAPTURE_OBJECT_BOX.md) | Draw a box around the whole object. Retake blurred or clipped views. |
 | [Review masks](MASK_REVIEW.md) | Check narrow gaps, handles and protruding parts before approving the foreground. |
 | [Reconstruct](CAPTURE_JOB_WORKFLOW.md) | Configure the GPU worker separately. Review what will be sent to the provider before starting a cloud job. |
-| [Refine on Colab](FOCAL_TRIAL.md#refine-an-existing-capture) | Keep the original model and compare optional focal correction and depth carving. |
+| [Refine on Colab](BUNDLE_TRIAL.md#run-on-your-own-capture) | Keep the original model and compare feature matching, bundle adjustment and depth optimization. |
 
 ## How accurate is it?
 
-The table compares the original model with the depth-carved version on **eight reserved views per object**. Foreground PSNR measures color agreement inside the object. Silhouette IoU measures outline overlap. Higher is better for both.
+The table compares the original model with the matched, depth-optimized version on **eight reserved views per object**. Foreground PSNR measures color agreement inside the object. Silhouette IoU measures outline overlap. Higher is better for both.
 
 | NAVI object | Input photos | Foreground PSNR | Silhouette IoU |
 | --- | ---: | ---: | ---: |
-| Box with a handle | 4 | 12.47 → **15.28 dB** | 0.843 → **0.884** |
-| Flower paperweight | 5 | 9.82 → **11.65 dB** | 0.736 → **0.820** |
+| Box with a handle | 4 | 12.47 → **15.93 dB** | 0.843 → **0.912** |
+| Flower paperweight | 5 | 9.82 → **12.26 dB** | 0.736 → **0.855** |
 
-Both measures improved on all 16 reserved views. Structural similarity declined in all 16. Thin handles can break, lettering can blur and floating fragments can appear. These tests used two development objects photographed with the same phone. Treat the output as a visual preview. Dimensions and hidden surfaces are unverified.
+Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method improved foreground PSNR in 15 of 16 reserved views and reduced edge error in 14. Some latch geometry still stretches, and the lettering remains soft. These tests used two development objects photographed with the same phone. Treat the output as a visual preview. Dimensions and hidden surfaces are unverified.
 
-[Explore each view](https://hasnatkhan010.github.io/veriview3d/#results) · [Read the method](FOCAL_TRIAL.md) · [Inspect the raw measurements](evidence/focal_trial.json)
+[Explore each view](https://hasnatkhan010.github.io/veriview3d/#results) · [Read the method](BUNDLE_TRIAL.md) · [Inspect the raw measurements](evidence/bundle_trial.json)
 
 ## More examples
 
@@ -60,14 +60,13 @@ These are training views from the earlier approved-mask model. See the [mask rev
 
 </details>
 
-<details>
-<summary>Railway scene · 301 photos</summary>
+### Railway scene · 301 photos
 
-![Trained railway model rendered along a saved path](docs/assets/standard-gsplat/trained-train.gif)
+**[Launch the live railway viewer](https://hasnatkhan010.github.io/veriview3d/railway/)** · 27.8 MB · WebGL 2
 
-This separate [gsplat benchmark](STANDARD_GSPLAT_BASELINE.md) uses 263 training views and 38 reserved RGB views. All-capture camera initialization makes it a different test from the sparse object workflow.
+[![Open the Western Pacific 713 model in the interactive viewer](docs/assets/standard-gsplat/trained-train.gif)](https://hasnatkhan010.github.io/veriview3d/railway/)
 
-</details>
+Drag to orbit, play the camera tour or choose one of eight viewpoints. This separate [gsplat benchmark](STANDARD_GSPLAT_BASELINE.md) used 263 training views and 38 reserved RGB views with camera initialization from the full capture. The visualization is a research result derived from [Tanks and Temples](https://www.tanksandtemples.org/), Knapitsch et al. (2017). [Attribution and terms](THIRD_PARTY.md).
 
 ## Contribute
 
