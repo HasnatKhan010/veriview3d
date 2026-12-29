@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriView3D — Interactive reconstruction studio</title>
+<meta name="description" content="Explore how four or five camera angles capture an object. Compare measured results and inspect local 3D point clouds.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+<a class="brand" href="#studio"><svg viewBox="0 0 40 40" width="37" aria-hidden="true"><path fill="#f45121" d="M1 8 10 3 20 23 30 3 39 8 20 39Z"/><path d="M14 3H26L20 15Z"/></svg>VeriView<span>3D</span></a>
+<nav aria-label="Main"><a href="#studio">Studio</a><a href="#results">Results</a><a href="#setup">Get started</a></nav>
+<a class="github" href="https://github.com/HasnatKhan010/veriview3d">GitHub <svg width="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</header>
+<main>
+<section id="studio">
+<div class="copy">
+<h1>See every <br>angle<span>.</span></h1>
+<p>Turn four or five views into a 3D point cloud. Rotate the camera model to find the surfaces each view missed.</p>
+<div class="actions"><button id="build" class="primary" disabled>Build point cloud</button><button id="open">Open .splat</button></div>
+<input type="file" id="file" accept=".splat" hidden>
+<div role="status" id="notice">Starting the 3D viewer…</div>
+</div>
+<div class="stage">
+<canvas id="model" tabindex="0" aria-label="3D camera. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
+<div class="tools">
+<button id="play" title="Pause rotation" aria-label="Pause rotation"></button>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+<button id="full" title="Expand viewer" aria-label="Expand viewer"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+</div>
+<div class="hint">Drag to orbit &nbsp;·&nbsp; Scroll to zoom</div>
+</div>
+<div class="strip">
+<div><strong>Capture views</strong><div class="toggle" aria-label="Number of views"><button aria-pressed="false" data-count="4">4</button><button aria-pressed="true" data-count="5">5</button></div></div>
+<div id="shots"></div>
+<div class="mode"><button id="solid" aria-pressed="true">Model</button><button id="points" aria-pressed="false">Points</button></div>
+</div>
+</section>
+<section id="results" hidden>
+<div class="intro"><h2>What holds up<br>in rotation<span>?</span></h2><p>Four input photos of a real box. Eight reserved views. Change the metric to compare five reconstructions on the same images.</p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/SPARSE_SURFACE.md">Read the experiment ↗</a></div>
+<div class="chart"><label for="metric">Measurement</label><select id="metric"><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select>
+<label for="frame">View</label><select id="frame"><option value="-1">Average of eight views</option></select><div id="bars" aria-live="polite"></div><p id="finding"></p></div>
+</section>
+<section id="setup" hidden>
+<div class="intro"><h2>Try your<br>own photos<span>.</span></h2><p>Run VeriView3D locally to check photos and edit masks. Reconstruction uses a separate GPU workflow. The browser demo uses synthetic depth.</p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/CAPTURE_JOB_WORKFLOW.md">GPU setup guide ↗</a></div>
+<div class="guide">
+<details open><summary>Install and launch</summary><p>Use Python 3.11 or newer in an active virtual environment.</p><pre id="cmd">git clone https://github.com/HasnatKhan010/veriview3d.git
+cd veriview3d
+python -m pip install -e ".[test,research]"
+python scripts/run_local_app.py</pre><button id="copy">Copy commands</button></details>
+<details><summary>Capture four or five photos</summary><p>Open the local app at 127.0.0.1:8000. Keep one rigid object still in even light. Move around it, keeping shared details in adjacent views. Check every foreground mask before reconstruction.</p></details>
+<details><summary>Inspect your result</summary><p>Open a 32-byte-per-point .splat file in the studio to inspect its centers and colors locally. Use the project viewer for full Gaussian rendering. Look for doubled edges, filled gaps and stretched surfaces as you orbit.</p><a href="#studio">Return to studio ↗</a></details>
+</div></section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
+

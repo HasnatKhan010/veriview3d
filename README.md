@@ -1,5 +1,7 @@
 # VeriView3D
 
+[Open the interactive 3D studio](https://hasnatkhan010.github.io/veriview3d/) · [Compare reconstruction results](https://hasnatkhan010.github.io/veriview3d/#results)
+
 VeriView3D is an open-source toolkit for reconstructing a stationary object from four or five photos. Check your shots, mark the object, correct foreground masks and inspect the resulting 3D preview in a browser.
 
 **Experimental status.** The capture and viewing workflow works. Sparse reconstructions still lose fine detail and can stretch or warp when rotated. The railway example below uses 301 photos. [See the four- and five-photo results](./PRODUCT_COMPLETION.md).
