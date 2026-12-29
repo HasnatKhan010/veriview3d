@@ -1,3 +1,4 @@
+import {preview} from './preview.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {SparkRenderer,SplatMesh,SplatFileType} from '@sparkjsdev/spark'
@@ -12,22 +13,45 @@ document.onfullscreenchange=()=>{
   const title=document.fullscreenElement?'Exit full screen':'Full screen'
   $('full').setAttribute('aria-label',title);$('full').title=title
 }
+const lite=new URLSearchParams(location.search).get('lite')==='1'
+let failed=false
+function mode(usePreview){
+  const url=new URL(location.href)
+  url.searchParams.set('lite',usePreview?'1':'0')
+  location.replace(url)
+}
 function fail(error){
+  if(failed)return
+  failed=true
+  if(!lite){
+    console.warn('Trying software preview',error)
+    mode(true)
+    return
+  }
   console.error(error)
   $('loading').hidden=false
-  $('message').textContent='Unable to display the scene. Check WebGL 2 and your connection, then reload.'
+  $('message').textContent='The 3D preview could not load. '+(error?.message||'Check your connection and retry.')
+  const retry=document.createElement('button')
+  retry.textContent='Retry full scene';retry.onclick=()=>mode(false)
+  $('loading').append(retry)
   document.querySelector('progress').hidden=true
   $('fallback').hidden=false
 }
 canvas.addEventListener('webglcontextlost',fail)
 window.addEventListener('unhandledrejection',event=>fail(event.reason))
+window.addEventListener('error',event=>{if(event.error)fail(event.error)})
 async function start(){
-  const response=await fetch('./tour.json')
-  if(!response.ok)throw Error('Missing scene tour')
-  const tour=await response.json()
-  const renderer=new T.WebGLRenderer({canvas,antialias:false})
+  const tour=JSON.parse($('tour').textContent)
+  const toggle=document.createElement('button')
+  toggle.textContent=lite?'Full 3D':'Lite'
+  toggle.onclick=()=>mode(!lite)
+  $('about').before(toggle)
+  if(lite)$('message').textContent='Loading a lighter 3D point preview…'
+  const software=lite?await preview(canvas,'./preview.bin'):null
+  const renderer=lite?null:new T.WebGLRenderer({canvas,antialias:false})
+  if(renderer)renderer.debug.onShaderError=()=>fail(Error('Shader compilation failed'))
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(tour.fov,1,.01,1000)
-  renderer.setClearColor(0x15191d)
+  renderer?.setClearColor(0x15191d)
   const keys=tour.frames.map(({matrix,distance})=>{
     const m=new T.Matrix4().fromArray(matrix)
     return {pos:new T.Vector3().setFromMatrixPosition(m),q:new T.Quaternion().setFromRotationMatrix(m).normalize(),distance}
@@ -68,21 +92,26 @@ async function start(){
     camera.aspect=innerWidth/innerHeight
     camera.fov=Math.min(80,tour.fov*Math.max(tour.padding,(tour.widthFactor??1.74)/camera.aspect))
     camera.updateProjectionMatrix()
+    if(lite)return software.resize()
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(2350000/(innerWidth*innerHeight))))
     renderer.setSize(innerWidth,innerHeight,false)
   }
   resize();addEventListener('resize',resize);jump(0)
-  scene.add(new SparkRenderer({renderer,sortRadial:false,enableLod:false,focalAdjustment:1}))
-  const model=new SplatMesh({url:tour.asset,fileType:SplatFileType.SPZ,extSplats:true,enableLod:false,
-    onProgress:e=>{
-      const pct=Math.min(1,e.loaded/(e.total||tour.bytes))
-      document.querySelector('progress').value=pct
-      $('message').textContent=pct>=1?'Preparing the 3D scene…':'Loading the 3D scene · '+Math.round(100*pct)+'%'
-    }})
-  scene.add(model);await model.initialized
-  if(model.numSplats!==tour.points)throw Error('Unexpected model point count')
-  model.maxSh=tour.degree;model.updateGenerator()
-  $('count').textContent=model.numSplats.toLocaleString('en-US')+` Gaussians · ${tour.photos}-photo capture`
+  if(lite){
+    $('count').textContent='Lite · 3D point preview'
+  }else{
+    scene.add(new SparkRenderer({renderer,sortRadial:false,enableLod:false,focalAdjustment:1}))
+    const model=new SplatMesh({url:tour.asset,fileType:SplatFileType.SPZ,extSplats:true,enableLod:false,
+      onProgress:e=>{
+        const pct=Math.min(1,e.loaded/(e.total||tour.bytes))
+        document.querySelector('progress').value=pct
+        $('message').textContent=pct>=1?'Preparing the 3D scene…':'Loading the 3D scene · '+Math.round(100*pct)+'%'
+      }})
+    scene.add(model);await model.initialized
+    if(model.numSplats!==tour.points)throw Error('Unexpected model point count')
+    model.maxSh=tour.degree;model.updateGenerator()
+    $('count').textContent=model.numSplats.toLocaleString('en-US')+` Gaussians · ${tour.photos}-photo capture`
+  }
   $('play').onclick=()=>{
     if(playing)return pause()
     if(position>=9)view(0)
@@ -104,19 +133,24 @@ async function start(){
     camera.position.copy(controls.target).add(offset);controls.update()
   }
   let ready=false, last=performance.now()
-  renderer.setAnimationLoop(now=>{
+  function animate(now){
+    if(failed)return
     const dt=Math.min(.1,(now-last)/1000);last=now
     if(playing&&!dialog.open){
       view(Math.min(9,position+dt*.42))
       $('pose').value='path'
       if(position>=9)jump(9)
     }else if(!playing)controls.update()
-    renderer.render(scene,camera)
+    if(lite)software.draw(camera)
+    else renderer.render(scene,camera)
     if(!ready){
       ready=true
       $('loading').hidden=true
       document.querySelector('footer').hidden=false
     }
-  })
+    if(lite)requestAnimationFrame(animate)
+  }
+  if(lite)requestAnimationFrame(animate)
+  else renderer.setAnimationLoop(animate)
 }
 start().catch(fail)
