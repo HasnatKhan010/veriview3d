@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {mkdirSync,copyFileSync} from 'node:fs'
 mkdirSync('dist',{recursive:true})
@@ -10,9 +11,23 @@ await build({entryPoints:['studio.js'],bundle:true,minify:true,outfile:'dist/app
 
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-const hash=createHash('sha256').update(readFileSync('railway/railway.spz')).digest('hex')
-if(hash!=='aae13c370cab703b50ad643b296ee6331a5ffcaab567de3defc091a89e18d301')throw Error('Unexpected railway model')
-mkdirSync('dist/railway',{recursive:true})
-for(const file of ['index.html','railway.css','railway.spz','provenance.json'])copyFileSync('railway/'+file,'dist/railway/'+file)
+for(const name of ['railway','bonsai']){
+  const tour=JSON.parse(readFileSync(name+'/tour.json','utf8'))
+  const provenance=JSON.parse(readFileSync(name+'/provenance.json','utf8'))
+  const model=readFileSync(name+'/'+name+'.spz')
+  const hash=createHash('sha256').update(model).digest('hex')
+  if(hash!==provenance.asset_sha256||model.length!==tour.bytes||tour.asset!=='./'+name+'.spz')
+    throw Error('Unexpected model for '+name)
+  const header=gunzipSync(model).subarray(0,16)
+  if(header.toString('ascii',0,4)!=='NGSP'||header.readUInt32LE(4)!==3||
+     header.readUInt32LE(8)!==tour.points||header[12]!==tour.degree)
+    throw Error('Unsupported SPZ format or scene metadata for '+name)
+  if(tour.frames.length!==14||tour.frames.some(frame=>frame.matrix.length!==16||!(frame.distance>0)))
+    throw Error('Invalid camera path for '+name)
+  mkdirSync('dist/'+name,{recursive:true})
+  for(const file of ['index.html',name+'.spz','provenance.json','tour.json'])
+    copyFileSync(name+'/'+file,'dist/'+name+'/'+file)
+}
+copyFileSync('railway/railway.css','dist/railway/railway.css')
 copyFileSync('node_modules/@sparkjsdev/spark/LICENSE','dist/spark-LICENSE.txt')
 await build({entryPoints:['railway/viewer.js'],bundle:true,minify:true,outfile:'dist/railway/railway.js',format:'esm'})

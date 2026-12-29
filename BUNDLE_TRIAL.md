@@ -2,6 +2,8 @@
 
 The recommended experimental output is **optimized.splat**. It combines camera refinement with edge-aware depth optimization. The separate detail pass made edges less accurate on average, so the single-capture runner skips it. Keep the control for comparison.
 
+The single-capture runner also exports [compact.splat](DETAIL_TRIAL.md) for a smaller, slightly softer alternative.
+
 ## What changed
 
 1. Run [LoFTR](https://github.com/zju3dv/LoFTR) through [Kornia](https://github.com/kornia/kornia) on all image pairs, using 448-pixel object crops and four relative rotations. Map matches back to the 512-pixel capture coordinates. Check the outdoor model's SHA-256 before loading weights.
@@ -40,7 +42,7 @@ Use a fresh Colab GPU session with CUDA PyTorch, NumPy, SciPy, Pillow, scikit-im
 
 ```powershell
 python scripts/prepare_refinement.py path/to/output results/refine.npz --equivalent-mm 24
-colab new -s vv-match --gpu T4
+colab start -s vv-match --gpu T4
 "import subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'kornia==0.8.2'])" | Set-Content results/install_matcher.py
 colab exec -s vv-match -f results/install_matcher.py --timeout 180
 foreach ($file in 'surface_trial.py','focal_trial.py','match_views.py','bundle_trial.py') {
@@ -52,6 +54,7 @@ colab exec -s vv-match -f experiments/refine_matched.py --timeout 240
 colab download -s vv-match /content/matched_capture/summary.json results/summary.json
 colab download -s vv-match /content/matched_capture/control.splat results/control.splat
 colab download -s vv-match /content/matched_capture/optimized.splat results/optimized.splat
+colab download -s vv-match /content/matched_capture/compact.splat results/compact.splat
 colab stop -s vv-match
 ```
 
@@ -71,6 +74,7 @@ colab upload -s vv-match results/bundle/bundle.npz /content/bundle.npz
 colab exec -s vv-match -f experiments/bundle_trial.py --timeout 240
 colab download -s vv-match /content/matched.zip results/bundle/matched.zip
 python -m zipfile -e results/bundle/matched.zip results/bundle
+
 colab stop -s vv-match
 python scripts/score_bundle_trial.py
 ```
