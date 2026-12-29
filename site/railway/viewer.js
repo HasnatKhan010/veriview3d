@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {SparkRenderer,SplatMesh,SplatFileType} from '@sparkjsdev/spark'
-import tour from './tour.json'
+
 
 const $=id=>document.getElementById(id),canvas=$('scene'),dialog=document.querySelector('dialog')
 $('about').onclick=()=>dialog.showModal()
@@ -22,6 +22,9 @@ function fail(error){
 canvas.addEventListener('webglcontextlost',fail)
 window.addEventListener('unhandledrejection',event=>fail(event.reason))
 async function start(){
+  const response=await fetch('./tour.json')
+  if(!response.ok)throw Error('Missing scene tour')
+  const tour=await response.json()
   const renderer=new T.WebGLRenderer({canvas,antialias:false})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(tour.fov,1,.01,1000)
   renderer.setClearColor(0x15191d)
@@ -43,8 +46,10 @@ async function start(){
   }
   function attach(){
     controls?.dispose()
+    // OrbitControls looks at the origin on construction. Preserve the calibrated direction first.
+    const forward=camera.getWorldDirection(new T.Vector3())
     controls=new OrbitControls(camera,canvas)
-    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()),keys[Math.round(position)].distance)
+    controls.target.copy(camera.position).addScaledVector(forward,keys[Math.round(position)].distance)
     controls.rotateSpeed=.38;controls.panSpeed=.55;controls.zoomSpeed=.65
     controls.minDistance=.14;controls.maxDistance=4
     controls.enableDamping=true;controls.dampingFactor=.14
@@ -61,23 +66,23 @@ async function start(){
   }
   function resize(){
     camera.aspect=innerWidth/innerHeight
-    camera.fov=Math.min(80,tour.fov*Math.max(1.12,1.74/camera.aspect))
+    camera.fov=Math.min(80,tour.fov*Math.max(tour.padding,(tour.widthFactor??1.74)/camera.aspect))
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(2350000/(innerWidth*innerHeight))))
     renderer.setSize(innerWidth,innerHeight,false)
   }
   resize();addEventListener('resize',resize);jump(0)
   scene.add(new SparkRenderer({renderer,sortRadial:false,enableLod:false,focalAdjustment:1}))
-  const model=new SplatMesh({url:'./railway.spz',fileType:SplatFileType.SPZ,extSplats:true,enableLod:false,
+  const model=new SplatMesh({url:tour.asset,fileType:SplatFileType.SPZ,extSplats:true,enableLod:false,
     onProgress:e=>{
-      const pct=Math.min(1,e.loaded/(e.total||27831376))
+      const pct=Math.min(1,e.loaded/(e.total||tour.bytes))
       document.querySelector('progress').value=pct
       $('message').textContent=pct>=1?'Preparing the 3D scene…':'Loading the 3D scene · '+Math.round(100*pct)+'%'
     }})
   scene.add(model);await model.initialized
-  if(model.numSplats!==1099537)throw Error('Unexpected model point count')
-  model.maxSh=3;model.updateGenerator()
-  $('count').textContent=model.numSplats.toLocaleString('en-US')+' Gaussians · 301-photo capture'
+  if(model.numSplats!==tour.points)throw Error('Unexpected model point count')
+  model.maxSh=tour.degree;model.updateGenerator()
+  $('count').textContent=model.numSplats.toLocaleString('en-US')+` Gaussians · ${tour.photos}-photo capture`
   $('play').onclick=()=>{
     if(playing)return pause()
     if(position>=9)view(0)

@@ -49,6 +49,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Explore each view](https://hasnatkhan010.github.io/veriview3d/#results) · [Read the method](BUNDLE_TRIAL.md) · [Inspect the raw measurements](evidence/bundle_trial.json)
 
+[Why do the latch and lettering still blur?](DETAIL_TRIAL.md) We tested 13 configurations. The optional compact output uses about 40% fewer points and reduced average edge error on both objects, with softer contrast. The sharper-looking filters also amplified misplaced detail.
+
 ## More examples
 
 <details>
@@ -59,6 +61,14 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 These are training views from the earlier approved-mask model. See the [mask review](MASK_REVIEW.md) and [resolution comparison](TRAINING_RESOLUTION.md).
 
 </details>
+
+### Bonsai study · 292 photos
+
+[![Pink tabletop bonsai reconstructed from the Mip-NeRF 360 capture](docs/assets/bonsai.png)](https://hasnatkhan010.github.io/veriview3d/bonsai/)
+
+**[Open the Bonsai orbit](https://hasnatkhan010.github.io/veriview3d/bonsai/)** · 8.1 MB · WebGL 2
+
+This project's [gsplat training loop](BONSAI.md) fitted 255 images and reserved 37 for comparison. The model reached 29.94 dB mean RGB PSNR before compression. Both many-photo examples use supplied camera calibration and points from the full capture. They demonstrate a separate workflow from the four- and five-photo experiments.
 
 ### Railway scene · 301 photos
 

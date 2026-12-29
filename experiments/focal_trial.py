@@ -22,7 +22,7 @@ def render(records, case, variant, archive):
         archive.write(filename, f'{case}/{variant}/{filename}')
 
 
-def depth_surface(data, views, ks, depths, margin, cleanup=False):
+def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224):
     """Carve predicted free space, leaving a safety margin in normalized scene units."""
     from scipy.ndimage import distance_transform_edt
     from torch.nn.functional import grid_sample
@@ -31,7 +31,7 @@ def depth_surface(data, views, ks, depths, margin, cleanup=False):
     fields = gpu(np.stack([distance_transform_edt(m) - distance_transform_edt(~m)
                            for m in data['masks']]))
     lo, hi = data['bounds']
-    step = (hi - lo).max() / 224
+    step = (hi - lo).max() / resolution
     axes = [torch.arange(a, b, float(step), device='cuda', dtype=torch.float32) for a, b in zip(lo, hi)]
     slabs = []
     for x in axes[0].split(12):

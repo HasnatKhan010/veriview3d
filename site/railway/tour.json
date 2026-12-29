@@ -295,5 +295,11 @@
       ],
       "distance": 1.5061356957952272
     }
-  ]
+  ],
+  "asset": "./railway.spz",
+  "points": 1099537,
+  "degree": 3,
+  "bytes": 27831376,
+  "photos": 301,
+  "padding": 1.12
 }

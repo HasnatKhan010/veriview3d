@@ -80,8 +80,9 @@ def reconstruct(data, raw, adjusted, anchors, methods):
             detail_fit(records, maps, images, masks)
         else:
             views = gpu(data['views'] if variant == 'control' else adjusted)
-            z = depth if variant == 'optimized' else gpu(raw)
-            records = depth_surface(data, views, k, z, margin=.025)
+            z = depth if variant in ('optimized', 'compact') else gpu(raw)
+            records = depth_surface(data, views, k, z, margin=.025,
+                                    resolution=176 if variant == 'compact' else 224)
             maps = [weights(records, v, intrinsic) for v, intrinsic in zip(views, k)]
             support = fit(records, maps, images, masks, smooth=True)
         yield variant, records, support

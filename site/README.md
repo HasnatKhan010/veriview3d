@@ -7,3 +7,5 @@ The studio renders an original procedural camera. Each virtual view supplies a c
 The file picker decodes positions, opacity and color from 32-byte splat records in browser memory. It does not upload files or reproduce anisotropic splat rendering.
 
 The separate /railway/ route uses Spark with Three.js to render the 27.8 MB SPZ derivative. The build verifies the model SHA-256. The studio entry bundle does not import Spark or request the train. Camera presets are normalized display transforms from the fitted scene. Source images and training checkpoints are excluded. See [attribution and limitations](../THIRD_PARTY.md#railway-viewer-and-feature-matching).
+
+The /bonsai/ route shares the WebGL renderer but fetches its own tour and 8.1 MB SPZ v3 file. Both routes require WebGL 2. Run the build and serve dist over HTTP. [Training and conversion](../BONSAI.md) · [Credits](../THIRD_PARTY.md#bonsai-study).

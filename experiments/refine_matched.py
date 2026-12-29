@@ -17,7 +17,7 @@ def refine(package, destination):
         cameras, anchors, info = adjust(views, ks, pairs)
         print(info, flush=True)
         destination.mkdir(exist_ok=False)
-        for method, records, support in reconstruct(data, raw, cameras, anchors, ['control','optimized']):
+        for method, records, support in reconstruct(data, raw, cameras, anchors, ['control','optimized','compact']):
             records.tofile(destination / (method+'.splat'))
             info[method] = dict(points=len(records), support=support)
         (destination/'summary.json').write_text(json.dumps(info, indent=2))

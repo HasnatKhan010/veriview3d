@@ -112,7 +112,7 @@ def accumulate(index, values, length):
     return values.new_zeros(length, values.shape[1]).index_add_(0, index, values)
 
 
-def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False):
+def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False, smoothing=1.):
     # Only visible contributions receive gradients. Freeze geometry and opacity.
     offset = SIZE ** 2
     p, i, w = [torch.cat(col) for col in zip(*[(p + n * offset, i, w) for n, (p, i, w) in enumerate(maps)])]
@@ -144,7 +144,7 @@ def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False)
         if smooth:
             laplacian = colors - colors[neighbors].mean(1)
             colors = (colors - .55 * confidence * grad / mass.clamp_min(.01)
-                      - (.64 - .47 * confidence) * laplacian).clamp(0, 1)
+                      - smoothing * (.64 - .47 * confidence) * laplacian).clamp(0, 1)
             continue
         colors = (colors - .95 * (grad / mass.clamp_min(.01) + (.035 if prior else .01) * (colors - initial))).clamp(0, 1)
     records['rgba'][:, :3] = (colors * 255).round().byte().cpu().numpy()
