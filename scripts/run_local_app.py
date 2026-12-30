@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import argparse
 import json
 import os
 import subprocess
@@ -177,8 +178,12 @@ for frame_id in THIRD_HELDOUT_IDS:
     )
 
 
-def navi_third_demo_url(branch: str, host: str) -> str:
-    if branch not in THIRD_BRANCHES or host not in {"127.0.0.1:8000", "localhost:8000"}:
+def local_hosts(port: int) -> set[str]:
+    return {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+
+def navi_third_demo_url(branch: str, host: str, *, port: int = 8000) -> str:
+    if branch not in THIRD_BRANCHES or host not in local_hosts(port):
         raise ValueError("Unexpected third-object demo or host")
     manifest = json.loads((ROOT / "data/navi_third_appearance_upload/manifest.json").read_text(encoding="utf-8"))
     matrix = [list(row) for row in manifest["branches"]["annotated_shared_init"]["views"][0]]
@@ -190,8 +195,8 @@ def navi_third_demo_url(branch: str, host: str) -> str:
     return f"/viewer/splat/?url={asset}#{view}"
 
 
-def photo_only_demo_url(host: str, asset_name: str = 'photo-only-box') -> str:
-    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+def photo_only_demo_url(host: str, asset_name: str = 'photo-only-box', *, port: int = 8000) -> str:
+    if host not in local_hosts(port):
         raise ValueError("Unexpected local host")
     if asset_name not in {'photo-only-box', 'paperweight-five', *(f'photo-only-depth-{branch}' for branch in DEPTH_BRANCHES)}:
         raise ValueError('Unexpected photo-only asset')
@@ -209,8 +214,8 @@ def photo_only_demo_url(host: str, asset_name: str = 'photo-only-box') -> str:
     return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
 
-def navi_surface_demo_url(branch: str, host: str) -> str:
-    if branch not in SURFACE_BRANCHES or host not in {"127.0.0.1:8000", "localhost:8000"}:
+def navi_surface_demo_url(branch: str, host: str, *, port: int = 8000) -> str:
+    if branch not in SURFACE_BRANCHES or host not in local_hosts(port):
         raise ValueError("Unexpected surface variant or local host")
     manifest = json.loads((ROOT / "data/navi_third_surface_upload/manifest.json").read_text(encoding="utf-8"))
     matrix = [list(row) for row in manifest["branches"][branch]["views"][0]]
@@ -222,11 +227,11 @@ def navi_surface_demo_url(branch: str, host: str) -> str:
     return f"/viewer/splat/?url={asset}&orbitDistance={abs(matrix[2][3]):.8f}#{view}"
 
 
-def navi_splat_demo_url(asset: str, host: str) -> str:
+def navi_splat_demo_url(asset: str, host: str, *, port: int = 8000) -> str:
     """Use one reserved annotated view only to set the private demo camera."""
     if asset not in {"oracle", "estimated", "densified"}:
         raise ValueError("Unknown local demo asset")
-    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+    if host not in local_hosts(port):
         raise ValueError("Unexpected local host")
     path = ROOT / "data" / "navi_rhino" / "processed_v1" / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -248,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
         return
 
     def _allowed_origin(self) -> bool:
-        allowed = {"127.0.0.1:8000", "localhost:8000"}
+        allowed = local_hosts(self.server.server_port)
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")
         if host not in allowed or (origin and origin not in {f"http://{item}" for item in allowed}):
@@ -325,7 +330,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files['/viewer/splat/main.js'][0].is_file():
                 return self._json(404, {'error': 'Pinned viewer unavailable'})
             try:
-                location = photo_only_demo_url(self.headers['Host'], f'photo-only-depth-{branch}')
+                location = photo_only_demo_url(self.headers['Host'], f'photo-only-depth-{branch}', port=self.server.server_port)
             except (FileNotFoundError, ValueError, KeyError):
                 return self._json(404, {'error': 'Depth preview metadata unavailable or invalid'})
             self.send_response(302)
@@ -341,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files["/viewer/splat/main.js"][0].is_file():
                 return self._json(404, {"error": "Pinned viewer unavailable"})
             try:
-                location = navi_surface_demo_url(branch, self.headers["Host"])
+                location = navi_surface_demo_url(branch, self.headers["Host"], port=self.server.server_port)
             except (FileNotFoundError, ValueError, KeyError):
                 return self._json(404, {"error": "Surface metadata unavailable or invalid"})
             self.send_response(302)
@@ -354,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files["/assets/paperweight-five.splat"][0].is_file() or not static_files["/viewer/splat/main.js"][0].is_file():
                 return self._json(404, {"error": "Photo-only asset or local viewer unavailable"})
             try:
-                location = photo_only_demo_url(self.headers["Host"], "paperweight-five")
+                location = photo_only_demo_url(self.headers["Host"], "paperweight-five", port=self.server.server_port)
             except (FileNotFoundError, ValueError, KeyError):
                 return self._json(404, {"error": "Photo-only reconstruction report unavailable or incomplete"})
             self.send_response(302)
@@ -367,7 +372,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files["/assets/photo-only-box.splat"][0].is_file() or not static_files["/viewer/splat/main.js"][0].is_file():
                 return self._json(404, {"error": "Photo-only asset or local viewer unavailable"})
             try:
-                location = photo_only_demo_url(self.headers["Host"])
+                location = photo_only_demo_url(self.headers["Host"], port=self.server.server_port)
             except (FileNotFoundError, ValueError, KeyError):
                 return self._json(404, {"error": "Photo-only reconstruction report unavailable or incomplete"})
             self.send_response(302)
@@ -385,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files["/viewer/splat/main.js"][0].is_file():
                 return self._json(404, {"error": "Run scripts/fetch_splat_viewer.py first"})
             try:
-                location = navi_third_demo_url(branch, self.headers["Host"])
+                location = navi_third_demo_url(branch, self.headers["Host"], port=self.server.server_port)
             except FileNotFoundError:
                 return self._json(404, {"error": "Third-object benchmark metadata not available"})
             self.send_response(302)
@@ -412,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
             if not static_files["/viewer/splat/main.js"][0].is_file():
                 return self._json(404, {"error": "Run scripts/fetch_splat_viewer.py first"})
             try:
-                location = navi_splat_demo_url(asset, self.headers["Host"])
+                location = navi_splat_demo_url(asset, self.headers["Host"], port=self.server.server_port)
             except (FileNotFoundError, StopIteration):
                 return self._json(404, {"error": "NAVI benchmark metadata not available"})
             self.send_response(302)
@@ -467,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not static_files['/viewer/splat/main.js'][0].is_file():
                         raise FileNotFoundError('Pinned Gaussian viewer is not available')
                     host = self.headers["Host"]
-                    if host not in {"127.0.0.1:8000", "localhost:8000"}:
+                    if host not in local_hosts(self.server.server_port):
                         raise ValueError("Unexpected host")
                     report = json.loads((directory / "output/capture_reconstruction_report.json").read_text(encoding="utf-8"))
                     matrix = [list(row) for row in report["cameras"]["normalized_world_to_camera"][0]]
@@ -668,10 +673,15 @@ class LocalServer(ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
-    server = LocalServer(("127.0.0.1", 8000), Handler)
-    print("Open http://127.0.0.1:8000/ for private local capture")
-    print("Open http://127.0.0.1:8000/viewer/ for point-cloud viewing")
-    print("Open http://127.0.0.1:8000/demo/rhino-oracle for the local Gaussian demo")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8000, help="Local TCP port (default 8000)")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("Choose a port between 1 and 65535")
+    server = LocalServer(("127.0.0.1", args.port), Handler)
+    print(f"Open http://127.0.0.1:{args.port}/ for private local capture")
+    print(f"Open http://127.0.0.1:{args.port}/viewer/ for point-cloud viewing")
+    print(f"Open http://127.0.0.1:{args.port}/demo/rhino-oracle for the local Gaussian demo")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -27,6 +27,8 @@ python -m pip install -e ".[test,research]"
 python scripts/run_local_app.py
 ```
 
+If port 8000 is busy, run `python scripts/run_local_app.py --port 8011` and use [the alternate address](http://127.0.0.1:8011/).
+
 Open [the capture app](http://127.0.0.1:8000/). Keep the object still, use the same lens and zoom, and move around it in even light. Keep enough detail in common between adjacent photos to recognize the same features.
 
 | Step | What to check |
