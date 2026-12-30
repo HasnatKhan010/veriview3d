@@ -8,13 +8,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import cv2
 import numpy as np
 import torch
+from da3_surface import reconstruct
 from focal_trial import render
-from joint_fit import PRESETS, refine_capture
+from joint_fit import LOCKED, PRESETS, refine_capture
 from surface_trial import FORMAT
 from texture_fit import EDGE_SIGMA, refine_texture
 
 
-def run_case(raw, views, inputs, settings):
+def run_case(raw, views, inputs, settings, geometry=None, cache=None):
     model, metrics, texture = raw.copy(), {}, "guided"
     if settings is not None:
         options = settings.copy()
@@ -22,7 +23,39 @@ def run_case(raw, views, inputs, settings):
             if options.pop("edge_sigma") != EDGE_SIGMA:
                 raise ValueError("Unsupported edge scale")
             texture = "edge"
-        model, views, _, metrics = refine_capture(raw, inputs, views, options)
+        trim = options.pop("trim", None)
+        rebuild = options.pop("rebuild", None)
+        initial_gap = options.pop("initial_gap", None)
+        if initial_gap is not None:
+            raw, _ = reconstruct(
+                inputs, {**geometry, "views": views}, tolerance=12.0,
+                gap_radius=24, gap_padding=initial_gap,
+            )
+        # Reuse the same fit within a capture so texture and carving changes
+        # cannot be confounded with differences in the camera optimizer.
+        key = (initial_gap, *sorted(options.items()))
+        if cache is None:
+            cache = {}
+        if key not in cache:
+            cache[key] = refine_capture(raw, inputs, views, options)
+        model, views, _, diagnostics = cache[key]
+        metrics = diagnostics.copy()
+        if initial_gap is not None:
+            metrics["points"] = len(raw)
+            metrics["max_depth_rig_difference"] = float(geometry["delta"])
+        if rebuild is not None:
+            model, support = reconstruct(
+                inputs, {**geometry, "views": views}, **{"tolerance": 12.0, **rebuild}
+            )
+            metrics["max_depth_rig_difference"] = float(geometry["delta"])
+            metrics["support"] = support
+            metrics["points"] = len(model)
+        if trim is not None:
+            from mask_gaps import trim_gaps
+
+            model = trim_gaps(model, inputs, views, **trim)
+            metrics["points"] = len(model)
+            metrics["removed"] = len(raw) - len(model)
     model, _ = refine_texture(model, inputs, views, texture)
     metrics["views"] = views.tolist()
     return model, metrics
@@ -30,7 +63,36 @@ def run_case(raw, views, inputs, settings):
 
 MODERATE = {**PRESETS["staged"], "rotation_limit": 0.020}
 
+SPLIT = PRESETS["split"]
+
 TRIALS = {
+    "initial_gaps": {
+        "early_two": {**SPLIT, "edge_sigma": EDGE_SIGMA, "initial_gap": 2},
+        "early_four": {**SPLIT, "edge_sigma": EDGE_SIGMA, "initial_gap": 4},
+    },
+    "clearance": {
+        "tight_hull": {**SPLIT, "rebuild": {"tolerance": 0.0}, "edge_sigma": EDGE_SIGMA},
+        "narrow_band": {**SPLIT, "rebuild": {"tolerance": 3.0, "gap_radius": 32,
+                                               "gap_padding": 1}, "edge_sigma": EDGE_SIGMA},
+        "wide_band": {**SPLIT, "rebuild": {"tolerance": 6.0, "gap_radius": 32,
+                                             "gap_padding": 1}, "edge_sigma": EDGE_SIGMA},
+    },
+    "trim": {
+        "split_edge": {**SPLIT, "edge_sigma": EDGE_SIGMA},
+        "gap_edge": {**SPLIT, "edge_sigma": EDGE_SIGMA, "trim": {"padding": 1}},
+        "guard_edge": {**SPLIT, "edge_sigma": EDGE_SIGMA,
+                       "trim": {"radius": 32, "padding": 1, "outside": 6}},
+    },
+    "carving": {
+        "recast": {**SPLIT, "rebuild": {}},
+        "pockets": {**SPLIT, "rebuild": {"gap_radius": 24, "gap_padding": 2}},
+        "strict_pockets": {**SPLIT, "rebuild": {"gap_radius": 32, "gap_padding": 0}},
+    },
+    "centers": {
+        "split_small": {**LOCKED, "orbit": 0.012},
+        "split_medium": SPLIT,
+        "split_large": {**LOCKED, "orbit": 0.035},
+    },
     "stability": {
         "original_guided": None,
         "original_staged": PRESETS["staged"],
@@ -92,9 +154,13 @@ def benchmark(label="joint"):
             raw = np.fromfile(case + ".splat", dtype=FORMAT)
             views = np.asarray(json.loads(Path(case + ".json").read_text())["views"])
             info[case] = {}
+            geometry, cache = None, {}
+            if any(v and ("rebuild" in v or "initial_gap" in v) for v in variants.values()):
+                with np.load(case + "_carving.npz") as prediction:
+                    geometry = dict(prediction)
             with np.load(case + ".npz") as inputs:
                 for name, settings in variants.items():
-                    result, stats = run_case(raw, views, inputs, settings)
+                    result, stats = run_case(raw, views, inputs, settings, geometry, cache)
                     info[case][name] = stats
                     result.tofile(f"{case}_{name}.splat")
                     print(case, name, stats.get("trace"), stats.get("mean_motion"), flush=True)

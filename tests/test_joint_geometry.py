@@ -115,3 +115,22 @@ def test_color_affinity_preserves_edges_only_with_support():
     assert torch.all(fallback == 0.5)
     with pytest.raises(ValueError):
         edge_affinity(colors, neighbors, torch.ones(3, 1), 0.0)
+
+
+def test_orientation_pass_locks_the_recovered_camera_centers():
+    rig = torch.tensor(setup_scene()[1])
+    parameters = torch.arange(24, dtype=torch.float32).reshape(4, 6)
+    moved, _, _ = transformed_views(rig, parameters, rotation_limit=0.020)
+    fixed, angles, shift = transformed_views(
+        moved, -parameters, rotation_limit=0.025, pivot=1.0, translation_limit=0.0
+    )
+
+    def centers(views):
+        return -(views[:, :, :3].transpose(1, 2) @ views[:, :, 3:])
+
+    assert torch.allclose(centers(moved), centers(fixed), atol=1e-6)
+    assert not torch.allclose(centers(rig), centers(moved))
+    assert angles.norm() > 0
+    assert torch.count_nonzero(shift) == 0
+    with pytest.raises(ValueError, match="translation limit"):
+        optimize(*setup_scene(), translation_limit=-0.001, device="cpu")

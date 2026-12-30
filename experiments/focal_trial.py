@@ -22,14 +22,18 @@ def render(records, case, variant, archive):
         archive.write(filename, f'{case}/{variant}/{filename}')
 
 
-def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224, tolerance=0.):
+def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224, tolerance=0.,
+                  gap_radius=0, gap_padding=2):
     """Carve predicted free space, leaving a safety margin in normalized scene units."""
     from scipy.ndimage import distance_transform_edt
     from torch.nn.functional import grid_sample
     from surface_trial import discs_from_field, project
+    from mask_gaps import gap_clearance
 
     fields = gpu(np.stack([distance_transform_edt(m) - distance_transform_edt(~m)
                            for m in data['masks']]))
+    if gap_radius:
+        gaps = gpu(np.stack([gap_clearance(m, gap_radius, gap_padding) for m in data["masks"]]))
     lo, hi = data['bounds']
     step = (hi - lo).max() / resolution
     axes = [torch.arange(a, b, float(step), device='cuda', dtype=torch.float32) for a, b in zip(lo, hi)]
@@ -40,10 +44,15 @@ def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224
         if tolerance:
             second = score.clone()
             near = -score
-        for field, view, k, depth in zip(fields, views, ks, depths):
+        if gap_radius:
+            clearance_limit = score.clone()
+        for index, (field, view, k, depth) in enumerate(zip(fields, views, ks, depths)):
             uv, z = project(grid.reshape(-1, 3), view, k)
             coords = (uv * (2 / 511) - 1)[None, None]
             silhouette = grid_sample(field[None, None], coords, align_corners=True).flatten()
+            if gap_radius:
+                free = grid_sample(gaps[index][None, None], coords, align_corners=True).flatten()
+                clearance_limit = torch.minimum(clearance_limit, free)
             observed = grid_sample(depth[None, None], coords, mode='nearest', align_corners=True).flatten()
             clearance = (z - observed + margin) * k[0, 0] / z.clamp_min(.001)
             candidate = torch.where(observed > 0, torch.minimum(silhouette, clearance), silhouette)
@@ -60,6 +69,9 @@ def depth_surface(data, views, ks, depths, margin, cleanup=False, resolution=224
         if tolerance:
             recovery = torch.minimum(torch.minimum(second, near), score + tolerance)
             score = torch.maximum(score, recovery)
+        if gap_radius:
+            # The one-view recovery band must not fill the core of a visible gap.
+            score = torch.minimum(score, clearance_limit)
         slabs.append(score.reshape(grid.shape[:-1]))
     field = torch.cat(slabs).cpu().numpy()
     if cleanup:
