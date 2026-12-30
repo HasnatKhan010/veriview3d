@@ -11,6 +11,7 @@ import pytest
     "trials, expected",
     [
         (("joint", "bounded", "staged"), 11),
+        (("centers", "carving", "trim", "clearance", "initial_gaps"), 14),
         (("rotation", "anchor", "affinity", "hybrid", "stability"), 16),
     ],
 )
@@ -32,7 +33,7 @@ def test_joint_results_share_the_same_views(trials, expected):
                 assert not set(split["inputs"]).intersection(split["reserved"])
                 entry = report[case][label]
                 assert entry["source"] == baseline[case]["source"]
-                if "stability" in trials:
+                if "joint" not in trials:
                     for key in ("pairwise_deg", "fixed_frame_deg", "mean_angle_deg"):
                         assert 0 <= entry["camera"][key] <= 180
                 measured = entry["metrics"]
@@ -41,6 +42,13 @@ def test_joint_results_share_the_same_views(trials, expected):
                 assert {row["image"] for row in rows} == {
                     f"r_{i:03}.png" for i in split["reserved"]
                 }
+                if "centers" in trials:
+                    assert max(entry["center_shift"]) < 1e-5
+                    assert max(entry["orbit"]["rotation_deg"]) <= np.degrees(config["orbit"]) + 1e-5
+                    for row in rows:
+                        assert 0 <= row["filled_gap_pixels"] <= row["gap_pixels"]
+                        assert row["filled_gap_pixels"] <= row["false_positive_pixels"]
+                        assert 0 <= row["missing_pixels"] <= row["foreground_pixels"]
                 count += len(rows)
                 for key, mean in measured["mean"].items():
                     assert np.mean([row[key] for row in rows]) == pytest.approx(mean, abs=1e-5)

@@ -50,7 +50,12 @@
             "contrast_ratio": 0.8151376431199108,
             "edge_precision": 0.6853478983614344,
             "edge_recall": 0.6433214510379535,
-            "edge_f1": 0.6636700163799127
+            "edge_f1": 0.6636700163799127,
+            "gap_pixels": 31,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 1814,
+            "missing_pixels": 1502,
+            "foreground_pixels": 47466
           },
           {
             "image": "r_007.png",
@@ -62,7 +67,12 @@
             "contrast_ratio": 0.9286907287849046,
             "edge_precision": 0.7223404255319149,
             "edge_recall": 0.7599355531686359,
-            "edge_f1": 0.7406612246848788
+            "edge_f1": 0.7406612246848788,
+            "gap_pixels": 85,
+            "filled_gap_pixels": 53,
+            "false_positive_pixels": 1628,
+            "missing_pixels": 447,
+            "foreground_pixels": 30799
           },
           {
             "image": "r_013.png",
@@ -74,7 +84,12 @@
             "contrast_ratio": 0.7975807472159491,
             "edge_precision": 0.5300950369588173,
             "edge_recall": 0.605683836589698,
-            "edge_f1": 0.5653741291018292
+            "edge_f1": 0.5653741291018292,
+            "gap_pixels": 19,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 1102,
+            "missing_pixels": 425,
+            "foreground_pixels": 29039
           },
           {
             "image": "r_017.png",
@@ -86,7 +101,12 @@
             "contrast_ratio": 0.8185493326680804,
             "edge_precision": 0.6908571428571428,
             "edge_recall": 0.7419962335216572,
-            "edge_f1": 0.7155141012362944
+            "edge_f1": 0.7155141012362944,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 1019,
+            "missing_pixels": 948,
+            "foreground_pixels": 27833
           },
           {
             "image": "r_018.png",
@@ -98,7 +118,12 @@
             "contrast_ratio": 0.7949085705673576,
             "edge_precision": 0.47877984084880637,
             "edge_recall": 0.49152029073288916,
-            "edge_f1": 0.4850664220511607
+            "edge_f1": 0.4850664220511607,
+            "gap_pixels": 18,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 2973,
+            "missing_pixels": 593,
+            "foreground_pixels": 39721
           },
           {
             "image": "r_019.png",
@@ -110,7 +135,12 @@
             "contrast_ratio": 0.7690894248638048,
             "edge_precision": 0.5452196382428941,
             "edge_recall": 0.45699103287944204,
-            "edge_f1": 0.49722177742879337
+            "edge_f1": 0.49722177742879337,
+            "gap_pixels": 98,
+            "filled_gap_pixels": 29,
+            "false_positive_pixels": 1085,
+            "missing_pixels": 945,
+            "foreground_pixels": 33786
           },
           {
             "image": "r_020.png",
@@ -122,7 +152,12 @@
             "contrast_ratio": 0.5077356393143676,
             "edge_precision": 0.49798296727924696,
             "edge_recall": 0.3269230769230769,
-            "edge_f1": 0.39471676820029467
+            "edge_f1": 0.39471676820029467,
+            "gap_pixels": 120,
+            "filled_gap_pixels": 41,
+            "false_positive_pixels": 5673,
+            "missing_pixels": 613,
+            "foreground_pixels": 44777
           },
           {
             "image": "r_023.png",
@@ -134,7 +169,12 @@
             "contrast_ratio": 0.8045267803402892,
             "edge_precision": 0.5018076644974693,
             "edge_recall": 0.44296684772429296,
-            "edge_f1": 0.47055494497539513
+            "edge_f1": 0.47055494497539513,
+            "gap_pixels": 133,
+            "filled_gap_pixels": 77,
+            "false_positive_pixels": 2750,
+            "missing_pixels": 893,
+            "foreground_pixels": 56931
           }
         ],
         "mean": {
@@ -146,7 +186,12 @@
           "contrast_ratio": 0.779527358359333,
           "edge_precision": 0.5815538268222158,
           "edge_recall": 0.5586672903222057,
-          "edge_f1": 0.5665974230073199
+          "edge_f1": 0.5665974230073199,
+          "gap_pixels": 63.125,
+          "filled_gap_pixels": 26.125,
+          "false_positive_pixels": 2255.5,
+          "missing_pixels": 795.75,
+          "foreground_pixels": 38794.0
         }
       }
     },
@@ -197,7 +242,12 @@
             "contrast_ratio": 0.7622368815359817,
             "edge_precision": 0.6583503054989817,
             "edge_recall": 0.5764311176347242,
-            "edge_f1": 0.6146733264432137
+            "edge_f1": 0.6146733264432137,
+            "gap_pixels": 31,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 1717,
+            "missing_pixels": 1393,
+            "foreground_pixels": 47466
           },
           {
             "image": "r_007.png",
@@ -209,7 +259,12 @@
             "contrast_ratio": 0.8872692408065084,
             "edge_precision": 0.7596002104155708,
             "edge_recall": 0.8023630504833512,
-            "edge_f1": 0.7803962580093915
+            "edge_f1": 0.7803962580093915,
+            "gap_pixels": 85,
+            "filled_gap_pixels": 54,
+            "false_positive_pixels": 1717,
+            "missing_pixels": 339,
+            "foreground_pixels": 30799
           },
           {
             "image": "r_013.png",
@@ -221,7 +276,12 @@
             "contrast_ratio": 0.7834061794252785,
             "edge_precision": 0.5175668589407446,
             "edge_recall": 0.5973949082297217,
-            "edge_f1": 0.5546231544500649
+            "edge_f1": 0.5546231544500649,
+            "gap_pixels": 19,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 930,
+            "missing_pixels": 478,
+            "foreground_pixels": 29039
           },
           {
             "image": "r_017.png",
@@ -233,7 +293,12 @@
             "contrast_ratio": 0.7713571161282275,
             "edge_precision": 0.7122112211221122,
             "edge_recall": 0.7005649717514124,
-            "edge_f1": 0.7063400933896099
+            "edge_f1": 0.7063400933896099,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 899,
+            "missing_pixels": 944,
+            "foreground_pixels": 27833
           },
           {
             "image": "r_018.png",
@@ -245,7 +310,12 @@
             "contrast_ratio": 0.7702091258846072,
             "edge_precision": 0.6066152858060373,
             "edge_recall": 0.6374924288310115,
-            "edge_f1": 0.6216706919582554
+            "edge_f1": 0.6216706919582554,
+            "gap_pixels": 18,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 2990,
+            "missing_pixels": 592,
+            "foreground_pixels": 39721
           },
           {
             "image": "r_019.png",
@@ -257,7 +327,12 @@
             "contrast_ratio": 0.735511724354621,
             "edge_precision": 0.6802096985583224,
             "edge_recall": 0.5938226502822982,
-            "edge_f1": 0.6340873939554206
+            "edge_f1": 0.6340873939554206,
+            "gap_pixels": 98,
+            "filled_gap_pixels": 18,
+            "false_positive_pixels": 1092,
+            "missing_pixels": 897,
+            "foreground_pixels": 33786
           },
           {
             "image": "r_020.png",
@@ -269,7 +344,12 @@
             "contrast_ratio": 0.5131432314543808,
             "edge_precision": 0.5482254697286012,
             "edge_recall": 0.378125,
-            "edge_f1": 0.4475579438133403
+            "edge_f1": 0.4475579438133403,
+            "gap_pixels": 120,
+            "filled_gap_pixels": 33,
+            "false_positive_pixels": 5453,
+            "missing_pixels": 414,
+            "foreground_pixels": 44777
           },
           {
             "image": "r_023.png",
@@ -281,7 +361,12 @@
             "contrast_ratio": 0.7760898770063683,
             "edge_precision": 0.5755651511303023,
             "edge_recall": 0.48304926016107885,
-            "edge_f1": 0.5252645674619782
+            "edge_f1": 0.5252645674619782,
+            "gap_pixels": 133,
+            "filled_gap_pixels": 80,
+            "false_positive_pixels": 2592,
+            "missing_pixels": 729,
+            "foreground_pixels": 56931
           }
         ],
         "mean": {
@@ -293,7 +378,12 @@
           "contrast_ratio": 0.7499029220744966,
           "edge_precision": 0.632293025150084,
           "edge_recall": 0.5961554234216998,
-          "edge_f1": 0.6105766786851593
+          "edge_f1": 0.6105766786851593,
+          "gap_pixels": 63.125,
+          "filled_gap_pixels": 24.25,
+          "false_positive_pixels": 2173.75,
+          "missing_pixels": 723.25,
+          "foreground_pixels": 38794.0
         }
       }
     },
@@ -344,7 +434,12 @@
             "contrast_ratio": 0.7623815514818337,
             "edge_precision": 0.6516284036305392,
             "edge_recall": 0.5653176766617739,
-            "edge_f1": 0.6054122876154909
+            "edge_f1": 0.6054122876154909,
+            "gap_pixels": 31,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 1628,
+            "missing_pixels": 1519,
+            "foreground_pixels": 47466
           },
           {
             "image": "r_007.png",
@@ -356,7 +451,12 @@
             "contrast_ratio": 0.9150125378689027,
             "edge_precision": 0.7806122448979592,
             "edge_recall": 0.7599355531686359,
-            "edge_f1": 0.7701351413844256
+            "edge_f1": 0.7701351413844256,
+            "gap_pixels": 85,
+            "filled_gap_pixels": 52,
+            "false_positive_pixels": 1590,
+            "missing_pixels": 408,
+            "foreground_pixels": 30799
           },
           {
             "image": "r_013.png",
@@ -368,7 +468,12 @@
             "contrast_ratio": 0.8044556985437272,
             "edge_precision": 0.5065922920892495,
             "edge_recall": 0.5879218472468917,
-            "edge_f1": 0.5442354108770057
+            "edge_f1": 0.5442354108770057,
+            "gap_pixels": 19,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 957,
+            "missing_pixels": 573,
+            "foreground_pixels": 29039
           },
           {
             "image": "r_017.png",
@@ -380,7 +485,12 @@
             "contrast_ratio": 0.790874391917176,
             "edge_precision": 0.6968928344958782,
             "edge_recall": 0.7256748273697426,
-            "edge_f1": 0.7109926661833234
+            "edge_f1": 0.7109926661833234,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 947,
+            "missing_pixels": 1087,
+            "foreground_pixels": 27833
           },
           {
             "image": "r_018.png",
@@ -392,7 +502,12 @@
             "contrast_ratio": 0.7784618722455651,
             "edge_precision": 0.5920077344505318,
             "edge_recall": 0.6084191399152029,
-            "edge_f1": 0.60010125449391
+            "edge_f1": 0.60010125449391,
+            "gap_pixels": 18,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 2829,
+            "missing_pixels": 656,
+            "foreground_pixels": 39721
           },
           {
             "image": "r_019.png",
@@ -404,7 +519,12 @@
             "contrast_ratio": 0.7757144831549714,
             "edge_precision": 0.6959839357429719,
             "edge_recall": 0.624709398870807,
-            "edge_f1": 0.6584234125007966
+            "edge_f1": 0.6584234125007966,
+            "gap_pixels": 98,
+            "filled_gap_pixels": 21,
+            "false_positive_pixels": 1054,
+            "missing_pixels": 1014,
+            "foreground_pixels": 33786
           },
           {
             "image": "r_020.png",
@@ -416,7 +536,12 @@
             "contrast_ratio": 0.5309751707350245,
             "edge_precision": 0.5809562073121736,
             "edge_recall": 0.4050480769230769,
-            "edge_f1": 0.4773106938999395
+            "edge_f1": 0.4773106938999395,
+            "gap_pixels": 120,
+            "filled_gap_pixels": 37,
+            "false_positive_pixels": 5397,
+            "missing_pixels": 443,
+            "foreground_pixels": 44777
           },
           {
             "image": "r_023.png",
@@ -428,7 +553,12 @@
             "contrast_ratio": 0.7932762993485344,
             "edge_precision": 0.5859615840645008,
             "edge_recall": 0.5242554785540363,
-            "edge_f1": 0.5533937119349888
+            "edge_f1": 0.5533937119349888,
+            "gap_pixels": 133,
+            "filled_gap_pixels": 78,
+            "false_positive_pixels": 2491,
+            "missing_pixels": 818,
+            "foreground_pixels": 56931
           }
         ],
         "mean": {
@@ -440,7 +570,12 @@
           "contrast_ratio": 0.7688940006619669,
           "edge_precision": 0.6363294045854756,
           "edge_recall": 0.6001602498387708,
-          "edge_f1": 0.6150005723612351
+          "edge_f1": 0.6150005723612351,
+          "gap_pixels": 63.125,
+          "filled_gap_pixels": 24.5,
+          "false_positive_pixels": 2111.625,
+          "missing_pixels": 814.75,
+          "foreground_pixels": 38794.0
         }
       }
     },
@@ -491,7 +626,12 @@
             "contrast_ratio": 0.7919794723680406,
             "edge_precision": 0.6511140235910878,
             "edge_recall": 0.5644789263996645,
-            "edge_f1": 0.6047092408741909
+            "edge_f1": 0.6047092408741909,
+            "gap_pixels": 31,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 1629,
+            "missing_pixels": 1516,
+            "foreground_pixels": 47466
           },
           {
             "image": "r_007.png",
@@ -503,7 +643,12 @@
             "contrast_ratio": 0.943458182519601,
             "edge_precision": 0.7605194805194805,
             "edge_recall": 0.8071965628356605,
-            "edge_f1": 0.7831631413697537
+            "edge_f1": 0.7831631413697537,
+            "gap_pixels": 85,
+            "filled_gap_pixels": 52,
+            "false_positive_pixels": 1592,
+            "missing_pixels": 408,
+            "foreground_pixels": 30799
           },
           {
             "image": "r_013.png",
@@ -515,7 +660,12 @@
             "contrast_ratio": 0.8281651545829765,
             "edge_precision": 0.5184466019417475,
             "edge_recall": 0.6246299585553582,
-            "edge_f1": 0.5666064560771125
+            "edge_f1": 0.5666064560771125,
+            "gap_pixels": 19,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 955,
+            "missing_pixels": 571,
+            "foreground_pixels": 29039
           },
           {
             "image": "r_017.png",
@@ -527,7 +677,12 @@
             "contrast_ratio": 0.8113371585381065,
             "edge_precision": 0.7128236002408188,
             "edge_recall": 0.7614563716258631,
-            "edge_f1": 0.7363378498066475
+            "edge_f1": 0.7363378498066475,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 949,
+            "missing_pixels": 1088,
+            "foreground_pixels": 27833
           },
           {
             "image": "r_018.png",
@@ -539,7 +694,12 @@
             "contrast_ratio": 0.8056397907250591,
             "edge_precision": 0.5967344423906347,
             "edge_recall": 0.6338582677165354,
-            "edge_f1": 0.6147363897638882
+            "edge_f1": 0.6147363897638882,
+            "gap_pixels": 18,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 2833,
+            "missing_pixels": 655,
+            "foreground_pixels": 39721
           },
           {
             "image": "r_019.png",
@@ -551,7 +711,12 @@
             "contrast_ratio": 0.8165734836590842,
             "edge_precision": 0.7082670906200318,
             "edge_recall": 0.6665559614745932,
-            "edge_f1": 0.6867787834220209
+            "edge_f1": 0.6867787834220209,
+            "gap_pixels": 98,
+            "filled_gap_pixels": 22,
+            "false_positive_pixels": 1056,
+            "missing_pixels": 1017,
+            "foreground_pixels": 33786
           },
           {
             "image": "r_020.png",
@@ -563,7 +728,12 @@
             "contrast_ratio": 0.5506931404835955,
             "edge_precision": 0.6136936936936936,
             "edge_recall": 0.48341346153846154,
-            "edge_f1": 0.5408182626062918
+            "edge_f1": 0.5408182626062918,
+            "gap_pixels": 120,
+            "filled_gap_pixels": 37,
+            "false_positive_pixels": 5405,
+            "missing_pixels": 443,
+            "foreground_pixels": 44777
           },
           {
             "image": "r_023.png",
@@ -575,7 +745,12 @@
             "contrast_ratio": 0.8158784906585457,
             "edge_precision": 0.5935828877005348,
             "edge_recall": 0.5602172691515265,
-            "edge_f1": 0.5764176445770895
+            "edge_f1": 0.5764176445770895,
+            "gap_pixels": 133,
+            "filled_gap_pixels": 78,
+            "false_positive_pixels": 2486,
+            "missing_pixels": 816,
+            "foreground_pixels": 56931
           }
         ],
         "mean": {
@@ -587,7 +762,12 @@
           "contrast_ratio": 0.7954656091918761,
           "edge_precision": 0.6443977275872537,
           "edge_recall": 0.6377258474122078,
-          "edge_f1": 0.6386959710621244
+          "edge_f1": 0.6386959710621244,
+          "gap_pixels": 63.125,
+          "filled_gap_pixels": 24.625,
+          "false_positive_pixels": 2113.125,
+          "missing_pixels": 814.25,
+          "foreground_pixels": 38794.0
         }
       }
     }
@@ -614,7 +794,12 @@
             "contrast_ratio": 0.44086315110351354,
             "edge_precision": 0.9417741305197342,
             "edge_recall": 0.7635960044395117,
-            "edge_f1": 0.8433769870920718
+            "edge_f1": 0.8433769870920718,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 1132,
+            "missing_pixels": 111,
+            "foreground_pixels": 16157
           },
           {
             "image": "r_004.png",
@@ -626,7 +811,12 @@
             "contrast_ratio": 0.5763443976731601,
             "edge_precision": 0.8114754098360656,
             "edge_recall": 0.7342480592164651,
-            "edge_f1": 0.7709325202123433
+            "edge_f1": 0.7709325202123433,
+            "gap_pixels": 33,
+            "filled_gap_pixels": 12,
+            "false_positive_pixels": 1587,
+            "missing_pixels": 1780,
+            "foreground_pixels": 28212
           },
           {
             "image": "r_007.png",
@@ -638,7 +828,12 @@
             "contrast_ratio": 0.5159823800092868,
             "edge_precision": 0.8319190600522193,
             "edge_recall": 0.615924092409241,
-            "edge_f1": 0.7078100844687338
+            "edge_f1": 0.7078100844687338,
+            "gap_pixels": 2,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 1635,
+            "missing_pixels": 1277,
+            "foreground_pixels": 24167
           },
           {
             "image": "r_009.png",
@@ -650,7 +845,12 @@
             "contrast_ratio": 0.6344584069321488,
             "edge_precision": 0.8754935509344565,
             "edge_recall": 0.8215384615384616,
-            "edge_f1": 0.8476582876871526
+            "edge_f1": 0.8476582876871526,
+            "gap_pixels": 3,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 931,
+            "missing_pixels": 672,
+            "foreground_pixels": 20111
           },
           {
             "image": "r_010.png",
@@ -662,7 +862,12 @@
             "contrast_ratio": 0.4763507135845352,
             "edge_precision": 0.8363298202107874,
             "edge_recall": 0.6465985655292328,
-            "edge_f1": 0.7293267392514817
+            "edge_f1": 0.7293267392514817,
+            "gap_pixels": 9,
+            "filled_gap_pixels": 9,
+            "false_positive_pixels": 2537,
+            "missing_pixels": 946,
+            "foreground_pixels": 24519
           },
           {
             "image": "r_012.png",
@@ -674,7 +879,12 @@
             "contrast_ratio": 0.5669271702579012,
             "edge_precision": 0.875,
             "edge_recall": 0.7106845513413506,
-            "edge_f1": 0.7843287391526289
+            "edge_f1": 0.7843287391526289,
+            "gap_pixels": 8,
+            "filled_gap_pixels": 7,
+            "false_positive_pixels": 2372,
+            "missing_pixels": 671,
+            "foreground_pixels": 20715
           },
           {
             "image": "r_018.png",
@@ -686,7 +896,12 @@
             "contrast_ratio": 0.44462057727490145,
             "edge_precision": 0.908256880733945,
             "edge_recall": 0.7252411197365326,
-            "edge_f1": 0.806496533209318
+            "edge_f1": 0.806496533209318,
+            "gap_pixels": 0,
+            "filled_gap_pixels": 0,
+            "false_positive_pixels": 1325,
+            "missing_pixels": 258,
+            "foreground_pixels": 19388
           },
           {
             "image": "r_019.png",
@@ -698,7 +913,12 @@
             "contrast_ratio": 0.588403806274041,
             "edge_precision": 0.8009181969949917,
             "edge_recall": 0.7053413512557482,
-            "edge_f1": 0.7500974502964282
+            "edge_f1": 0.7500974502964282,
+            "gap_pixels": 17,
+            "filled_gap_pixels": 17,
+            "false_positive_pixels": 1595,
+            "missing_pixels": 2525,
+            "foreground_pixels": 29825
           }
         ],
         "mean": {
@@ -710,7 +930,12 @@
           "contrast_ratio": 0.530493825388686,
           "edge_precision": 0.8601458811602749,
           "edge_recall": 0.7153965256833179,
-          "edge_f1": 0.7800034176712698
+          "edge_f1": 0.7800034176712698,
+          "gap_pixels": 9.125,
+          "filled_gap_pixels": 6.375,
+          "false_positive_pixels": 1639.25,
+          "missing_pixels": 1030.0,
+          "foreground_pixels": 22886.75
         }
       }
     },
@@ -763,7 +988,12 @@
             "contrast_ratio": 0.45801593611330543,
             "edge_precision": 0.9572512984418697,
             "edge_recall": 0.7852386237513873,
-            "edge_f1": 0.8627547081897621
+            "edge_f1": 0.8627547081897621,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 1031,
+            "missing_pixels": 160,
+            "foreground_pixels": 16157
           },
           {
             "image": "r_004.png",
@@ -775,7 +1005,12 @@
             "contrast_ratio": 0.5698932814647589,
             "edge_precision": 0.8138952164009111,
             "edge_recall": 0.7134861888427514,
-            "edge_f1": 0.7603902916110115
+            "edge_f1": 0.7603902916110115,
+            "gap_pixels": 33,
+            "filled_gap_pixels": 16,
+            "false_positive_pixels": 1562,
+            "missing_pixels": 1804,
+            "foreground_pixels": 28212
           },
           {
             "image": "r_007.png",
@@ -787,7 +1022,12 @@
             "contrast_ratio": 0.5181617184348983,
             "edge_precision": 0.840246273493195,
             "edge_recall": 0.6113861386138614,
-            "edge_f1": 0.7077754951613812
+            "edge_f1": 0.7077754951613812,
+            "gap_pixels": 2,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 1521,
+            "missing_pixels": 1341,
+            "foreground_pixels": 24167
           },
           {
             "image": "r_009.png",
@@ -799,7 +1039,12 @@
             "contrast_ratio": 0.6460013042360865,
             "edge_precision": 0.8579454253611557,
             "edge_recall": 0.8068639053254438,
-            "edge_f1": 0.8316209955136495
+            "edge_f1": 0.8316209955136495,
+            "gap_pixels": 3,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 858,
+            "missing_pixels": 746,
+            "foreground_pixels": 20111
           },
           {
             "image": "r_010.png",
@@ -811,7 +1056,12 @@
             "contrast_ratio": 0.48700361616619264,
             "edge_precision": 0.8360450563204005,
             "edge_recall": 0.6609432732014779,
-            "edge_f1": 0.7382533920552433
+            "edge_f1": 0.7382533920552433,
+            "gap_pixels": 9,
+            "filled_gap_pixels": 9,
+            "false_positive_pixels": 2366,
+            "missing_pixels": 1081,
+            "foreground_pixels": 24519
           },
           {
             "image": "r_012.png",
@@ -823,7 +1073,12 @@
             "contrast_ratio": 0.5813640162977961,
             "edge_precision": 0.8559837728194726,
             "edge_recall": 0.7377428307123034,
-            "edge_f1": 0.7924770662724827
+            "edge_f1": 0.7924770662724827,
+            "gap_pixels": 8,
+            "filled_gap_pixels": 7,
+            "false_positive_pixels": 2229,
+            "missing_pixels": 747,
+            "foreground_pixels": 20715
           },
           {
             "image": "r_018.png",
@@ -835,7 +1090,12 @@
             "contrast_ratio": 0.45131212352958666,
             "edge_precision": 0.931452935388652,
             "edge_recall": 0.7638202775817454,
-            "edge_f1": 0.8393486480167904
+            "edge_f1": 0.8393486480167904,
+            "gap_pixels": 0,
+            "filled_gap_pixels": 0,
+            "false_positive_pixels": 1149,
+            "missing_pixels": 228,
+            "foreground_pixels": 19388
           },
           {
             "image": "r_019.png",
@@ -847,7 +1107,12 @@
             "contrast_ratio": 0.5949794337534873,
             "edge_precision": 0.8052196053469128,
             "edge_recall": 0.7226742129465865,
-            "edge_f1": 0.7617171266432332
+            "edge_f1": 0.7617171266432332,
+            "gap_pixels": 17,
+            "filled_gap_pixels": 17,
+            "false_positive_pixels": 1611,
+            "missing_pixels": 2560,
+            "foreground_pixels": 29825
           }
         ],
         "mean": {
@@ -859,7 +1124,12 @@
           "contrast_ratio": 0.5383414287495141,
           "edge_precision": 0.8622549479465712,
           "edge_recall": 0.7252694313719447,
-          "edge_f1": 0.7867922154329443
+          "edge_f1": 0.7867922154329443,
+          "gap_pixels": 9.125,
+          "filled_gap_pixels": 6.875,
+          "false_positive_pixels": 1540.875,
+          "missing_pixels": 1083.375,
+          "foreground_pixels": 22886.75
         }
       }
     },
@@ -912,7 +1182,12 @@
             "contrast_ratio": 0.484176917781949,
             "edge_precision": 0.9534090909090909,
             "edge_recall": 0.8018867924528302,
-            "edge_f1": 0.8711080166611699
+            "edge_f1": 0.8711080166611699,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 955,
+            "missing_pixels": 164,
+            "foreground_pixels": 16157
           },
           {
             "image": "r_004.png",
@@ -924,7 +1199,12 @@
             "contrast_ratio": 0.5762787316956087,
             "edge_precision": 0.8036002769443803,
             "edge_recall": 0.6847806463260516,
-            "edge_f1": 0.7394476890023693
+            "edge_f1": 0.7394476890023693,
+            "gap_pixels": 33,
+            "filled_gap_pixels": 16,
+            "false_positive_pixels": 1598,
+            "missing_pixels": 1787,
+            "foreground_pixels": 28212
           },
           {
             "image": "r_007.png",
@@ -936,7 +1216,12 @@
             "contrast_ratio": 0.5208082193483224,
             "edge_precision": 0.8467639593908629,
             "edge_recall": 0.6262376237623762,
-            "edge_f1": 0.7199930480473757
+            "edge_f1": 0.7199930480473757,
+            "gap_pixels": 2,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 1519,
+            "missing_pixels": 1178,
+            "foreground_pixels": 24167
           },
           {
             "image": "r_009.png",
@@ -948,7 +1233,12 @@
             "contrast_ratio": 0.6473434202804633,
             "edge_precision": 0.8670304422745548,
             "edge_recall": 0.7678106508875739,
-            "edge_f1": 0.8144096830041541
+            "edge_f1": 0.8144096830041541,
+            "gap_pixels": 3,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 925,
+            "missing_pixels": 737,
+            "foreground_pixels": 20111
           },
           {
             "image": "r_010.png",
@@ -960,7 +1250,12 @@
             "contrast_ratio": 0.5109706805272387,
             "edge_precision": 0.8474734872114785,
             "edge_recall": 0.663768745924799,
-            "edge_f1": 0.7444556557203532
+            "edge_f1": 0.7444556557203532,
+            "gap_pixels": 9,
+            "filled_gap_pixels": 9,
+            "false_positive_pixels": 2314,
+            "missing_pixels": 1016,
+            "foreground_pixels": 24519
           },
           {
             "image": "r_012.png",
@@ -972,7 +1267,12 @@
             "contrast_ratio": 0.5761872315539458,
             "edge_precision": 0.852670349907919,
             "edge_recall": 0.690795559666975,
-            "edge_f1": 0.7632444460510389
+            "edge_f1": 0.7632444460510389,
+            "gap_pixels": 8,
+            "filled_gap_pixels": 7,
+            "false_positive_pixels": 2332,
+            "missing_pixels": 687,
+            "foreground_pixels": 20715
           },
           {
             "image": "r_018.png",
@@ -984,7 +1284,12 @@
             "contrast_ratio": 0.4715326889141709,
             "edge_precision": 0.9310344827586207,
             "edge_recall": 0.7360621030345801,
-            "edge_f1": 0.822146965229323
+            "edge_f1": 0.822146965229323,
+            "gap_pixels": 0,
+            "filled_gap_pixels": 0,
+            "false_positive_pixels": 1073,
+            "missing_pixels": 197,
+            "foreground_pixels": 19388
           },
           {
             "image": "r_019.png",
@@ -996,7 +1301,12 @@
             "contrast_ratio": 0.6080251973624422,
             "edge_precision": 0.8098173515981735,
             "edge_recall": 0.6819950477538026,
-            "edge_f1": 0.7404301286340862
+            "edge_f1": 0.7404301286340862,
+            "gap_pixels": 17,
+            "filled_gap_pixels": 17,
+            "false_positive_pixels": 1623,
+            "missing_pixels": 2493,
+            "foreground_pixels": 29825
           }
         ],
         "mean": {
@@ -1008,7 +1318,12 @@
           "contrast_ratio": 0.5494153859330176,
           "edge_precision": 0.8639749301243851,
           "edge_recall": 0.7066671462261236,
-          "edge_f1": 0.7769044540437338
+          "edge_f1": 0.7769044540437338,
+          "gap_pixels": 9.125,
+          "filled_gap_pixels": 6.875,
+          "false_positive_pixels": 1542.375,
+          "missing_pixels": 1032.375,
+          "foreground_pixels": 22886.75
         }
       }
     },
@@ -1061,7 +1376,12 @@
             "contrast_ratio": 0.5001276362278604,
             "edge_precision": 0.9552293577981651,
             "edge_recall": 0.8229744728079911,
-            "edge_f1": 0.8841836505061224
+            "edge_f1": 0.8841836505061224,
+            "gap_pixels": 1,
+            "filled_gap_pixels": 1,
+            "false_positive_pixels": 955,
+            "missing_pixels": 164,
+            "foreground_pixels": 16157
           },
           {
             "image": "r_004.png",
@@ -1073,7 +1393,12 @@
             "contrast_ratio": 0.5973538875390882,
             "edge_precision": 0.7883414295628036,
             "edge_recall": 0.6656436179815851,
-            "edge_f1": 0.7218154578208471
+            "edge_f1": 0.7218154578208471,
+            "gap_pixels": 33,
+            "filled_gap_pixels": 16,
+            "false_positive_pixels": 1598,
+            "missing_pixels": 1787,
+            "foreground_pixels": 28212
           },
           {
             "image": "r_007.png",
@@ -1085,7 +1410,12 @@
             "contrast_ratio": 0.5355128223957809,
             "edge_precision": 0.8459603898145237,
             "edge_recall": 0.621493399339934,
-            "edge_f1": 0.7165592569367443
+            "edge_f1": 0.7165592569367443,
+            "gap_pixels": 2,
+            "filled_gap_pixels": 2,
+            "false_positive_pixels": 1519,
+            "missing_pixels": 1178,
+            "foreground_pixels": 24167
           },
           {
             "image": "r_009.png",
@@ -1097,7 +1427,12 @@
             "contrast_ratio": 0.668564938194478,
             "edge_precision": 0.8645717463848721,
             "edge_recall": 0.781775147928994,
-            "edge_f1": 0.8210914810963353
+            "edge_f1": 0.8210914810963353,
+            "gap_pixels": 3,
+            "filled_gap_pixels": 3,
+            "false_positive_pixels": 925,
+            "missing_pixels": 737,
+            "foreground_pixels": 20111
           },
           {
             "image": "r_010.png",
@@ -1109,7 +1444,12 @@
             "contrast_ratio": 0.5307022787720137,
             "edge_precision": 0.8422428820453225,
             "edge_recall": 0.6928928493805694,
-            "edge_f1": 0.7603028950004721
+            "edge_f1": 0.7603028950004721,
+            "gap_pixels": 9,
+            "filled_gap_pixels": 9,
+            "false_positive_pixels": 2314,
+            "missing_pixels": 1017,
+            "foreground_pixels": 24519
           },
           {
             "image": "r_012.png",
@@ -1121,7 +1461,12 @@
             "contrast_ratio": 0.5947994913145546,
             "edge_precision": 0.8559146160687815,
             "edge_recall": 0.7111470860314524,
-            "edge_f1": 0.7768439293657249
+            "edge_f1": 0.7768439293657249,
+            "gap_pixels": 8,
+            "filled_gap_pixels": 7,
+            "false_positive_pixels": 2332,
+            "missing_pixels": 687,
+            "foreground_pixels": 20715
           },
           {
             "image": "r_018.png",
@@ -1133,7 +1478,12 @@
             "contrast_ratio": 0.4865425930079531,
             "edge_precision": 0.9358848544324501,
             "edge_recall": 0.7548812044224888,
-            "edge_f1": 0.8356944266946003
+            "edge_f1": 0.8356944266946003,
+            "gap_pixels": 0,
+            "filled_gap_pixels": 0,
+            "false_positive_pixels": 1073,
+            "missing_pixels": 197,
+            "foreground_pixels": 19388
           },
           {
             "image": "r_019.png",
@@ -1145,7 +1495,12 @@
             "contrast_ratio": 0.630339586245572,
             "edge_precision": 0.8047683310841206,
             "edge_recall": 0.680756986204457,
-            "edge_f1": 0.7375864379902604
+            "edge_f1": 0.7375864379902604,
+            "gap_pixels": 17,
+            "filled_gap_pixels": 17,
+            "false_positive_pixels": 1623,
+            "missing_pixels": 2493,
+            "foreground_pixels": 29825
           }
         ],
         "mean": {
@@ -1157,7 +1512,12 @@
           "contrast_ratio": 0.5679929042121625,
           "edge_precision": 0.8616142008988799,
           "edge_recall": 0.716445595512184,
-          "edge_f1": 0.7817596919263883
+          "edge_f1": 0.7817596919263883,
+          "gap_pixels": 9.125,
+          "filled_gap_pixels": 6.875,
+          "false_positive_pixels": 1542.375,
+          "missing_pixels": 1032.5,
+          "foreground_pixels": 22886.75
         }
       }
     }
@@ -1184,7 +1544,12 @@
             "contrast_ratio": 1.2607733114846356,
             "edge_precision": 0.5938069216757741,
             "edge_recall": 0.6368421052631579,
-            "edge_f1": 0.6145720540005765
+            "edge_f1": 0.6145720540005765,
+            "gap_pixels": 401,
+            "filled_gap_pixels": 290,
+            "false_positive_pixels": 647,
+            "missing_pixels": 1441,
+            "foreground_pixels": 6043
           },
           {
             "image": "r_018.png",
@@ -1196,7 +1561,12 @@
             "contrast_ratio": 0.9700851532926659,
             "edge_precision": 0.27099236641221375,
             "edge_recall": 0.3045186640471513,
-            "edge_f1": 0.28677898083362646
+            "edge_f1": 0.28677898083362646,
+            "gap_pixels": 1137,
+            "filled_gap_pixels": 651,
+            "false_positive_pixels": 2328,
+            "missing_pixels": 2226,
+            "foreground_pixels": 20393
           },
           {
             "image": "r_023.png",
@@ -1208,7 +1578,12 @@
             "contrast_ratio": 1.1008744210335795,
             "edge_precision": 0.7163120567375887,
             "edge_recall": 0.7735148514851485,
-            "edge_f1": 0.7438152863615207
+            "edge_f1": 0.7438152863615207,
+            "gap_pixels": 432,
+            "filled_gap_pixels": 245,
+            "false_positive_pixels": 872,
+            "missing_pixels": 816,
+            "foreground_pixels": 7497
           },
           {
             "image": "r_025.png",
@@ -1220,7 +1595,12 @@
             "contrast_ratio": 1.6525660711833514,
             "edge_precision": 0.37216828478964403,
             "edge_recall": 0.697754749568221,
-            "edge_f1": 0.4854221846087942
+            "edge_f1": 0.4854221846087942,
+            "gap_pixels": 707,
+            "filled_gap_pixels": 207,
+            "false_positive_pixels": 760,
+            "missing_pixels": 2003,
+            "foreground_pixels": 11428
           },
           {
             "image": "r_027.png",
@@ -1232,7 +1612,12 @@
             "contrast_ratio": 1.234412683915345,
             "edge_precision": 0.5671641791044776,
             "edge_recall": 0.7619047619047619,
-            "edge_f1": 0.6502673796791444
+            "edge_f1": 0.6502673796791444,
+            "gap_pixels": 101,
+            "filled_gap_pixels": 60,
+            "false_positive_pixels": 731,
+            "missing_pixels": 487,
+            "foreground_pixels": 5545
           },
           {
             "image": "r_028.png",
@@ -1244,7 +1629,12 @@
             "contrast_ratio": 1.0415498935408458,
             "edge_precision": 0.488,
             "edge_recall": 0.5063613231552163,
-            "edge_f1": 0.49701113658696366
+            "edge_f1": 0.49701113658696366,
+            "gap_pixels": 162,
+            "filled_gap_pixels": 59,
+            "false_positive_pixels": 864,
+            "missing_pixels": 554,
+            "foreground_pixels": 7776
           },
           {
             "image": "r_029.png",
@@ -1256,7 +1646,12 @@
             "contrast_ratio": 1.071484704931879,
             "edge_precision": 0.6856343283582089,
             "edge_recall": 0.7083734359961501,
-            "edge_f1": 0.6968184215831312
+            "edge_f1": 0.6968184215831312,
+            "gap_pixels": 1132,
+            "filled_gap_pixels": 382,
+            "false_positive_pixels": 1008,
+            "missing_pixels": 796,
+            "foreground_pixels": 9456
           },
           {
             "image": "r_030.png",
@@ -1268,7 +1663,12 @@
             "contrast_ratio": 1.53775721866609,
             "edge_precision": 0.38144329896907214,
             "edge_recall": 0.7061855670103093,
-            "edge_f1": 0.4953339522157619
+            "edge_f1": 0.4953339522157619,
+            "gap_pixels": 393,
+            "filled_gap_pixels": 293,
+            "false_positive_pixels": 1229,
+            "missing_pixels": 984,
+            "foreground_pixels": 9612
           }
         ],
         "mean": {
@@ -1280,7 +1680,12 @@
           "contrast_ratio": 1.233687932256049,
           "edge_precision": 0.5094401795058724,
           "edge_recall": 0.6369319323037645,
-          "edge_f1": 0.5587524244836899
+          "edge_f1": 0.5587524244836899,
+          "gap_pixels": 558.125,
+          "filled_gap_pixels": 273.375,
+          "false_positive_pixels": 1054.875,
+          "missing_pixels": 1163.375,
+          "foreground_pixels": 9718.75
         }
       }
     },
@@ -1331,7 +1736,12 @@
             "contrast_ratio": 1.2198111411806574,
             "edge_precision": 0.6506024096385542,
             "edge_recall": 0.6280701754385964,
-            "edge_f1": 0.6391377657288326
+            "edge_f1": 0.6391377657288326,
+            "gap_pixels": 401,
+            "filled_gap_pixels": 283,
+            "false_positive_pixels": 619,
+            "missing_pixels": 1509,
+            "foreground_pixels": 6043
           },
           {
             "image": "r_018.png",
@@ -1343,7 +1753,12 @@
             "contrast_ratio": 0.9541042643602025,
             "edge_precision": 0.34953703703703703,
             "edge_recall": 0.33988212180746563,
-            "edge_f1": 0.3446419736798707
+            "edge_f1": 0.3446419736798707,
+            "gap_pixels": 1137,
+            "filled_gap_pixels": 648,
+            "false_positive_pixels": 2240,
+            "missing_pixels": 2262,
+            "foreground_pixels": 20393
           },
           {
             "image": "r_023.png",
@@ -1355,7 +1770,12 @@
             "contrast_ratio": 1.1325310142037786,
             "edge_precision": 0.7381930184804928,
             "edge_recall": 0.8849009900990099,
-            "edge_f1": 0.8049166955021364
+            "edge_f1": 0.8049166955021364,
+            "gap_pixels": 432,
+            "filled_gap_pixels": 231,
+            "false_positive_pixels": 835,
+            "missing_pixels": 813,
+            "foreground_pixels": 7497
           },
           {
             "image": "r_025.png",
@@ -1367,7 +1787,12 @@
             "contrast_ratio": 1.619546084416314,
             "edge_precision": 0.36258278145695366,
             "edge_recall": 0.6701208981001727,
-            "edge_f1": 0.4705595689361573
+            "edge_f1": 0.4705595689361573,
+            "gap_pixels": 707,
+            "filled_gap_pixels": 217,
+            "false_positive_pixels": 749,
+            "missing_pixels": 2042,
+            "foreground_pixels": 11428
           },
           {
             "image": "r_027.png",
@@ -1379,7 +1804,12 @@
             "contrast_ratio": 1.2833616371498293,
             "edge_precision": 0.5538461538461539,
             "edge_recall": 0.7261904761904762,
-            "edge_f1": 0.628416082415224
+            "edge_f1": 0.628416082415224,
+            "gap_pixels": 101,
+            "filled_gap_pixels": 49,
+            "false_positive_pixels": 633,
+            "missing_pixels": 497,
+            "foreground_pixels": 5545
           },
           {
             "image": "r_028.png",
@@ -1391,7 +1821,12 @@
             "contrast_ratio": 1.107682604716449,
             "edge_precision": 0.5482954545454546,
             "edge_recall": 0.48346055979643765,
-            "edge_f1": 0.5138409153010249
+            "edge_f1": 0.5138409153010249,
+            "gap_pixels": 162,
+            "filled_gap_pixels": 64,
+            "false_positive_pixels": 747,
+            "missing_pixels": 593,
+            "foreground_pixels": 7776
           },
           {
             "image": "r_029.png",
@@ -1403,7 +1838,12 @@
             "contrast_ratio": 1.083576316208243,
             "edge_precision": 0.75,
             "edge_recall": 0.8036573628488932,
-            "edge_f1": 0.7759021217283568
+            "edge_f1": 0.7759021217283568,
+            "gap_pixels": 1132,
+            "filled_gap_pixels": 334,
+            "false_positive_pixels": 962,
+            "missing_pixels": 787,
+            "foreground_pixels": 9456
           },
           {
             "image": "r_030.png",
@@ -1415,7 +1855,12 @@
             "contrast_ratio": 1.5469070131456717,
             "edge_precision": 0.35919540229885055,
             "edge_recall": 0.634020618556701,
-            "edge_f1": 0.4585856175619649
+            "edge_f1": 0.4585856175619649,
+            "gap_pixels": 393,
+            "filled_gap_pixels": 290,
+            "false_positive_pixels": 1096,
+            "missing_pixels": 991,
+            "foreground_pixels": 9612
           }
         ],
         "mean": {
@@ -1427,7 +1872,12 @@
           "contrast_ratio": 1.2434400094226432,
           "edge_precision": 0.5390315321629371,
           "edge_recall": 0.6462879003547191,
-          "edge_f1": 0.579500092606696
+          "edge_f1": 0.579500092606696,
+          "gap_pixels": 558.125,
+          "filled_gap_pixels": 264.5,
+          "false_positive_pixels": 985.125,
+          "missing_pixels": 1186.75,
+          "foreground_pixels": 9718.75
         }
       }
     },
@@ -1478,7 +1928,12 @@
             "contrast_ratio": 1.1740571542071159,
             "edge_precision": 0.6776556776556777,
             "edge_recall": 0.6771929824561403,
-            "edge_f1": 0.6774242510482478
+            "edge_f1": 0.6774242510482478,
+            "gap_pixels": 401,
+            "filled_gap_pixels": 284,
+            "false_positive_pixels": 628,
+            "missing_pixels": 1467,
+            "foreground_pixels": 6043
           },
           {
             "image": "r_018.png",
@@ -1490,7 +1945,12 @@
             "contrast_ratio": 0.9574568315131748,
             "edge_precision": 0.3081180811808118,
             "edge_recall": 0.34970530451866405,
-            "edge_f1": 0.3275971324505866
+            "edge_f1": 0.3275971324505866,
+            "gap_pixels": 1137,
+            "filled_gap_pixels": 654,
+            "false_positive_pixels": 2247,
+            "missing_pixels": 2309,
+            "foreground_pixels": 20393
           },
           {
             "image": "r_023.png",
@@ -1502,7 +1962,12 @@
             "contrast_ratio": 1.1210926257258407,
             "edge_precision": 0.7373068432671082,
             "edge_recall": 0.8576732673267327,
-            "edge_f1": 0.7929482820344603
+            "edge_f1": 0.7929482820344603,
+            "gap_pixels": 432,
+            "filled_gap_pixels": 228,
+            "false_positive_pixels": 826,
+            "missing_pixels": 850,
+            "foreground_pixels": 7497
           },
           {
             "image": "r_025.png",
@@ -1514,7 +1979,12 @@
             "contrast_ratio": 1.578608166985007,
             "edge_precision": 0.3539898132427844,
             "edge_recall": 0.6528497409326425,
-            "edge_f1": 0.45906451908837137
+            "edge_f1": 0.45906451908837137,
+            "gap_pixels": 707,
+            "filled_gap_pixels": 218,
+            "false_positive_pixels": 739,
+            "missing_pixels": 2038,
+            "foreground_pixels": 11428
           },
           {
             "image": "r_027.png",
@@ -1526,7 +1996,12 @@
             "contrast_ratio": 1.3082214262269347,
             "edge_precision": 0.6449704142011834,
             "edge_recall": 0.8888888888888888,
-            "edge_f1": 0.7475353621945992
+            "edge_f1": 0.7475353621945992,
+            "gap_pixels": 101,
+            "filled_gap_pixels": 50,
+            "false_positive_pixels": 628,
+            "missing_pixels": 489,
+            "foreground_pixels": 5545
           },
           {
             "image": "r_028.png",
@@ -1538,7 +2013,12 @@
             "contrast_ratio": 1.0200399281104333,
             "edge_precision": 0.5824742268041238,
             "edge_recall": 0.6030534351145038,
-            "edge_f1": 0.5925852169006606
+            "edge_f1": 0.5925852169006606,
+            "gap_pixels": 162,
+            "filled_gap_pixels": 64,
+            "false_positive_pixels": 718,
+            "missing_pixels": 541,
+            "foreground_pixels": 7776
           },
           {
             "image": "r_029.png",
@@ -1550,7 +2030,12 @@
             "contrast_ratio": 1.0649088661207202,
             "edge_precision": 0.7822265625,
             "edge_recall": 0.7574590952839269,
-            "edge_f1": 0.7696436234797425
+            "edge_f1": 0.7696436234797425,
+            "gap_pixels": 1132,
+            "filled_gap_pixels": 346,
+            "false_positive_pixels": 949,
+            "missing_pixels": 824,
+            "foreground_pixels": 9456
           },
           {
             "image": "r_030.png",
@@ -1562,7 +2047,12 @@
             "contrast_ratio": 1.5216464539774246,
             "edge_precision": 0.39660056657223797,
             "edge_recall": 0.7783505154639175,
-            "edge_f1": 0.5254589065781788
+            "edge_f1": 0.5254589065781788,
+            "gap_pixels": 393,
+            "filled_gap_pixels": 291,
+            "false_positive_pixels": 1080,
+            "missing_pixels": 973,
+            "foreground_pixels": 9612
           }
         ],
         "mean": {
@@ -1574,7 +2064,12 @@
           "contrast_ratio": 1.2182539316083314,
           "edge_precision": 0.5604177731779909,
           "edge_recall": 0.695646653748177,
-          "edge_f1": 0.6115321617218559
+          "edge_f1": 0.6115321617218559,
+          "gap_pixels": 558.125,
+          "filled_gap_pixels": 266.875,
+          "false_positive_pixels": 976.875,
+          "missing_pixels": 1186.375,
+          "foreground_pixels": 9718.75
         }
       }
     },
@@ -1625,7 +2120,12 @@
             "contrast_ratio": 1.190079532570284,
             "edge_precision": 0.673469387755102,
             "edge_recall": 0.6824561403508772,
-            "edge_f1": 0.6779329830213091
+            "edge_f1": 0.6779329830213091,
+            "gap_pixels": 401,
+            "filled_gap_pixels": 284,
+            "false_positive_pixels": 628,
+            "missing_pixels": 1466,
+            "foreground_pixels": 6043
           },
           {
             "image": "r_018.png",
@@ -1637,7 +2137,12 @@
             "contrast_ratio": 0.965766511154101,
             "edge_precision": 0.294921875,
             "edge_recall": 0.3280943025540275,
-            "edge_f1": 0.31062495765660897
+            "edge_f1": 0.31062495765660897,
+            "gap_pixels": 1137,
+            "filled_gap_pixels": 654,
+            "false_positive_pixels": 2248,
+            "missing_pixels": 2312,
+            "foreground_pixels": 20393
           },
           {
             "image": "r_023.png",
@@ -1649,7 +2154,12 @@
             "contrast_ratio": 1.1439812713078932,
             "edge_precision": 0.7466960352422908,
             "edge_recall": 0.8601485148514851,
-            "edge_f1": 0.799417075810682
+            "edge_f1": 0.799417075810682,
+            "gap_pixels": 432,
+            "filled_gap_pixels": 228,
+            "false_positive_pixels": 827,
+            "missing_pixels": 849,
+            "foreground_pixels": 7497
           },
           {
             "image": "r_025.png",
@@ -1661,7 +2171,12 @@
             "contrast_ratio": 1.602608516534961,
             "edge_precision": 0.35720303285593935,
             "edge_recall": 0.6666666666666666,
-            "edge_f1": 0.4651673066374109
+            "edge_f1": 0.4651673066374109,
+            "gap_pixels": 707,
+            "filled_gap_pixels": 218,
+            "false_positive_pixels": 739,
+            "missing_pixels": 2038,
+            "foreground_pixels": 11428
           },
           {
             "image": "r_027.png",
@@ -1673,7 +2188,12 @@
             "contrast_ratio": 1.3270803305124654,
             "edge_precision": 0.6326530612244898,
             "edge_recall": 0.8888888888888888,
-            "edge_f1": 0.7391952309985097
+            "edge_f1": 0.7391952309985097,
+            "gap_pixels": 101,
+            "filled_gap_pixels": 50,
+            "false_positive_pixels": 631,
+            "missing_pixels": 489,
+            "foreground_pixels": 5545
           },
           {
             "image": "r_028.png",
@@ -1685,7 +2205,12 @@
             "contrast_ratio": 1.0367224806642674,
             "edge_precision": 0.5792079207920792,
             "edge_recall": 0.6132315521628499,
-            "edge_f1": 0.5957343418230987
+            "edge_f1": 0.5957343418230987,
+            "gap_pixels": 162,
+            "filled_gap_pixels": 64,
+            "false_positive_pixels": 719,
+            "missing_pixels": 541,
+            "foreground_pixels": 7776
           },
           {
             "image": "r_029.png",
@@ -1697,7 +2222,12 @@
             "contrast_ratio": 1.0873367363176771,
             "edge_precision": 0.7911877394636015,
             "edge_recall": 0.7815206929740135,
-            "edge_f1": 0.7863245057569367
+            "edge_f1": 0.7863245057569367,
+            "gap_pixels": 1132,
+            "filled_gap_pixels": 346,
+            "false_positive_pixels": 951,
+            "missing_pixels": 824,
+            "foreground_pixels": 9456
           },
           {
             "image": "r_030.png",
@@ -1709,7 +2239,12 @@
             "contrast_ratio": 1.5393733854239575,
             "edge_precision": 0.3983050847457627,
             "edge_recall": 0.7731958762886598,
-            "edge_f1": 0.5257662763815348
+            "edge_f1": 0.5257662763815348,
+            "gap_pixels": 393,
+            "filled_gap_pixels": 291,
+            "false_positive_pixels": 1080,
+            "missing_pixels": 974,
+            "foreground_pixels": 9612
           }
         ],
         "mean": {
@@ -1721,7 +2256,12 @@
           "contrast_ratio": 1.2366185955607008,
           "edge_precision": 0.5592055171349082,
           "edge_recall": 0.6992753293421836,
-          "edge_f1": 0.6125203347607613
+          "edge_f1": 0.6125203347607613,
+          "gap_pixels": 558.125,
+          "filled_gap_pixels": 266.875,
+          "false_positive_pixels": 977.875,
+          "missing_pixels": 1186.625,
+          "foreground_pixels": 9718.75
         }
       }
     }

@@ -11,7 +11,11 @@ from infer_da3 import infer, load_model
 from multiview_geometry import normalize
 
 
-def run(capture, output, mode, strict=False, texture="baseline", refinement="none"):
+def run(
+    capture, output, mode, strict=False, texture="baseline", refinement="none", gap_padding=None
+):
+    if gap_padding is not None and (strict or gap_padding not in (2, 4)):
+        raise ValueError("Gap padding is only valid with tolerant surface recovery")
     with np.load(capture, allow_pickle=False) as package:
         inputs = {key: package[key] for key in ("rgb", "masks", "prior")}
         frames = package["original"] if mode == "original" else inputs["rgb"]
@@ -37,6 +41,8 @@ def run(capture, output, mode, strict=False, texture="baseline", refinement="non
         inputs,
         {"views": views, "depth": depth, "bounds": bounds},
         tolerance=0.0 if strict else 12.0,
+        gap_radius=24 if gap_padding is not None else 0,
+        gap_padding=gap_padding if gap_padding is not None else 2,
     )
     diagnostics = {}
     if refinement != "none":
@@ -64,6 +70,7 @@ def run(capture, output, mode, strict=False, texture="baseline", refinement="non
         "texture": texture,
         "registration": registration,
         "strict": strict,
+        "gap_padding": gap_padding,
         "gpu": torch.cuda.get_device_name(),
         "points": len(records),
         "supported": support,
@@ -87,9 +94,9 @@ if __name__ == "__main__":
     parser.add_argument("--strict", action="store_true", help="Require every view to agree")
     parser.add_argument(
         "--refinement",
-        choices=["none", "camera", "staged", "stable"],
+        choices=["none", "camera", "staged", "stable", "split"],
         default="none",
-        help="Camera, staged, or pivot-constrained staged refinement",
+        help="Use split to fit centers first and lock them during orientation refinement",
     )
     parser.add_argument(
         "--texture",
@@ -97,7 +104,16 @@ if __name__ == "__main__":
         default="baseline",
         help="Optional texture refit after surface recovery",
     )
+    parser.add_argument(
+        "--gap-padding", choices=(2, 4), type=int,
+        help="Protect visible gaps while tolerating this many pixels of boundary uncertainty",
+    )
     args = parser.parse_args()
+    if args.gap_padding is not None and args.strict:
+        parser.error("--gap-padding modifies tolerant recovery and cannot be used with --strict")
     if args.output.suffix != ".splat":
         parser.error("Output must end in .splat")
-    run(args.capture, args.output, args.mode, args.strict, args.texture, args.refinement)
+    run(
+        args.capture, args.output, args.mode, args.strict,
+        args.texture, args.refinement, args.gap_padding,
+    )

@@ -2,6 +2,8 @@
 
 A turn in the previous staged solver could move the camera center even with zero translation parameters. This matters most when a camera is far from the normalized object. A small rotation can then produce a large orbit. A better fit to an input mask alone cannot tell us whether the camera moved correctly or compensated for a misplaced surface.
 
+The [follow-up experiment](CENTER_AND_GAPS.md) tests a separate camera-center fit and checks for incorrectly filled background gaps.
+
 ## Use the new options
 
 Follow the [capture and DA3 setup](MULTIVIEW_TRIAL.md) and use the same input order, masks and focal prior for both runs. The DA3 checkpoint has noncommercial terms.

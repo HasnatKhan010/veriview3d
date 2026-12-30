@@ -10,11 +10,13 @@ def bounded(vector, radius):
     return radius * vector / (1 + vector.square().sum(-1, keepdim=True)).sqrt()
 
 
-def transformed_views(views, parameters, rotation_limit=0.055, pivot=0.0):
+def transformed_views(
+    views, parameters, rotation_limit=0.055, pivot=0.0, translation_limit=0.028
+):
     # Zero-mean increments discourage global drift in the original world frame.
     delta = parameters - parameters.mean(0)
     rotation = bounded(delta[:, :3], rotation_limit)
-    translation = bounded(delta[:, 3:], 0.028)
+    translation = bounded(delta[:, 3:], translation_limit)
     x, y, z = rotation.unbind(1)
     zero = torch.zeros_like(x)
     skew = torch.stack([zero, -z, y, z, zero, -x, -y, x, zero], 1).reshape(-1, 3, 3)
@@ -94,6 +96,7 @@ def optimize(
     pose_scale=1.0,
     rotation_limit=0.055,
     pivot=0.0,
+    translation_limit=0.028,
     warmup=0,
     device="cuda",
 ):
@@ -107,6 +110,8 @@ def optimize(
         raise ValueError("Invalid registration settings")
     if not 0 < pose_scale <= 1 or not 0 <= photo <= 2:
         raise ValueError("Invalid pose or color weight")
+    if not 0 <= translation_limit <= 0.028:
+        raise ValueError("Invalid translation limit")
     if not 0 <= pivot <= 1:
         raise ValueError("Invalid camera pivot")
     if not 0 <= rotation_limit <= 0.055:
@@ -155,7 +160,7 @@ def optimize(
     for step in range(steps + 1):
         solver.zero_grad(set_to_none=True)
         views, angles, translations = transformed_views(
-            initial, pose * pose_scale, rotation_limit, pivot
+            initial, pose * pose_scale, rotation_limit, pivot, translation_limit
         )
         lattice = field.detach() if step < warmup else field
         flow = bounded(lattice.movedim(1, -1), limit).movedim(-1, 1)
