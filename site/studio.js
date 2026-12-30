@@ -5,6 +5,8 @@ import {rangefinder} from './camera.js'
 import matched from '../evidence/bundle_trial.json'
 import focal from '../evidence/focal_trial.json'
 import report from '../evidence/sparse_surface_t4.json'
+import controls from '../evidence/joint_trial.json'
+import staged from '../evidence/staged_trial.json'
 
 const $=id=>document.getElementById(id), notice=t=>$('notice').textContent=t
 const tabs=['studio','results','setup']
@@ -20,7 +22,7 @@ function navigate(){
 }
 onhashchange=navigate;navigate()
 let stats,names
-function choose(){
+function chooseLegacy(){
   const key=$('trial').value, previous=key==='previous'
   const bundle=key.startsWith('match-')
   const experiment=bundle?matched[key.slice(6)].metrics:previous?report.reserved:focal[key].metrics
@@ -31,6 +33,22 @@ function choose(){
   $('scope').textContent=(key.endsWith('flower')?'Five photos of a flower paperweight. ':'Four photos of a box. ')+
     'Compare eight reserved views from the same object. These development trials measure the real pipeline, separately from the studio simulation.'
   $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/'+(bundle?'BUNDLE_TRIAL':previous?'SPARSE_SURFACE':'FOCAL_TRIAL')+'.md'
+}
+function choose(){
+  const key=$('trial').value, joint=key.startsWith('joint-')
+  const edge=$('metric').querySelector('[value="edge_f1"]')
+  edge.disabled=edge.hidden=!joint
+  if(!joint && $('metric').value==='edge_f1')$('metric').value='silhouette_iou'
+  if(joint){
+    const id=key.slice(6)
+    const base=controls[id]
+    const frames=[base.guided,base.camera,base.joint,staged[id].balanced]
+    stats=frames.map(entry=>entry.metrics)
+    names=['Guided texture','Camera only','Joint from start','Staged joint fit']
+    const object={box:'Lock box · 4 photos',flower:'Flower paperweight · 5 photos',rhino:'Rhino · 4 photos'}[id]
+    $('scope').textContent=object+'. Compare the same eight reserved views. The staged fit adjusts cameras first, then the surface. These three development objects still show blur and distortion.'
+    $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/JOINT_GEOMETRY.md'
+  }else chooseLegacy()
   $('frame').replaceChildren(new Option('Average of eight views',-1))
   for(const [i,row] of stats[0].per_view.entries())$('frame').add(new Option('Frame '+Number(row.image.slice(2,5)),i))
   results()
@@ -43,11 +61,11 @@ function results(){
   values.forEach((value,i)=>{
     const row=document.createElement('div');row.className=value===best?'row best':'row'
     const unit=m==='foreground_psnr_db'?' dB':''
-    const cap=m==='ssim'||m==='silhouette_iou'?1:max
+    const cap=['ssim','silhouette_iou','edge_f1'].includes(m)?1:max
     row.innerHTML=names[i]+'<strong>'+value.toFixed(unit?2:4)+unit+'</strong><i><em style="width:'+value/cap*100+'%"></em></i>'
     $('bars').append(row)
   })
-  $('finding').textContent=({silhouette_iou:'Higher overlap means a closer outline. Filled gaps can still hide behind a high score.',gradient_mae:'Lower error means edges match the photograph more closely. Noise and misplaced edges both increase error.',ssim:'Higher scores indicate more similar image structure. The background also contributes.',foreground_psnr_db:'Higher values mean closer color agreement inside the object mask.'})[m]
+  $('finding').textContent=({edge_f1:'Higher scores mean more edges match nearby edges in the photo. Repeated textures can inflate this score.',silhouette_iou:'Higher overlap means a closer outline. Filled gaps can still hide behind a high score.',gradient_mae:'Lower error means edges match the photograph more closely. Noise and misplaced edges both increase error.',ssim:'Higher scores indicate more similar image structure. The background also contributes.',foreground_psnr_db:'Higher values mean closer color agreement inside the object mask.'})[m]
 }
 $('frame').onchange=$('metric').onchange=results
 $('trial').onchange=choose;choose()

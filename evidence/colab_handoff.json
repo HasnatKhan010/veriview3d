@@ -1,0 +1,28 @@
+{
+  "solver_commit": "dc019008501c3d1d6572262fbe54fbd05c4ccf64",
+  "mode": "original",
+  "refinement": "staged",
+  "texture": "guided",
+  "cases": [
+    {
+      "object": "rhino",
+      "source": "folder packer",
+      "photos": 4,
+      "device": "Tesla T4",
+      "points": 120340,
+      "bytes": 3850880,
+      "color_support": 0.7451969419976733,
+      "model_sha256": "26328eb319195e511c3a11267a34796b3329ea0f6dc8973326b7d21012bf16b4"
+    },
+    {
+      "object": "flower",
+      "source": "approved review download",
+      "photos": 5,
+      "device": "Tesla T4",
+      "points": 121480,
+      "bytes": 3887360,
+      "color_support": 0.5431758314125782,
+      "model_sha256": "f36e7581a0d8eaa84e8b20eff98cde8b0a951d68c6767472fd83d3de1582b3c4"
+    }
+  ]
+}

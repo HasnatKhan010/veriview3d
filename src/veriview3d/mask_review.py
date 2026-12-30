@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 from .capture_input import load_capture, capture_manifest_hash
+from .focal_prior import long_edge_intrinsics
 from .reconstruction_jobs import ID, atomic_json
 
 _lock = threading.RLock()
@@ -184,6 +185,40 @@ class MaskReviews:
                 for row in record['photos']:
                     archive.writestr(f'photo_{row["index"]}_mask.png', self.image(review_id, row['index'], 'mask'))
             return stream.getvalue()
+
+    def colab_capture(self, review_id, equivalent_mm):
+        """Package only approved, frozen input pixels for the separate DA3 workflow."""
+        if not np.isfinite(equivalent_mm) or not 1 <= equivalent_mm <= 2000:
+            raise ValueError('Enter the 35 mm equivalent focal length in millimetres')
+
+        def resize(image, side, mask=False):
+            shape = tuple(round(n * side / max(image.size)) for n in image.size)
+            method = Image.Resampling.NEAREST if mask else Image.Resampling.LANCZOS
+            canvas = Image.new('L' if mask else 'RGB', (side, side), 0 if mask else (127, 127, 127))
+            canvas.paste(image.resize(shape, method), tuple((side - n) // 2 for n in shape))
+            return np.asarray(canvas)
+
+        rgb, original, masks, prior = [], [], [], []
+        with _lock:
+            # Reuse the revision and checksum checks under the same review lock.
+            approved = self.export(review_id)
+            with zipfile.ZipFile(BytesIO(approved)) as archive:
+                rows = json.loads(archive.read('approved_masks.json'))['photos']
+                for row in rows:
+                    index = row['index']
+                    with Image.open(BytesIO(self.image(review_id, index, 'photo'))) as image:
+                        photo = image.convert('RGB')
+                    pixels = checked_mask(archive.read(f'photo_{index}_mask.png'), photo.size)
+                    mask = resize(Image.fromarray(pixels), 512, mask=True) > 0
+                    if not mask.any() or np.all(pixels):
+                        raise ValueError(f'Check the foreground and background of mask {index}')
+                    masks.append(mask)
+                    rgb.append(resize(photo, 512))
+                    original.append(resize(photo, 756))
+                    prior.append(long_edge_intrinsics(*photo.size, equivalent_mm))
+        stream = BytesIO()
+        np.savez_compressed(stream, rgb=rgb, masks=masks, original=original, prior=prior)
+        return stream.getvalue()
 
     def delete(self, review_id):
         with _lock:
