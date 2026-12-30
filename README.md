@@ -2,13 +2,13 @@
 
 **Reconstruct a stationary object from four or five photos, then check how well it holds up from another angle.**
 
-[Open the 3D studio](https://hasnatkhan010.github.io/veriview3d/) · [Explore the railway in 3D](https://hasnatkhan010.github.io/veriview3d/railway/) · [Compare real results](https://hasnatkhan010.github.io/veriview3d/#results) · [Run locally](#run-locally) · [Experiment archive](EXPERIMENT_GUIDE.md)
+[Open the 3D studio](https://hasnatkhan010.github.io/veriview3d/) · [Railway](https://hasnatkhan010.github.io/veriview3d/railway/) · [Bonsai](https://hasnatkhan010.github.io/veriview3d/bonsai/) · [Compare real results](https://hasnatkhan010.github.io/veriview3d/#results) · [Run locally](#run-locally) · [Reconstruct on Colab](#reconstruct-on-colab)
 
 [![VeriView3D studio showing an orange camera and five selectable views](docs/assets/studio.png)](https://hasnatkhan010.github.io/veriview3d/)
 
 Try **Build point cloud** in the studio, switch between four and five views, then rotate the camera to see missing surfaces. The demo uses synthetic depth. **Open .splat** previews positions and colors from your own file in the browser without uploading it.
 
-For real photos, the local app checks your shots, lets you correct object masks and runs a separate GPU workflow to produce a rotatable Gaussian model.
+For real photos, start with four or five overlapping views of a stationary object. The local app checks the photos and supports mask review. A separate GPU workflow produces a rotatable Gaussian model. **Research preview.** Thin parts may merge, lettering may blur and unseen surfaces may be incorrect. Do not use the output for measurements.
 
 ## Run locally
 
@@ -33,12 +33,36 @@ Open [the capture app](http://127.0.0.1:8000/). Keep the object still, use the s
 | --- | --- |
 | [Capture](CAPTURE_OBJECT_BOX.md) | Draw a box around the whole object. Retake blurred or clipped views. |
 | [Review masks](MASK_REVIEW.md) | Check narrow gaps, handles and protruding parts before approving the foreground. |
-| [Reconstruct](CAPTURE_JOB_WORKFLOW.md) | Configure the GPU worker separately. Review what will be sent to the provider before starting a cloud job. |
-| [Refine on Colab](BUNDLE_TRIAL.md#run-on-your-own-capture) | Keep the original model and compare feature matching, bundle adjustment and depth optimization. |
+| [Kaggle worker](CAPTURE_JOB_WORKFLOW.md) | Configure the private segmentation worker if you need initial masks. The existing Kaggle reconstruction option remains available. |
+| [Colab reconstruction](#reconstruct-on-colab) | Use approved masks or supply your own. The notebook runs staged camera and surface refinement with guided texture fitting. |
+
+## Reconstruct on Colab
+
+1. **Prepare one input file.** In the local mask review page, approve all four or five masks. Enter the original camera's 35 mm equivalent focal length, then choose **Download capture.npz**. Alternatively, if you already have binary masks, follow the [folder instructions](MULTIVIEW_TRIAL.md#try-four-or-five-photos) and run `python scripts/pack_da3.py capture results/capture.npz`. This route needs no Kaggle account.
+2. **Run the [Colab notebook](https://colab.research.google.com/github/HasnatKhan010/veriview3d/blob/main/notebooks/reconstruct.ipynb).** Choose a fresh T4 runtime when available. Run the cells in order and select the NPZ file when prompted. The archive contains image pixels. Only upload authorized photos. The [DA3-Large 1.1 checkpoint](https://huggingface.co/depth-anything/DA3-LARGE-1.1) is licensed for noncommercial use under CC BY-NC 4.0.
+3. **Inspect the model.** Extract `result.zip`, open `model.splat` in the studio for a local point preview and keep `model.json` with the model. The color support fraction counts directly observed Gaussians. It cannot establish geometry accuracy. Release the runtime after saving the download.
+
+The [notebook source](notebooks/reconstruct.ipynb) pins the tested solver revision. To use the same settings in a prepared CUDA checkout, run
+
+```sh
+python experiments/reconstruct_da3.py capture.npz model.splat --mode original --refinement staged --texture guided
+```
 
 ## How accurate is it?
 
-The table compares the original model with the matched, depth-optimized version on **eight reserved views per object**. Foreground PSNR measures color agreement inside the object. Silhouette IoU measures outline overlap. Higher is better for both.
+The latest comparison uses **eight reserved photographs per object**. It starts from three previously selected depth models and compares guided texture fitting with the staged camera and surface update. The notebook uses a single input mode for new objects. These development results are not a guarantee for a new capture.
+
+| Object | Input photos | Foreground PSNR ↑ | Silhouette IoU ↑ | Edge F1 ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| Lock box | 4 | 16.22 → **16.91 dB** | 0.928 → **0.931** | 0.567 → **0.612** |
+| Flower paperweight | 5 | 12.63 → **12.79 dB** | 0.895 → **0.897** | 0.780 → **0.784** |
+| Rhino | 4 | 11.70 → **11.75 dB** | 0.791 → **0.794** | 0.559 → **0.583** |
+
+Foreground PSNR measures color agreement, IoU measures silhouette overlap and edge F1 checks whether interior edges occur near the photographed edges. Camera rotation estimates worsened for the flower and rhino. [Read the limitations and all 11 configurations](JOINT_GEOMETRY.md) or [inspect the staged scores](evidence/staged_trial.json).
+
+### Earlier matching and depth experiments
+
+This earlier two-object study compared the original model with the matched, depth-optimized version.
 
 | NAVI object | Input photos | Foreground PSNR | Silhouette IoU |
 | --- | ---: | ---: | ---: |

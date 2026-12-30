@@ -63,6 +63,34 @@ def test_bad_masks_and_source_hashes_are_rejected(tmp_path):
     with pytest.raises(ValueError,match='checksum'):reviews.approve(rid,1,1)
 
 
+def test_colab_capture_requires_approved_masks_and_preserves_framing(tmp_path):
+    reviews, record, _, _ = prepared(tmp_path)
+    rid = record['review_id']
+    with pytest.raises(ValueError, match='every mask'):
+        reviews.colab_capture(rid, 27)
+    for invalid in [0, float('inf'), float('nan')]:
+        with pytest.raises(ValueError, match='focal length'):
+            reviews.colab_capture(rid, invalid)
+    mask = np.zeros((80, 64), dtype=np.uint8)
+    mask[20:60, 16:48] = 255
+    for index in range(1, 5):
+        saved = reviews.save(rid, index, 1, png(mask))
+        reviews.approve(rid, index, saved['photos'][index - 1]['revision'])
+    with np.load(BytesIO(reviews.colab_capture(rid, 27)), allow_pickle=False) as archive:
+        assert set(archive.files) == {'rgb', 'original', 'prior', 'masks'}
+        assert archive['rgb'].shape == (4, 512, 512, 3)
+        assert archive['original'].shape == (4, 756, 756, 3)
+        assert archive['masks'].dtype == bool
+        assert archive['masks'][:, 256, 256].all()
+        assert not archive['masks'][:, :126].any()
+        assert (archive['rgb'][:, :, :50] == 127).all()
+        assert np.allclose(archive['prior'][:, 1, 1], 384)
+    mask[35, 38] = 0
+    reviews.save(rid, 2, 2, png(mask))
+    with pytest.raises(ValueError, match='every mask'):
+        reviews.colab_capture(rid, 27)
+
+
 def test_approved_job_snapshots_do_not_follow_later_edits(tmp_path):
     reviews,record,_,_=prepared(tmp_path);rid=record['review_id']
     jobs=ReconstructionJobs(tmp_path/'jobs')

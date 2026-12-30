@@ -1,4 +1,22 @@
-# Completion plan and current limits
+# VeriView3D handoff
+
+The supported demonstration is a visual reconstruction of one stationary rigid object from four or five overlapping, same-lens photos. Start with the [local capture and Colab instructions](README.md#reconstruct-on-colab). The hosted studio shows a synthetic capture exercise, measured results and the two larger scenes. Private sparse models stay local.
+
+## Verified workflow
+
+| Step | Verification |
+| --- | --- |
+| Capture | The folder packer prepared four rhino photos. The local review page exported five paperweight photos with approved masks. Both the 512- and 756-pixel inputs, masks and focal matrices from the review matched the archived input arrays. |
+| T4 reconstruction | The notebook setup and reconstruction commands ran in a fresh free Colab runtime using the CLI. The four-photo run produced 120,340 Gaussians and the five-photo run produced 121,480. Both used the notebook's original-resolution mode, staged refinement and guided texture. [Saved result checks](evidence/colab_handoff.json) record file hashes and point counts. |
+| Download | Both archives contained the model and camera summary. The models passed byte-count, finite-coordinate and positive-scale checks. Colab's interactive upload and download widgets were not exercised in this CLI test. |
+| Evaluation | [Staged refinement](JOINT_GEOMETRY.md) was tested with 24 reserved photos of three development objects. That comparison uses previously selected modes for each object. The separate notebook checks above demonstrate the workflow and do not add new accuracy measurements. |
+| Viewing | The local sparse previews support rotating the same model across fit versions. The Railway and Bonsai public viewers were checked in WebGL and Lite modes. |
+
+The project is ready for a research demonstration. The latch can stretch, lettering can blur and thin legs can merge. Camera rotation errors increased for two objects. Independent captures, metric dimensions, hidden surfaces and unrestricted object categories remain unverified.
+
+## Earlier application acceptance plan
+
+The original product criteria below describe the earlier Kaggle adapter. The Colab path is a separate option.
 
 The deliverable is a usable application with a measured reconstruction engine. A collection of demonstrations or failed ablations does not complete it.
 

@@ -41,12 +41,12 @@
 <section id="results" hidden>
 <div class="intro"><h2>What holds up<br>in rotation<span>?</span></h2><p id="scope"></p><a id="paper" href="https://github.com/HasnatKhan010/veriview3d/blob/main/FOCAL_TRIAL.md">Read the experiment ↗</a></div>
 <div class="chart">
-<label for="trial">Experiment</label><select id="trial"><option value="match-box">Box · 4 photos · Matching</option><option value="match-flower">Flower · 5 photos · Matching</option><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
-<label for="metric">Measurement</label><select id="metric"><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select>
+<label for="trial">Experiment</label><select id="trial"><option value="joint-box">Box · 4 photos · Joint fit</option><option value="joint-flower">Flower · 5 photos · Joint fit</option><option value="joint-rhino">Rhino · 4 photos · Joint fit</option><option value="match-box">Box · 4 photos · Matching</option><option value="match-flower">Flower · 5 photos · Matching</option><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
+<label for="metric">Measurement</label><select id="metric"><option value="edge_f1">Edge matching (F1)</option><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select>
 <label for="frame">View</label><select id="frame"><option value="-1">Average of eight views</option></select><div id="bars" aria-live="polite"></div><p id="finding"></p></div>
 </section>
 <section id="setup" hidden>
-<div class="intro"><h2>Try your<br>own photos<span>.</span></h2><p>Run VeriView3D locally to check photos and edit masks. Reconstruction uses a separate GPU workflow. The browser demo uses synthetic depth.</p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/CAPTURE_JOB_WORKFLOW.md">GPU setup guide ↗</a></div>
+<div class="intro"><h2>Try your<br>own photos<span>.</span></h2><p>Run VeriView3D locally to check photos and edit masks. Reconstruction uses a separate GPU workflow. The browser demo uses synthetic depth.</p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/README.md#reconstruct-on-colab">GPU setup guide ↗</a></div>
 <div class="guide">
 <details open><summary>Install and launch</summary><p>Use Python 3.11 or newer in an active virtual environment.</p><pre id="cmd">git clone https://github.com/HasnatKhan010/veriview3d.git
 cd veriview3d
@@ -58,4 +58,3 @@ python scripts/run_local_app.py</pre><button id="copy">Copy commands</button></d
 </main>
 <script type="module" src="app.js"></script>
 </body></html>
-

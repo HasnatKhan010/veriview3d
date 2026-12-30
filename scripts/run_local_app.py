@@ -11,7 +11,7 @@ import re
 import sys
 import tempfile
 import traceback
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -24,7 +24,7 @@ store = CaptureSessionStore(ROOT / "data" / "sessions")
 from veriview3d.reconstruction_jobs import ReconstructionJobs
 from veriview3d.mask_review import MaskReviews, enclosed_hole_preview
 mask_reviews = MaskReviews(ROOT / 'data/mask_reviews')
-mask_review_path = re.compile(r'^/api/mask-reviews/([0-9a-f]{32})(?:/(?:photos/([1-5])/(photo|mask|approve|hole-preview)|(approved\.zip)))?$')
+mask_review_path = re.compile(r'^/api/mask-reviews/([0-9a-f]{32})(?:/(?:photos/([1-5])/(photo|mask|approve|hole-preview)|(approved\.zip|capture\.npz)))?$')
 jobs = ReconstructionJobs(ROOT / "data" / "reconstruction_jobs")
 job_path = re.compile(r"^/api/reconstructions/([0-9a-f]{32})(?:/(asset\.splat|preview))?$")
 
@@ -293,15 +293,23 @@ class Handler(BaseHTTPRequestHandler):
                 review_id, index, kind, export = review_match.groups()
                 if not index and not export:
                     return self._json(200, mask_reviews.read(review_id))
-                if kind == 'hole-preview':
+                if export == 'capture.npz':
+                    focal = parse_qs(urlsplit(self.path).query).get('equivalent_mm', [])
+                    if len(focal) != 1:
+                        raise ValueError('Supply one 35 mm equivalent focal length')
+                    data = mask_reviews.colab_capture(review_id, float(focal[0]))
+                elif kind == 'hole-preview':
                     data = mask_reviews.preview_holes(review_id,int(index),int(self.headers.get('X-Mask-Revision','-1')))
                 else: data = mask_reviews.export(review_id) if export else mask_reviews.image(review_id, int(index), kind)
                 self.send_response(200)
-                self.send_header('Content-Type', 'application/zip' if export else 'image/png')
+                mime = 'application/octet-stream' if export == 'capture.npz' else 'application/zip'
+                self.send_header('Content-Type', mime if export else 'image/png')
                 self.send_header('Content-Length', str(len(data)))
                 self.send_header('Cache-Control', 'no-store')
                 self.send_header('X-Content-Type-Options', 'nosniff')
-                if export: self.send_header('Content-Disposition', 'attachment; filename="approved-masks.zip"')
+                if export:
+                    filename = 'capture.npz' if export == 'capture.npz' else 'approved-masks.zip'
+                    self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
                 self.end_headers(); self.wfile.write(data); return
             except Exception as error:
                 return self._error(error)
