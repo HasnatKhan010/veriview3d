@@ -11,7 +11,7 @@ from infer_da3 import infer, load_model
 from multiview_geometry import normalize
 
 
-def run(capture, output, mode, strict=False, texture="baseline"):
+def run(capture, output, mode, strict=False, texture="baseline", refinement="none"):
     with np.load(capture, allow_pickle=False) as package:
         inputs = {key: package[key] for key in ("rgb", "masks", "prior")}
         frames = package["original"] if mode == "original" else inputs["rgb"]
@@ -38,6 +38,13 @@ def run(capture, output, mode, strict=False, texture="baseline"):
         {"views": views, "depth": depth, "bounds": bounds},
         tolerance=0.0 if strict else 12.0,
     )
+    diagnostics = {}
+    if refinement != "none":
+        from joint_fit import PRESETS, refine_capture
+
+        records, views, support, diagnostics = refine_capture(
+            records, inputs, views, PRESETS[refinement]
+        )
     registration = []
     if texture != "baseline":
         from texture_fit import refine_texture
@@ -52,6 +59,8 @@ def run(capture, output, mode, strict=False, texture="baseline"):
         raise ValueError("Invalid surface")
     summary = {
         "mode": mode,
+        "refinement": refinement,
+        "geometry_fit": diagnostics,
         "texture": texture,
         "registration": registration,
         "strict": strict,
@@ -77,6 +86,12 @@ if __name__ == "__main__":
     )
     parser.add_argument("--strict", action="store_true", help="Require every view to agree")
     parser.add_argument(
+        "--refinement",
+        choices=["none", "camera", "staged"],
+        default="none",
+        help="Optional camera correction or staged camera and surface refinement",
+    )
+    parser.add_argument(
         "--texture",
         choices=["baseline", "aligned", "guided", "both"],
         default="baseline",
@@ -85,4 +100,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.output.suffix != ".splat":
         parser.error("Output must end in .splat")
-    run(args.capture, args.output, args.mode, args.strict, args.texture)
+    run(args.capture, args.output, args.mode, args.strict, args.texture, args.refinement)
