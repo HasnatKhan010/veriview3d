@@ -7,7 +7,6 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter, label
 from scipy.spatial.transform import Rotation
-from skimage.measure import marching_cubes
 import torch
 import torch.nn.functional as F
 
@@ -46,6 +45,8 @@ def surface(bounds, masks, views, ks, resolution=224):
 
 
 def discs_from_field(field, step, lo):
+    from skimage.measure import marching_cubes
+
     components, count = label(field > 0)
     if not count:
         raise ValueError('Empty silhouette intersection')
@@ -112,7 +113,17 @@ def accumulate(index, values, length):
     return values.new_zeros(length, values.shape[1]).index_add_(0, index, values)
 
 
-def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False, smoothing=1.):
+def edge_affinity(guide, neighbors, confidence, sigma):
+    """Color-aware diffusion on a fixed spatial graph, with a uniform fallback."""
+    if not 0 < sigma <= 1:
+        raise ValueError("Invalid edge scale")
+    distance = (guide[:, None] - guide[neighbors]).square().mean(-1, keepdim=True)
+    support = confidence[:, None] * confidence[neighbors]
+    weights = 1 - support + support / (1 + distance / sigma**2)
+    return weights / weights.sum(1, keepdim=True)
+
+
+def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False, smoothing=1., edge_sigma=None):
     # Only visible contributions receive gradients. Freeze geometry and opacity.
     offset = images.shape[1] * images.shape[2]
     p, i, w = [torch.cat(col) for col in zip(*[(p + n * offset, i, w) for n, (p, i, w) in enumerate(maps)])]
@@ -137,12 +148,19 @@ def fit(records, maps, images, masks, iterations=100, prior=False, smooth=False,
         neighbors = cKDTree(xyz).query(xyz, k=13)[1][:, 1:]
         neighbors = torch.as_tensor(neighbors, device='cuda')
         confidence = mass / (mass + .15)
+        if edge_sigma is not None:
+            # Freeze affinities from the pre-fit colors. Unsupported samples
+            # should still borrow from their neighbors across uncertain edges.
+            guide = gpu(records['rgba'][:, :3]) / 255
+            affinity = edge_affinity(guide, neighbors, confidence, edge_sigma)
     colors = initial.clone()
     for _ in range(iterations):
         error = (accumulate(p, w * colors[i], len(target)) - alpha * target) * valid
         grad = accumulate(i, error[p] * w, len(records))
         if smooth:
-            laplacian = colors - colors[neighbors].mean(1)
+            adjacent = colors[neighbors]
+            average = adjacent.mean(1) if edge_sigma is None else (adjacent * affinity).sum(1)
+            laplacian = colors - average
             colors = (colors - .55 * confidence * grad / mass.clamp_min(.01)
                       - smoothing * (.64 - .47 * confidence) * laplacian).clamp(0, 1)
             continue

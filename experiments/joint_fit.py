@@ -4,9 +4,11 @@ from joint_geometry import optimize
 from surface_trial import fit
 from texture_fit import project_inputs
 
+STAGED = {"warmup": 36, "limit": 0.009, "width": 14, "photo": 0.35}
 PRESETS = {
     "camera": {"mode": "camera"},
-    "staged": {"warmup": 36, "limit": 0.009, "width": 14, "photo": 0.35},
+    "staged": STAGED,
+    "stable": {**STAGED, "pivot": 0.65, "rotation_limit": 0.035},
 }
 
 

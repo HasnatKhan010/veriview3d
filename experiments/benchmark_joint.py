@@ -9,30 +9,54 @@ import cv2
 import numpy as np
 import torch
 from focal_trial import render
-from joint_fit import PRESETS
-from joint_geometry import optimize
+from joint_fit import PRESETS, refine_capture
 from surface_trial import FORMAT
-from texture_fit import observations, project_inputs, recolor, selective_fit
+from texture_fit import EDGE_SIGMA, refine_texture
 
 
 def run_case(raw, views, inputs, settings):
-    model = raw.copy()
-    metrics = {}
+    model, metrics, texture = raw.copy(), {}, "guided"
     if settings is not None:
-        xyz, views, metrics = optimize(
-            raw["xyz"], views, inputs["prior"], inputs["rgb"], inputs["masks"], **settings
-        )
-        model["xyz"] = xyz
-    images, masks, maps = project_inputs(model, inputs, views)
-    if settings is not None:
-        model = recolor(model, maps, images, masks)
-    aligned, _ = observations(model, maps, images, masks)
-    model = selective_fit(model, maps, aligned, masks, selective=False)
+        options = settings.copy()
+        if "edge_sigma" in options:
+            if options.pop("edge_sigma") != EDGE_SIGMA:
+                raise ValueError("Unsupported edge scale")
+            texture = "edge"
+        model, views, _, metrics = refine_capture(raw, inputs, views, options)
+    model, _ = refine_texture(model, inputs, views, texture)
     metrics["views"] = views.tolist()
     return model, metrics
 
 
+MODERATE = {**PRESETS["staged"], "rotation_limit": 0.020}
+
 TRIALS = {
+    "stability": {
+        "original_guided": None,
+        "original_staged": PRESETS["staged"],
+        "stable": PRESETS["stable"],
+        "stable_edge": {**PRESETS["stable"], "edge_sigma": EDGE_SIGMA},
+    },
+    "hybrid": {
+        "near": {**PRESETS["staged"], "pivot": 0.35, "rotation_limit": 0.035},
+        "middle": PRESETS["stable"],
+        "far": {**PRESETS["staged"], "pivot": 0.85, "rotation_limit": 0.035},
+    },
+    "affinity": {
+        "edge": {**MODERATE, "edge_sigma": EDGE_SIGMA},
+        "agreement": {**MODERATE, "photo": 0.8},
+        "combined": {**MODERATE, "photo": 0.8, "edge_sigma": EDGE_SIGMA},
+    },
+    "anchor": {
+        "pivot": {**PRESETS["staged"], "pivot": 1.0, "rotation_limit": 0.020},
+        "pivot_small": {**PRESETS["staged"], "pivot": 1.0, "rotation_limit": 0.009},
+        "pivot_large": {**PRESETS["staged"], "pivot": 1.0, "rotation_limit": 0.035},
+    },
+    "rotation": {
+        "fixed": {**PRESETS["staged"], "rotation_limit": 0.0},
+        "tight": {**PRESETS["staged"], "rotation_limit": 0.009},
+        "moderate": MODERATE,
+    },
     "joint": {
         "guided": None,
         "camera": PRESETS["camera"],

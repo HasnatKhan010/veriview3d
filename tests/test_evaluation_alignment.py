@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from veriview3d.evaluation_alignment import camera_in_source_coordinates
+from veriview3d.evaluation_alignment import camera_in_source_coordinates, pairwise_rotation_error
 
 
 def test_similarity_camera_preserves_projection_and_depth_scale():
@@ -24,3 +24,19 @@ def test_similarity_camera_preserves_projection_and_depth_scale():
 def test_reject_invalid_alignment(scale, rotation):
     with pytest.raises(ValueError):
         camera_in_source_coordinates(np.eye(4), scale, rotation, np.zeros(3), np.zeros(3))
+
+
+def test_relative_rotations_ignore_common_world_rotation():
+    from scipy.spatial.transform import Rotation
+
+    rig = Rotation.from_euler("y", [[10], [70], [90], [210]], degrees=True).as_matrix()
+    world = Rotation.from_euler("x", 57, degrees=True).as_matrix()
+    estimate = rig @ world
+    assert pairwise_rotation_error(estimate, rig) == pytest.approx(0, abs=1e-10)
+    # Three of the six unordered pairs involve this camera.
+    estimate[2] = Rotation.from_euler("z", 8, degrees=True).as_matrix() @ estimate[2]
+    assert pairwise_rotation_error(estimate, rig) == pytest.approx(4.0)
+    with pytest.raises(ValueError):
+        pairwise_rotation_error(estimate[:1], rig[:1])
+    with pytest.raises(ValueError):
+        pairwise_rotation_error(-estimate, rig)

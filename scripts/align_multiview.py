@@ -13,6 +13,7 @@ from prepare_focal_trial import (
 )
 from prepare_multiview import OUT
 from scipy.spatial.transform import Rotation
+from veriview3d.evaluation_alignment import pairwise_rotation_error
 
 
 def annotations(case):
@@ -30,7 +31,7 @@ def annotations(case):
     }
 
 
-def align(views, case, split):
+def align(views, case, split, initial=None):
     rows = annotations(case)
     inputs, reserved = split["inputs"], split["reserved"]
     if (
@@ -52,6 +53,13 @@ def align(views, case, split):
         "mean_angle_deg": float(angles.mean()),
         "center_rms_ratio": float(rms / np.linalg.norm(reference - t, axis=1).mean()),
     }
+    if initial is not None:
+        # Hold the initial alignment fixed to isolate orientation changes from
+        # the change in coordinate frame caused by refitting camera centers.
+        _, original_rot, _, _ = fit_similarity(camera_centers(initial), reference)
+        fixed = (views[:, :, :3] @ original_rot) @ truth[:, :3, :3].transpose(0, 2, 1)
+        metrics["fixed_frame_deg"] = float(np.degrees(Rotation.from_matrix(fixed).magnitude()).mean())
+        metrics["pairwise_deg"] = pairwise_rotation_error(views[:, :, :3], truth[:, :3, :3])
     poses = []
     for idx in reserved:
         v, k = camera(rows[idx])

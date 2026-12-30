@@ -18,7 +18,9 @@ def score(label="joint"):
     report = json.loads((TARGET / (label + ".json")).read_text())
     split = json.loads((SOURCE / "split.json").read_text())
     report["split"] = split
-    for case, (start, _) in CASES.items():
+    predicted = json.loads((SOURCE / "predicted.json").read_text())
+    for case, (start, mode) in CASES.items():
+        initial = np.asarray(predicted[f"{case}_{mode}"]["views"])
         refs = (SOURCE if case == "rhino" else ROOT / "results/focal_trial") / case / "refs"
         folder = TARGET / case
         if set(report[case]) != set(report["variants"]):
@@ -38,7 +40,7 @@ def score(label="joint"):
                 metrics["mean"][key] = float(np.mean([row[key] for row in rows]))
             entry = report[case][name]
             # The alignment here diagnoses poses only. Its fitted transform never affects images.
-            camera, _ = align(np.asarray(entry.pop("views")), case, split[case])
+            camera, _ = align(np.asarray(entry.pop("views")), case, split[case], initial=initial)
             entry.update(source=start, camera=camera, metrics=metrics)
             print(
                 case,
@@ -54,6 +56,7 @@ def score(label="joint"):
                     )
                 ),
                 round(camera["mean_angle_deg"], 3),
+                round(camera["pairwise_deg"], 3),
                 flush=True,
             )
     (ROOT / "evidence" / (label + "_trial.json")).write_text(
