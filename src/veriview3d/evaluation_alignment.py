@@ -19,3 +19,22 @@ def camera_in_source_coordinates(view, scale, rotation, source_mean, target_mean
     result[:3, :3] = view[:3, :3] @ rotation.T
     result[:3, 3] = -result[:3, :3] @ source_center
     return result
+
+
+def pairwise_rotation_error(estimated, reference):
+    """Mean angular error in degrees over unordered world-to-camera rotation pairs."""
+    from scipy.spatial.transform import Rotation
+
+    a, b = (np.asarray(x, dtype=np.float64) for x in (estimated, reference))
+    if a.shape != b.shape or a.ndim != 3 or a.shape[1:] != (3, 3) or len(a) < 2:
+        raise ValueError("Expected matching stacks of at least two rotations")
+    for rotations in (a, b):
+        if (not np.isfinite(rotations).all()
+                or not np.allclose(rotations @ rotations.transpose(0, 2, 1), np.eye(3), atol=1e-4)
+                or not np.allclose(np.linalg.det(rotations), 1, atol=1e-4)):
+            raise ValueError("Invalid camera rotation")
+    i, j = np.triu_indices(len(a), 1)
+    predicted = a[i] @ a[j].transpose(0, 2, 1)
+    actual = b[i] @ b[j].transpose(0, 2, 1)
+    delta = predicted @ actual.transpose(0, 2, 1)
+    return float(np.degrees(Rotation.from_matrix(delta).magnitude()).mean())

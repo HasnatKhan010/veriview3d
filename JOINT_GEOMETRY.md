@@ -2,6 +2,8 @@
 
 Small pose errors can put an edge in the wrong place in several photos. If the optimizer immediately moves the surface to accommodate those errors, it can improve the input outlines and distort the object from another angle. On three development captures, adjusting cameras first and limiting subsequent surface motion worked better on average.
 
+The [follow-up camera study](POSE_STABILITY.md) separates frame alignment from relative rotation errors and tests a constrained update with edge-aware color fitting.
+
 ## Try it
 
 Start with the [DA3 setup and packed capture](MULTIVIEW_TRIAL.md). The noncommercial checkpoint terms still apply. From the repository root in a prepared CUDA environment, run

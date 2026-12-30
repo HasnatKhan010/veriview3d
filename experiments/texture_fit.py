@@ -5,6 +5,8 @@ import torch
 from surface_trial import SIZE, accumulate, fit, gpu, weights
 from texture_flow import align_texture
 
+EDGE_SIGMA = 0.055
+
 
 def observations(records, maps, images, masks, limit=4.0):
     size = images.shape[1]
@@ -33,9 +35,9 @@ def observations(records, maps, images, masks, limit=4.0):
     return gpu(np.stack(aligned)), shifts
 
 
-def recolor(records, maps, images, masks, smoothing=1.0):
+def recolor(records, maps, images, masks, smoothing=1.0, edge_sigma=None):
     candidate = records.copy()
-    fit(candidate, maps, images, masks, smooth=True, smoothing=smoothing)
+    fit(candidate, maps, images, masks, smooth=True, smoothing=smoothing, edge_sigma=edge_sigma)
     return candidate
 
 
@@ -56,7 +58,7 @@ def project_inputs(records, inputs, views, original=None):
     return images, masks, maps
 
 
-def selective_fit(records, maps, aligned, masks, selective=True):
+def selective_fit(records, maps, aligned, masks, selective=True, edge_sigma=None):
     """Use less diffusion on discs that project onto trustworthy image detail."""
     from torch.nn.functional import avg_pool2d
 
@@ -80,14 +82,16 @@ def selective_fit(records, maps, aligned, masks, selective=True):
     confidence = numerator / (mass + 0.05)
     # Smooth weakly observed regions. Keep the low-support update stable.
     diffusion = (1.12 - 0.94 * confidence) if selective else (1.0 - 0.80 * confidence)
-    return recolor(records, maps, aligned, masks, smoothing=diffusion)
+    return recolor(records, maps, aligned, masks, smoothing=diffusion, edge_sigma=edge_sigma)
 
 
 def refine_texture(records, inputs, views, mode="aligned"):
-    if mode not in ("aligned", "guided", "both"):
+    if mode not in ("aligned", "guided", "both", "edge"):
         raise ValueError("Unknown texture mode")
     images, masks, maps = project_inputs(records, inputs, views)
     aligned, report = observations(records, maps, images, masks)
-    if mode == "guided":
-        return selective_fit(records, maps, aligned, masks, selective=False), report
+    if mode in ("guided", "edge"):
+        sigma = EDGE_SIGMA if mode == "edge" else None
+        result = selective_fit(records, maps, aligned, masks, selective=False, edge_sigma=sigma)
+        return result, report
     return recolor(records, maps, aligned, masks, 0.45 if mode == "both" else 1.0), report

@@ -1,0 +1,1423 @@
+{
+  "device": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "opencv": "4.14.0",
+  "variants": {
+    "pivot": {
+      "warmup": 36,
+      "limit": 0.009,
+      "width": 14,
+      "photo": 0.35,
+      "anchor": true,
+      "rotation_limit": 0.02
+    },
+    "pivot_small": {
+      "warmup": 36,
+      "limit": 0.009,
+      "width": 14,
+      "photo": 0.35,
+      "anchor": true,
+      "rotation_limit": 0.009
+    },
+    "pivot_large": {
+      "warmup": 36,
+      "limit": 0.009,
+      "width": 14,
+      "photo": 0.35,
+      "anchor": true,
+      "rotation_limit": 0.035
+    }
+  },
+  "box": {
+    "pivot": {
+      "trace": [
+        {
+          "outline": 0.05672501027584076,
+          "spill": 0.22900497913360596,
+          "loss": 0.08138708025217056
+        },
+        {
+          "outline": 0.015317611396312714,
+          "spill": 0.02501845918595791,
+          "loss": 0.039336904883384705
+        }
+      ],
+      "mean_motion": 0.0041437274776399136,
+      "max_motion": 0.00735112139955163,
+      "rotation_deg": [
+        0.5251218676567078,
+        0.6052041053771973,
+        0.515198290348053,
+        0.7910463213920593
+      ],
+      "translation": [
+        0.008793811313807964,
+        0.01573275588452816,
+        0.014680484309792519,
+        0.014381276443600655
+      ],
+      "source": "support_large",
+      "camera": {
+        "mean_angle_deg": 1.473478028864065,
+        "center_rms_ratio": 0.021333189168311086,
+        "fixed_frame_deg": 1.5019073378476733,
+        "pairwise_deg": 2.0618135855321484
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 21.611,
+            "foreground_psnr_db": 15.3317,
+            "ssim": 0.88306,
+            "silhouette_iou": 0.93527,
+            "gradient_mae": 0.0311274453997612,
+            "contrast_ratio": 0.769793302814864,
+            "edge_precision": 0.6462065331928346,
+            "edge_recall": 0.5525267351646047,
+            "edge_f1": 0.5957061432295384
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 23.0477,
+            "foreground_psnr_db": 16.5741,
+            "ssim": 0.94169,
+            "silhouette_iou": 0.93735,
+            "gradient_mae": 0.02704319916665554,
+            "contrast_ratio": 0.902639193037795,
+            "edge_precision": 0.7872463768115942,
+            "edge_recall": 0.748657357679914,
+            "edge_f1": 0.7674670997554145
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.6234,
+            "foreground_psnr_db": 17.4083,
+            "ssim": 0.93963,
+            "silhouette_iou": 0.94655,
+            "gradient_mae": 0.026453472673892975,
+            "contrast_ratio": 0.806249269916673,
+            "edge_precision": 0.5102639296187683,
+            "edge_recall": 0.6193013617525163,
+            "edge_f1": 0.5595199301537723
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.5602,
+            "foreground_psnr_db": 17.0129,
+            "ssim": 0.94273,
+            "silhouette_iou": 0.92862,
+            "gradient_mae": 0.026187695562839508,
+            "contrast_ratio": 0.7952076836721965,
+            "edge_precision": 0.677245508982036,
+            "edge_recall": 0.7300690521029504,
+            "edge_f1": 0.702665914864554
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.4898,
+            "foreground_psnr_db": 16.6677,
+            "ssim": 0.89766,
+            "silhouette_iou": 0.91888,
+            "gradient_mae": 0.029362643137574196,
+            "contrast_ratio": 0.7782937699466214,
+            "edge_precision": 0.5887323943661972,
+            "edge_recall": 0.6541490006056935,
+            "edge_f1": 0.6197191605841921
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 24.2605,
+            "foreground_psnr_db": 16.8324,
+            "ssim": 0.92141,
+            "silhouette_iou": 0.94195,
+            "gradient_mae": 0.028661318123340607,
+            "contrast_ratio": 0.764079118886139,
+            "edge_precision": 0.7159863945578231,
+            "edge_recall": 0.5954832281634008,
+            "edge_f1": 0.6501986506827339
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.8025,
+            "foreground_psnr_db": 17.4565,
+            "ssim": 0.88165,
+            "silhouette_iou": 0.881,
+            "gradient_mae": 0.027157306671142578,
+            "contrast_ratio": 0.5317391587943283,
+            "edge_precision": 0.48742268041237113,
+            "edge_recall": 0.3401442307692308,
+            "edge_f1": 0.4006782060718728
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 21.9742,
+            "foreground_psnr_db": 17.1743,
+            "ssim": 0.86085,
+            "silhouette_iou": 0.94165,
+            "gradient_mae": 0.0272873193025589,
+            "contrast_ratio": 0.7905424977177665,
+            "edge_precision": 0.560573476702509,
+            "edge_recall": 0.497471436598614,
+            "edge_f1": 0.5271407466138627
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.04616,
+          "foreground_psnr_db": 16.80724,
+          "ssim": 0.90858,
+          "silhouette_iou": 0.92891,
+          "gradient_mae": 0.027910050004720688,
+          "contrast_ratio": 0.7673179993482979,
+          "edge_precision": 0.6217096618305167,
+          "edge_recall": 0.5922253003546156,
+          "edge_f1": 0.6028869814944926
+        }
+      }
+    },
+    "pivot_small": {
+      "trace": [
+        {
+          "outline": 0.05672501027584076,
+          "spill": 0.22900497913360596,
+          "loss": 0.08138708025217056
+        },
+        {
+          "outline": 0.017351344227790833,
+          "spill": 0.03905315697193146,
+          "loss": 0.04217871278524399
+        }
+      ],
+      "mean_motion": 0.004155936185270548,
+      "max_motion": 0.007464950438588858,
+      "rotation_deg": [
+        0.41064661741256714,
+        0.4041792154312134,
+        0.3728218376636505,
+        0.45794519782066345
+      ],
+      "translation": [
+        0.008835217915475368,
+        0.019350985065102577,
+        0.015891630202531815,
+        0.004014531150460243
+      ],
+      "source": "support_large",
+      "camera": {
+        "mean_angle_deg": 1.3991619213089053,
+        "center_rms_ratio": 0.023363623273540735,
+        "fixed_frame_deg": 1.4518703344763735,
+        "pairwise_deg": 1.9904516726008594
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 21.5318,
+            "foreground_psnr_db": 15.2058,
+            "ssim": 0.88156,
+            "silhouette_iou": 0.9329,
+            "gradient_mae": 0.03156035766005516,
+            "contrast_ratio": 0.804514735667342,
+            "edge_precision": 0.706048906048906,
+            "edge_recall": 0.6296917592786748,
+            "edge_f1": 0.6656878679031398
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 23.0867,
+            "foreground_psnr_db": 16.4802,
+            "ssim": 0.94194,
+            "silhouette_iou": 0.93647,
+            "gradient_mae": 0.027148135006427765,
+            "contrast_ratio": 0.904865373923502,
+            "edge_precision": 0.7555309734513275,
+            "edge_recall": 0.765843179377014,
+            "edge_f1": 0.760652127223383
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.6692,
+            "foreground_psnr_db": 17.3888,
+            "ssim": 0.94104,
+            "silhouette_iou": 0.95057,
+            "gradient_mae": 0.026365414261817932,
+            "contrast_ratio": 0.8140733295693481,
+            "edge_precision": 0.5031599416626155,
+            "edge_recall": 0.6175251628182357,
+            "edge_f1": 0.5545071022296785
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.6871,
+            "foreground_psnr_db": 17.0225,
+            "ssim": 0.94454,
+            "silhouette_iou": 0.93256,
+            "gradient_mae": 0.02589896321296692,
+            "contrast_ratio": 0.7950904328302358,
+            "edge_precision": 0.703951367781155,
+            "edge_recall": 0.746390458254865,
+            "edge_f1": 0.7245499985660157
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.5277,
+            "foreground_psnr_db": 16.6447,
+            "ssim": 0.8969,
+            "silhouette_iou": 0.91928,
+            "gradient_mae": 0.02938271500170231,
+            "contrast_ratio": 0.7724598748921412,
+            "edge_precision": 0.5629484670580561,
+            "edge_recall": 0.5917625681405209,
+            "edge_f1": 0.5769960110232352
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 24.1563,
+            "foreground_psnr_db": 16.7346,
+            "ssim": 0.91983,
+            "silhouette_iou": 0.94035,
+            "gradient_mae": 0.02867409959435463,
+            "contrast_ratio": 0.7588868549815208,
+            "edge_precision": 0.6817817014446228,
+            "edge_recall": 0.6333444038525406,
+            "edge_f1": 0.6566710576571608
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.7289,
+            "foreground_psnr_db": 17.3083,
+            "ssim": 0.88097,
+            "silhouette_iou": 0.87719,
+            "gradient_mae": 0.027425527572631836,
+            "contrast_ratio": 0.5518089377582188,
+            "edge_precision": 0.5194479297365119,
+            "edge_recall": 0.3610576923076923,
+            "edge_f1": 0.42600675359516926
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 21.832,
+            "foreground_psnr_db": 16.9505,
+            "ssim": 0.86044,
+            "silhouette_iou": 0.93997,
+            "gradient_mae": 0.027237512171268463,
+            "contrast_ratio": 0.7910059572848831,
+            "edge_precision": 0.5683488486036257,
+            "edge_recall": 0.49484922270088033,
+            "edge_f1": 0.5290584953928001
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.02746,
+          "foreground_psnr_db": 16.71692,
+          "ssim": 0.9084,
+          "silhouette_iou": 0.92866,
+          "gradient_mae": 0.027961590560153127,
+          "contrast_ratio": 0.774088187113399,
+          "edge_precision": 0.6251522669733526,
+          "edge_recall": 0.605058055841303,
+          "edge_f1": 0.6117661766988228
+        }
+      }
+    },
+    "pivot_large": {
+      "trace": [
+        {
+          "outline": 0.05672501027584076,
+          "spill": 0.22900497913360596,
+          "loss": 0.08138708025217056
+        },
+        {
+          "outline": 0.014956670813262463,
+          "spill": 0.02365277335047722,
+          "loss": 0.03882733732461929
+        }
+      ],
+      "mean_motion": 0.004101102706044912,
+      "max_motion": 0.0074136871844530106,
+      "rotation_deg": [
+        0.4440222978591919,
+        0.44809088110923767,
+        0.5807245969772339,
+        0.9226158857345581
+      ],
+      "translation": [
+        0.009216465055942535,
+        0.015852948650717735,
+        0.015410893596708775,
+        0.014980630949139595
+      ],
+      "source": "support_large",
+      "camera": {
+        "mean_angle_deg": 1.4417103794787687,
+        "center_rms_ratio": 0.021282154183033232,
+        "fixed_frame_deg": 1.4705496843022263,
+        "pairwise_deg": 2.059864057929975
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_001.png",
+            "psnr_db": 21.6239,
+            "foreground_psnr_db": 15.3411,
+            "ssim": 0.88178,
+            "silhouette_iou": 0.93539,
+            "gradient_mae": 0.031217405572533607,
+            "contrast_ratio": 0.7618823109990495,
+            "edge_precision": 0.6567665289256198,
+            "edge_recall": 0.5766408052002516,
+            "edge_f1": 0.6141010671655287
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 23.0583,
+            "foreground_psnr_db": 16.6062,
+            "ssim": 0.94126,
+            "silhouette_iou": 0.93633,
+            "gradient_mae": 0.027066290378570557,
+            "contrast_ratio": 0.903710301476178,
+            "edge_precision": 0.7782936738247244,
+            "edge_recall": 0.7422126745435016,
+            "edge_f1": 0.7598250804406936
+          },
+          {
+            "image": "r_013.png",
+            "psnr_db": 25.593,
+            "foreground_psnr_db": 17.3743,
+            "ssim": 0.93931,
+            "silhouette_iou": 0.94718,
+            "gradient_mae": 0.026609022170305252,
+            "contrast_ratio": 0.8075062300443892,
+            "edge_precision": 0.5134194831013916,
+            "edge_recall": 0.6133806986382475,
+            "edge_f1": 0.5589661882251737
+          },
+          {
+            "image": "r_017.png",
+            "psnr_db": 25.5591,
+            "foreground_psnr_db": 17.0113,
+            "ssim": 0.9425,
+            "silhouette_iou": 0.92894,
+            "gradient_mae": 0.026239018887281418,
+            "contrast_ratio": 0.7911276038418361,
+            "edge_precision": 0.6823379923761118,
+            "edge_recall": 0.7024482109227872,
+            "edge_f1": 0.6922470787872085
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 21.493,
+            "foreground_psnr_db": 16.6826,
+            "ssim": 0.89725,
+            "silhouette_iou": 0.91817,
+            "gradient_mae": 0.029420627281069756,
+            "contrast_ratio": 0.7830958646834458,
+            "edge_precision": 0.5947512969179127,
+            "edge_recall": 0.6535433070866141,
+            "edge_f1": 0.6227628129367062
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 24.2607,
+            "foreground_psnr_db": 16.8304,
+            "ssim": 0.92218,
+            "silhouette_iou": 0.94027,
+            "gradient_mae": 0.028534721583127975,
+            "contrast_ratio": 0.7663351983192258,
+            "edge_precision": 0.6903225806451613,
+            "edge_recall": 0.631019594818997,
+            "edge_f1": 0.659340302946275
+          },
+          {
+            "image": "r_020.png",
+            "psnr_db": 20.8411,
+            "foreground_psnr_db": 17.6159,
+            "ssim": 0.88236,
+            "silhouette_iou": 0.88161,
+            "gradient_mae": 0.0270187146961689,
+            "contrast_ratio": 0.5296741011517415,
+            "edge_precision": 0.4989866234292663,
+            "edge_recall": 0.34951923076923075,
+            "edge_f1": 0.41108831464663775
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 22.0364,
+            "foreground_psnr_db": 17.2904,
+            "ssim": 0.86187,
+            "silhouette_iou": 0.94255,
+            "gradient_mae": 0.02709631249308586,
+            "contrast_ratio": 0.7891130908423439,
+            "edge_precision": 0.5908450704225352,
+            "edge_recall": 0.5289380033714178,
+            "edge_f1": 0.5581802746710318
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.05819,
+          "foreground_psnr_db": 16.84403,
+          "ssim": 0.90856,
+          "silhouette_iou": 0.9288,
+          "gradient_mae": 0.027900264132767916,
+          "contrast_ratio": 0.7665555876697763,
+          "edge_precision": 0.6257154062053404,
+          "edge_recall": 0.599712815668881,
+          "edge_f1": 0.609563889977407
+        }
+      }
+    }
+  },
+  "flower": {
+    "pivot": {
+      "trace": [
+        {
+          "outline": 0.14317451417446136,
+          "spill": 1.6965004205703735,
+          "loss": 0.18238650262355804
+        },
+        {
+          "outline": 0.05130235105752945,
+          "spill": 0.1952478289604187,
+          "loss": 0.08000342547893524
+        }
+      ],
+      "mean_motion": 0.00429428368806839,
+      "max_motion": 0.007511447183787823,
+      "rotation_deg": [
+        0.9891631603240967,
+        0.7752353549003601,
+        1.0109148025512695,
+        0.9656813144683838,
+        0.9433919191360474
+      ],
+      "translation": [
+        0.01106532197445631,
+        0.022741705179214478,
+        0.007989942096173763,
+        0.014152527786791325,
+        0.00956711731851101
+      ],
+      "source": "support_rays",
+      "camera": {
+        "mean_angle_deg": 1.959250575160587,
+        "center_rms_ratio": 0.038863711914414546,
+        "fixed_frame_deg": 1.9773831588314763,
+        "pairwise_deg": 2.975173440753178
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 24.986,
+            "foreground_psnr_db": 15.2756,
+            "ssim": 0.94615,
+            "silhouette_iou": 0.934,
+            "gradient_mae": 0.07568678259849548,
+            "contrast_ratio": 0.4738269532152899,
+            "edge_precision": 0.9393939393939394,
+            "edge_recall": 0.7824639289678136,
+            "edge_f1": 0.8537776388780374
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.4729,
+            "foreground_psnr_db": 11.6498,
+            "ssim": 0.88866,
+            "silhouette_iou": 0.88921,
+            "gradient_mae": 0.06767584383487701,
+            "contrast_ratio": 0.5767565082908959,
+            "edge_precision": 0.8002799813345777,
+            "edge_recall": 0.6799061202383102,
+            "edge_f1": 0.735198441108706
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 21.082,
+            "foreground_psnr_db": 11.8851,
+            "ssim": 0.90809,
+            "silhouette_iou": 0.88855,
+            "gradient_mae": 0.06100883334875107,
+            "contrast_ratio": 0.5211866943989082,
+            "edge_precision": 0.8514382402707276,
+            "edge_recall": 0.595503300330033,
+            "edge_f1": 0.7008358912660654
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.2931,
+            "foreground_psnr_db": 12.2069,
+            "ssim": 0.92309,
+            "silhouette_iou": 0.92066,
+            "gradient_mae": 0.07576505839824677,
+            "contrast_ratio": 0.6482910019948169,
+            "edge_precision": 0.8599047352199496,
+            "edge_recall": 0.7860355029585799,
+            "edge_f1": 0.8213125062099166
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 21.2941,
+            "foreground_psnr_db": 13.0751,
+            "ssim": 0.90473,
+            "silhouette_iou": 0.87426,
+            "gradient_mae": 0.06384806334972382,
+            "contrast_ratio": 0.4965180766358747,
+            "edge_precision": 0.8529595015576324,
+            "edge_recall": 0.669419691371441,
+            "edge_f1": 0.7501257097273667
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 20.036,
+            "foreground_psnr_db": 11.1391,
+            "ssim": 0.91192,
+            "silhouette_iou": 0.87164,
+            "gradient_mae": 0.0765562653541565,
+            "contrast_ratio": 0.572673881319603,
+            "edge_precision": 0.8640429338103757,
+            "edge_recall": 0.7032839962997225,
+            "edge_f1": 0.7754190345239732
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 24.2628,
+            "foreground_psnr_db": 15.2261,
+            "ssim": 0.93702,
+            "silhouette_iou": 0.93605,
+            "gradient_mae": 0.07231582701206207,
+            "contrast_ratio": 0.4643341827703899,
+            "edge_precision": 0.9264754368611935,
+            "edge_recall": 0.7548812044224888,
+            "edge_f1": 0.8319221234486782
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 19.8692,
+            "foreground_psnr_db": 11.0655,
+            "ssim": 0.8848,
+            "silhouette_iou": 0.86978,
+            "gradient_mae": 0.06447120010852814,
+            "contrast_ratio": 0.6063830030144953,
+            "edge_precision": 0.8071216617210683,
+            "edge_recall": 0.6924301379554297,
+            "edge_f1": 0.7453898740849133
+          }
+        ],
+        "mean": {
+          "psnr_db": 21.78701,
+          "foreground_psnr_db": 12.6904,
+          "ssim": 0.91306,
+          "silhouette_iou": 0.89802,
+          "gradient_mae": 0.0696659842506051,
+          "contrast_ratio": 0.5449962877050343,
+          "edge_precision": 0.8627020537711831,
+          "edge_recall": 0.7079904853179774,
+          "edge_f1": 0.7767476524059571
+        }
+      }
+    },
+    "pivot_small": {
+      "trace": [
+        {
+          "outline": 0.14317451417446136,
+          "spill": 1.6965004205703735,
+          "loss": 0.18238650262355804
+        },
+        {
+          "outline": 0.0823664739727974,
+          "spill": 0.6468562483787537,
+          "loss": 0.11814072728157043
+        }
+      ],
+      "mean_motion": 0.004610945004969835,
+      "max_motion": 0.007488150615245104,
+      "rotation_deg": [
+        0.44474151730537415,
+        0.3963925540447235,
+        0.46837857365608215,
+        0.4359859526157379,
+        0.46306851506233215
+      ],
+      "translation": [
+        0.01614445447921753,
+        0.02024928107857704,
+        0.0023989530745893717,
+        0.0163966566324234,
+        0.010938580147922039
+      ],
+      "source": "support_rays",
+      "camera": {
+        "mean_angle_deg": 2.063597250170143,
+        "center_rms_ratio": 0.03866915810658952,
+        "fixed_frame_deg": 2.0769373716817907,
+        "pairwise_deg": 3.2122177242981977
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 24.8119,
+            "foreground_psnr_db": 15.1571,
+            "ssim": 0.9453,
+            "silhouette_iou": 0.93058,
+            "gradient_mae": 0.07479725033044815,
+            "contrast_ratio": 0.45828962374618043,
+            "edge_precision": 0.949609375,
+            "edge_recall": 0.7763596004439511,
+            "edge_f1": 0.8542892316626941
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.4896,
+            "foreground_psnr_db": 11.6517,
+            "ssim": 0.88977,
+            "silhouette_iou": 0.88448,
+            "gradient_mae": 0.06719966232776642,
+            "contrast_ratio": 0.5689748635166622,
+            "edge_precision": 0.8001778172927317,
+            "edge_recall": 0.7050009026900163,
+            "edge_f1": 0.7495802006958598
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 20.9552,
+            "foreground_psnr_db": 11.779,
+            "ssim": 0.90723,
+            "silhouette_iou": 0.88311,
+            "gradient_mae": 0.06096097454428673,
+            "contrast_ratio": 0.511359900398924,
+            "edge_precision": 0.8364208318769661,
+            "edge_recall": 0.5629125412541254,
+            "edge_f1": 0.6729372500796411
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.4551,
+            "foreground_psnr_db": 12.381,
+            "ssim": 0.92506,
+            "silhouette_iou": 0.92152,
+            "gradient_mae": 0.07441581040620804,
+            "contrast_ratio": 0.6362346855701254,
+            "edge_precision": 0.8634686346863468,
+            "edge_recall": 0.7562130177514793,
+            "edge_f1": 0.8062895828783576
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 21.2053,
+            "foreground_psnr_db": 13.0011,
+            "ssim": 0.90422,
+            "silhouette_iou": 0.86922,
+            "gradient_mae": 0.06352755427360535,
+            "contrast_ratio": 0.48663864347621805,
+            "edge_precision": 0.8451650598889863,
+            "edge_recall": 0.6987611388828515,
+            "edge_f1": 0.7650216704163797
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 20.2274,
+            "foreground_psnr_db": 11.2186,
+            "ssim": 0.91463,
+            "silhouette_iou": 0.86905,
+            "gradient_mae": 0.0754840075969696,
+            "contrast_ratio": 0.5744090393734673,
+            "edge_precision": 0.8497424155695478,
+            "edge_recall": 0.7264107308048103,
+            "edge_f1": 0.7832513109650727
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 23.9213,
+            "foreground_psnr_db": 14.8636,
+            "ssim": 0.93454,
+            "silhouette_iou": 0.93112,
+            "gradient_mae": 0.0725657045841217,
+            "contrast_ratio": 0.4502776659307282,
+            "edge_precision": 0.9290300777289625,
+            "edge_recall": 0.734415431663138,
+            "edge_f1": 0.8203382938737757
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 19.7208,
+            "foreground_psnr_db": 10.9377,
+            "ssim": 0.88289,
+            "silhouette_iou": 0.86439,
+            "gradient_mae": 0.06468887627124786,
+            "contrast_ratio": 0.6011897232244915,
+            "edge_precision": 0.8095985647006055,
+            "edge_recall": 0.6835868411743898,
+            "edge_f1": 0.7412755620106003
+          }
+        ],
+        "mean": {
+          "psnr_db": 21.72333,
+          "foreground_psnr_db": 12.62373,
+          "ssim": 0.91295,
+          "silhouette_iou": 0.89418,
+          "gradient_mae": 0.06920498004183173,
+          "contrast_ratio": 0.5359217681545997,
+          "edge_precision": 0.8604015970930183,
+          "edge_recall": 0.7054575255830953,
+          "edge_f1": 0.7741228878227977
+        }
+      }
+    },
+    "pivot_large": {
+      "trace": [
+        {
+          "outline": 0.14317451417446136,
+          "spill": 1.6965004205703735,
+          "loss": 0.18238650262355804
+        },
+        {
+          "outline": 0.034779686480760574,
+          "spill": 0.057648107409477234,
+          "loss": 0.058073706924915314
+        }
+      ],
+      "mean_motion": 0.004373715724796057,
+      "max_motion": 0.007464450318366289,
+      "rotation_deg": [
+        1.5588427782058716,
+        1.082180142402649,
+        1.6770548820495605,
+        1.5399202108383179,
+        1.2438266277313232
+      ],
+      "translation": [
+        0.010889123193919659,
+        0.02242979407310486,
+        0.007540547754615545,
+        0.0009611767018213868,
+        0.004108055494725704
+      ],
+      "source": "support_rays",
+      "camera": {
+        "mean_angle_deg": 1.8666775633971309,
+        "center_rms_ratio": 0.0389400144576857,
+        "fixed_frame_deg": 1.87363199636799,
+        "pairwise_deg": 2.8383145275696235
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_002.png",
+            "psnr_db": 24.8936,
+            "foreground_psnr_db": 15.1591,
+            "ssim": 0.94745,
+            "silhouette_iou": 0.93509,
+            "gradient_mae": 0.07565486431121826,
+            "contrast_ratio": 0.4969176803480849,
+            "edge_precision": 0.9488699518340126,
+            "edge_recall": 0.8115982241953386,
+            "edge_f1": 0.8748822368805623
+          },
+          {
+            "image": "r_004.png",
+            "psnr_db": 20.3787,
+            "foreground_psnr_db": 11.6039,
+            "ssim": 0.88803,
+            "silhouette_iou": 0.88734,
+            "gradient_mae": 0.06753717362880707,
+            "contrast_ratio": 0.5768905574588626,
+            "edge_precision": 0.7888227210261108,
+            "edge_recall": 0.677739664199314,
+            "edge_f1": 0.7290742643434835
+          },
+          {
+            "image": "r_007.png",
+            "psnr_db": 21.0503,
+            "foreground_psnr_db": 11.9473,
+            "ssim": 0.90739,
+            "silhouette_iou": 0.8965,
+            "gradient_mae": 0.061785466969013214,
+            "contrast_ratio": 0.5317201634560308,
+            "edge_precision": 0.8455712874547251,
+            "edge_recall": 0.6252062706270627,
+            "edge_f1": 0.7188802525221762
+          },
+          {
+            "image": "r_009.png",
+            "psnr_db": 22.2666,
+            "foreground_psnr_db": 12.2219,
+            "ssim": 0.92137,
+            "silhouette_iou": 0.9216,
+            "gradient_mae": 0.07638692855834961,
+            "contrast_ratio": 0.6461108647295051,
+            "edge_precision": 0.8591865357643759,
+            "edge_recall": 0.7848520710059171,
+            "edge_f1": 0.8203388037216436
+          },
+          {
+            "image": "r_010.png",
+            "psnr_db": 21.1895,
+            "foreground_psnr_db": 12.8601,
+            "ssim": 0.90452,
+            "silhouette_iou": 0.87789,
+            "gradient_mae": 0.06457771360874176,
+            "contrast_ratio": 0.522667111346036,
+            "edge_precision": 0.8328783742796482,
+            "edge_recall": 0.6655074983699196,
+            "edge_f1": 0.7398452073405087
+          },
+          {
+            "image": "r_012.png",
+            "psnr_db": 19.8623,
+            "foreground_psnr_db": 11.057,
+            "ssim": 0.91049,
+            "silhouette_iou": 0.86903,
+            "gradient_mae": 0.07708890736103058,
+            "contrast_ratio": 0.56948163187615,
+            "edge_precision": 0.8617021276595744,
+            "edge_recall": 0.6931082331174838,
+            "edge_f1": 0.7682645475519098
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 24.2539,
+            "foreground_psnr_db": 15.3325,
+            "ssim": 0.93961,
+            "silhouette_iou": 0.93914,
+            "gradient_mae": 0.07193541526794434,
+            "contrast_ratio": 0.48014289999432513,
+            "edge_precision": 0.9342995169082126,
+            "edge_recall": 0.7727593507410021,
+            "edge_f1": 0.8458861047690412
+          },
+          {
+            "image": "r_019.png",
+            "psnr_db": 19.8578,
+            "foreground_psnr_db": 11.1016,
+            "ssim": 0.88355,
+            "silhouette_iou": 0.87175,
+            "gradient_mae": 0.06484806537628174,
+            "contrast_ratio": 0.6159174116898116,
+            "edge_precision": 0.8041676002688775,
+            "edge_recall": 0.6894234170498762,
+            "edge_f1": 0.7423879340857725
+          }
+        ],
+        "mean": {
+          "psnr_db": 21.71909,
+          "foreground_psnr_db": 12.66043,
+          "ssim": 0.9128,
+          "silhouette_iou": 0.89979,
+          "gradient_mae": 0.06997681688517332,
+          "contrast_ratio": 0.5549810401123507,
+          "edge_precision": 0.8594372643994421,
+          "edge_recall": 0.7150243411632393,
+          "edge_f1": 0.7799449189018872
+        }
+      }
+    }
+  },
+  "rhino": {
+    "pivot": {
+      "trace": [
+        {
+          "outline": 0.26788097620010376,
+          "spill": 0.8814861178398132,
+          "loss": 0.2931033670902252
+        },
+        {
+          "outline": 0.1989743411540985,
+          "spill": 0.40522468090057373,
+          "loss": 0.21995586156845093
+        }
+      ],
+      "mean_motion": 0.005002639256417751,
+      "max_motion": 0.0075364201329648495,
+      "rotation_deg": [
+        1.0034911632537842,
+        0.6735336184501648,
+        0.5215069055557251,
+        0.9213248491287231
+      ],
+      "translation": [
+        0.023453539237380028,
+        0.006142877507954836,
+        0.004762704484164715,
+        0.016264112666249275
+      ],
+      "source": "support",
+      "camera": {
+        "mean_angle_deg": 2.2984841366720694,
+        "center_rms_ratio": 0.030575823925713588,
+        "fixed_frame_deg": 2.284015041235355,
+        "pairwise_deg": 3.6638119056604883
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_017.png",
+            "psnr_db": 24.0853,
+            "foreground_psnr_db": 9.4523,
+            "ssim": 0.97304,
+            "silhouette_iou": 0.68242,
+            "gradient_mae": 0.05732611566781998,
+            "contrast_ratio": 1.1935347717059366,
+            "edge_precision": 0.7101167315175098,
+            "edge_recall": 0.6701754385964912,
+            "edge_f1": 0.6895681976666551
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 19.6291,
+            "foreground_psnr_db": 11.9383,
+            "ssim": 0.93637,
+            "silhouette_iou": 0.8008,
+            "gradient_mae": 0.022952944040298462,
+            "contrast_ratio": 0.9508903911408054,
+            "edge_precision": 0.3201581027667984,
+            "edge_recall": 0.33988212180746563,
+            "edge_f1": 0.3297254053036542
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 23.821,
+            "foreground_psnr_db": 10.7823,
+            "ssim": 0.96579,
+            "silhouette_iou": 0.79995,
+            "gradient_mae": 0.05977816879749298,
+            "contrast_ratio": 1.1238817528774,
+            "edge_precision": 0.7522123893805309,
+            "edge_recall": 0.844059405940594,
+            "edge_f1": 0.7954935298395839
+          },
+          {
+            "image": "r_025.png",
+            "psnr_db": 22.8301,
+            "foreground_psnr_db": 10.7344,
+            "ssim": 0.95575,
+            "silhouette_iou": 0.7725,
+            "gradient_mae": 0.0445367805659771,
+            "contrast_ratio": 1.5832053730821565,
+            "edge_precision": 0.3403057119871279,
+            "edge_recall": 0.6753022452504318,
+            "edge_f1": 0.45255496422366026
+          },
+          {
+            "image": "r_027.png",
+            "psnr_db": 26.1747,
+            "foreground_psnr_db": 12.8397,
+            "ssim": 0.98018,
+            "silhouette_iou": 0.8174,
+            "gradient_mae": 0.032288677990436554,
+            "contrast_ratio": 1.2970830419705164,
+            "edge_precision": 0.6626506024096386,
+            "edge_recall": 0.876984126984127,
+            "edge_f1": 0.7548986119305654
+          },
+          {
+            "image": "r_028.png",
+            "psnr_db": 25.5768,
+            "foreground_psnr_db": 13.7388,
+            "ssim": 0.97494,
+            "silhouette_iou": 0.85178,
+            "gradient_mae": 0.030022500082850456,
+            "contrast_ratio": 1.0268352941734362,
+            "edge_precision": 0.6147959183673469,
+            "edge_recall": 0.6005089058524173,
+            "edge_f1": 0.6075684337027641
+          },
+          {
+            "image": "r_029.png",
+            "psnr_db": 24.3878,
+            "foreground_psnr_db": 13.3439,
+            "ssim": 0.96054,
+            "silhouette_iou": 0.83047,
+            "gradient_mae": 0.053100258111953735,
+            "contrast_ratio": 1.0722044728434503,
+            "edge_precision": 0.746800731261426,
+            "edge_recall": 0.7613089509143407,
+            "edge_f1": 0.753985055567644
+          },
+          {
+            "image": "r_030.png",
+            "psnr_db": 22.8782,
+            "foreground_psnr_db": 11.4321,
+            "ssim": 0.96851,
+            "silhouette_iou": 0.80871,
+            "gradient_mae": 0.022377461194992065,
+            "contrast_ratio": 1.5218882427049796,
+            "edge_precision": 0.4444444444444444,
+            "edge_recall": 0.788659793814433,
+            "edge_f1": 0.5685090571295865
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.67287,
+          "foreground_psnr_db": 11.78272,
+          "ssim": 0.96439,
+          "silhouette_iou": 0.7955,
+          "gradient_mae": 0.040297863306477666,
+          "contrast_ratio": 1.2211904175623352,
+          "edge_precision": 0.5739355790168529,
+          "edge_recall": 0.6946101236450375,
+          "edge_f1": 0.6190379069205142
+        }
+      }
+    },
+    "pivot_small": {
+      "trace": [
+        {
+          "outline": 0.26788097620010376,
+          "spill": 0.8814861178398132,
+          "loss": 0.2931033670902252
+        },
+        {
+          "outline": 0.21129527688026428,
+          "spill": 0.5153976678848267,
+          "loss": 0.23459121584892273
+        }
+      ],
+      "mean_motion": 0.004877765197306871,
+      "max_motion": 0.007405958604067564,
+      "rotation_deg": [
+        0.45753902196884155,
+        0.25262176990509033,
+        0.3188895285129547,
+        0.43901658058166504
+      ],
+      "translation": [
+        0.0242714025080204,
+        0.007092760410159826,
+        0.0030745877884328365,
+        0.016777299344539642
+      ],
+      "source": "support",
+      "camera": {
+        "mean_angle_deg": 2.5509397824399387,
+        "center_rms_ratio": 0.030589224361221037,
+        "fixed_frame_deg": 2.525199432331532,
+        "pairwise_deg": 4.032156052420615
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_017.png",
+            "psnr_db": 24.0731,
+            "foreground_psnr_db": 9.2827,
+            "ssim": 0.97304,
+            "silhouette_iou": 0.68253,
+            "gradient_mae": 0.05820249021053314,
+            "contrast_ratio": 1.2200428697933479,
+            "edge_precision": 0.6174757281553398,
+            "edge_recall": 0.656140350877193,
+            "edge_f1": 0.6362211463877819
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 19.6281,
+            "foreground_psnr_db": 11.9219,
+            "ssim": 0.9363,
+            "silhouette_iou": 0.79969,
+            "gradient_mae": 0.023112475872039795,
+            "contrast_ratio": 0.959027899002121,
+            "edge_precision": 0.2883435582822086,
+            "edge_recall": 0.29862475442043224,
+            "edge_f1": 0.2933941148688885
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 23.8323,
+            "foreground_psnr_db": 10.8231,
+            "ssim": 0.96587,
+            "silhouette_iou": 0.80168,
+            "gradient_mae": 0.05933966860175133,
+            "contrast_ratio": 1.1225613682152258,
+            "edge_precision": 0.7578828828828829,
+            "edge_recall": 0.844059405940594,
+            "edge_f1": 0.7986532103706282
+          },
+          {
+            "image": "r_025.png",
+            "psnr_db": 22.8796,
+            "foreground_psnr_db": 10.8079,
+            "ssim": 0.95557,
+            "silhouette_iou": 0.77307,
+            "gradient_mae": 0.04537979140877724,
+            "contrast_ratio": 1.6271581588704542,
+            "edge_precision": 0.3411102172164119,
+            "edge_recall": 0.6649395509499136,
+            "edge_f1": 0.45090746370076135
+          },
+          {
+            "image": "r_027.png",
+            "psnr_db": 26.1343,
+            "foreground_psnr_db": 12.857,
+            "ssim": 0.98001,
+            "silhouette_iou": 0.81649,
+            "gradient_mae": 0.032545313239097595,
+            "contrast_ratio": 1.2923237195496124,
+            "edge_precision": 0.6546546546546547,
+            "edge_recall": 0.8849206349206349,
+            "edge_f1": 0.7525678238321916
+          },
+          {
+            "image": "r_028.png",
+            "psnr_db": 25.4409,
+            "foreground_psnr_db": 13.4735,
+            "ssim": 0.97435,
+            "silhouette_iou": 0.84868,
+            "gradient_mae": 0.0311287771910429,
+            "contrast_ratio": 1.0616277580982458,
+            "edge_precision": 0.5955678670360111,
+            "edge_recall": 0.5674300254452926,
+            "edge_f1": 0.5811585594976908
+          },
+          {
+            "image": "r_029.png",
+            "psnr_db": 24.376,
+            "foreground_psnr_db": 13.289,
+            "ssim": 0.96039,
+            "silhouette_iou": 0.83071,
+            "gradient_mae": 0.05304734408855438,
+            "contrast_ratio": 1.0781462303991773,
+            "edge_precision": 0.7569258266309205,
+            "edge_recall": 0.8171318575553417,
+            "edge_f1": 0.785877433794665
+          },
+          {
+            "image": "r_030.png",
+            "psnr_db": 22.8636,
+            "foreground_psnr_db": 11.402,
+            "ssim": 0.96853,
+            "silhouette_iou": 0.80688,
+            "gradient_mae": 0.02245301753282547,
+            "contrast_ratio": 1.524134332726741,
+            "edge_precision": 0.3968668407310705,
+            "edge_recall": 0.788659793814433,
+            "edge_f1": 0.5280234313803398
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.65349,
+          "foreground_psnr_db": 11.73214,
+          "ssim": 0.96426,
+          "silhouette_iou": 0.79497,
+          "gradient_mae": 0.04065110976807773,
+          "contrast_ratio": 1.2356277920818657,
+          "edge_precision": 0.5511034469486875,
+          "edge_recall": 0.6902382967404794,
+          "edge_f1": 0.6033503979791184
+        }
+      }
+    },
+    "pivot_large": {
+      "trace": [
+        {
+          "outline": 0.26788097620010376,
+          "spill": 0.8814861178398132,
+          "loss": 0.2931033670902252
+        },
+        {
+          "outline": 0.18671384453773499,
+          "spill": 0.3569795787334442,
+          "loss": 0.20626281201839447
+        }
+      ],
+      "mean_motion": 0.005026944912970066,
+      "max_motion": 0.007425558753311634,
+      "rotation_deg": [
+        1.7014412879943848,
+        0.7886765003204346,
+        1.0897278785705566,
+        1.518497347831726
+      ],
+      "translation": [
+        0.022942956537008286,
+        0.0033304616808891296,
+        0.006673944648355246,
+        0.018687477335333824
+      ],
+      "source": "support",
+      "camera": {
+        "mean_angle_deg": 2.0817481361910457,
+        "center_rms_ratio": 0.030467963140168166,
+        "fixed_frame_deg": 2.0804232710109143,
+        "pairwise_deg": 3.3502565476220023
+      },
+      "metrics": {
+        "view_count": 8,
+        "per_view": [
+          {
+            "image": "r_017.png",
+            "psnr_db": 24.2091,
+            "foreground_psnr_db": 9.6679,
+            "ssim": 0.97362,
+            "silhouette_iou": 0.69278,
+            "gradient_mae": 0.055497147142887115,
+            "contrast_ratio": 1.1370716124173432,
+            "edge_precision": 0.7164750957854407,
+            "edge_recall": 0.7280701754385965,
+            "edge_f1": 0.7222260999046091
+          },
+          {
+            "image": "r_018.png",
+            "psnr_db": 19.5571,
+            "foreground_psnr_db": 11.9094,
+            "ssim": 0.93609,
+            "silhouette_iou": 0.79939,
+            "gradient_mae": 0.023092640563845634,
+            "contrast_ratio": 0.9549340366869367,
+            "edge_precision": 0.27842227378190254,
+            "edge_recall": 0.27111984282907664,
+            "edge_f1": 0.27472254018812525
+          },
+          {
+            "image": "r_023.png",
+            "psnr_db": 23.821,
+            "foreground_psnr_db": 10.7499,
+            "ssim": 0.96597,
+            "silhouette_iou": 0.80012,
+            "gradient_mae": 0.05910487473011017,
+            "contrast_ratio": 1.107580194823499,
+            "edge_precision": 0.7741559953434226,
+            "edge_recall": 0.823019801980198,
+            "edge_f1": 0.7978404319136173
+          },
+          {
+            "image": "r_025.png",
+            "psnr_db": 22.9396,
+            "foreground_psnr_db": 10.6923,
+            "ssim": 0.95602,
+            "silhouette_iou": 0.77376,
+            "gradient_mae": 0.044071853160858154,
+            "contrast_ratio": 1.5565459470931176,
+            "edge_precision": 0.36742424242424243,
+            "edge_recall": 0.616580310880829,
+            "edge_f1": 0.4604583441370645
+          },
+          {
+            "image": "r_027.png",
+            "psnr_db": 26.2175,
+            "foreground_psnr_db": 13.0095,
+            "ssim": 0.98028,
+            "silhouette_iou": 0.81917,
+            "gradient_mae": 0.03197990357875824,
+            "contrast_ratio": 1.3011359582150044,
+            "edge_precision": 0.677115987460815,
+            "edge_recall": 0.8650793650793651,
+            "edge_f1": 0.7596431509832707
+          },
+          {
+            "image": "r_028.png",
+            "psnr_db": 25.6514,
+            "foreground_psnr_db": 13.9554,
+            "ssim": 0.97526,
+            "silhouette_iou": 0.85349,
+            "gradient_mae": 0.02968621253967285,
+            "contrast_ratio": 1.025583391423518,
+            "edge_precision": 0.6150341685649203,
+            "edge_recall": 0.6513994910941476,
+            "edge_f1": 0.6326947193057934
+          },
+          {
+            "image": "r_029.png",
+            "psnr_db": 24.4014,
+            "foreground_psnr_db": 13.3504,
+            "ssim": 0.96069,
+            "silhouette_iou": 0.83088,
+            "gradient_mae": 0.052582815289497375,
+            "contrast_ratio": 1.0570330383264173,
+            "edge_precision": 0.7764820213799806,
+            "edge_recall": 0.7690086621751684,
+            "edge_f1": 0.7727272727272727
+          },
+          {
+            "image": "r_030.png",
+            "psnr_db": 22.8386,
+            "foreground_psnr_db": 11.4791,
+            "ssim": 0.96839,
+            "silhouette_iou": 0.80907,
+            "gradient_mae": 0.022255195304751396,
+            "contrast_ratio": 1.5121339764065107,
+            "edge_precision": 0.4225352112676056,
+            "edge_recall": 0.8041237113402062,
+            "edge_f1": 0.5539772727272727
+          }
+        ],
+        "mean": {
+          "psnr_db": 23.70446,
+          "foreground_psnr_db": 11.85174,
+          "ssim": 0.96454,
+          "silhouette_iou": 0.79733,
+          "gradient_mae": 0.03978383028879762,
+          "contrast_ratio": 1.2065022694240435,
+          "edge_precision": 0.5784556245010413,
+          "edge_recall": 0.6910501701021984,
+          "edge_f1": 0.6217862289858782
+        }
+      }
+    }
+  },
+  "split": {
+    "rhino": {
+      "inputs": [
+        6,
+        13,
+        14,
+        22
+      ],
+      "reserved": [
+        17,
+        18,
+        23,
+        25,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "box": {
+      "inputs": [
+        0,
+        10,
+        5,
+        4
+      ],
+      "reserved": [
+        17,
+        20,
+        18,
+        1,
+        7,
+        23,
+        13,
+        19
+      ]
+    },
+    "flower": {
+      "inputs": [
+        0,
+        11,
+        15,
+        13,
+        1
+      ],
+      "reserved": [
+        10,
+        12,
+        4,
+        7,
+        9,
+        2,
+        19,
+        18
+      ]
+    }
+  }
+}

@@ -7,12 +7,19 @@ import numpy as np
 import pytest
 
 
-def test_joint_results_share_the_same_views():
+@pytest.mark.parametrize(
+    "trials, expected",
+    [
+        (("joint", "bounded", "staged"), 11),
+        (("rotation", "anchor", "affinity", "hybrid", "stability"), 16),
+    ],
+)
+def test_joint_results_share_the_same_views(trials, expected):
     folder = Path(__file__).resolve().parents[1] / "evidence"
     baseline = json.loads((folder / "texture_guided_trial.json").read_text())
     reports = [
         json.loads((folder / (name + "_trial.json")).read_text())
-        for name in ("joint", "bounded", "staged")
+        for name in trials
     ]
     seen = set()
     count = 0
@@ -25,6 +32,9 @@ def test_joint_results_share_the_same_views():
                 assert not set(split["inputs"]).intersection(split["reserved"])
                 entry = report[case][label]
                 assert entry["source"] == baseline[case]["source"]
+                if "stability" in trials:
+                    for key in ("pairwise_deg", "fixed_frame_deg", "mean_angle_deg"):
+                        assert 0 <= entry["camera"][key] <= 180
                 measured = entry["metrics"]
                 rows = measured["per_view"]
                 assert len(rows) == 8
@@ -35,7 +45,7 @@ def test_joint_results_share_the_same_views():
                 for key, mean in measured["mean"].items():
                     assert np.mean([row[key] for row in rows]) == pytest.approx(mean, abs=1e-5)
                 if config is None:
-                    assert label == "guided"
+                    assert label in ("guided", "original_guided")
                     for key in ("silhouette_iou", "foreground_psnr_db"):
                         assert measured["mean"][key] == pytest.approx(
                             baseline[case]["metrics"]["guided"]["mean"][key], abs=0.001
@@ -43,10 +53,10 @@ def test_joint_results_share_the_same_views():
                     continue
                 assert entry["max_motion"] <= config.get("limit", 0.04) + 1e-6
                 assert len(entry["rotation_deg"]) == len(split["inputs"])
-                assert max(entry["rotation_deg"]) <= np.degrees(0.055) + 1e-6
+                assert max(entry["rotation_deg"]) <= np.degrees(config.get("rotation_limit", 0.055)) + 1e-6
                 assert max(entry["translation"]) <= 0.028001
                 if config.get("mode") == "camera":
                     assert entry["max_motion"] == 0
                 if config.get("mode") == "shape":
                     assert max(entry["rotation_deg"]) == max(entry["translation"]) == 0
-    assert count == 264 and len(seen) == 11
+    assert count == 24 * expected and len(seen) == expected

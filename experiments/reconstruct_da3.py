@@ -87,13 +87,13 @@ if __name__ == "__main__":
     parser.add_argument("--strict", action="store_true", help="Require every view to agree")
     parser.add_argument(
         "--refinement",
-        choices=["none", "camera", "staged"],
+        choices=["none", "camera", "staged", "stable"],
         default="none",
-        help="Optional camera correction or staged camera and surface refinement",
+        help="Camera, staged, or pivot-constrained staged refinement",
     )
     parser.add_argument(
         "--texture",
-        choices=["baseline", "aligned", "guided", "both"],
+        choices=["baseline", "aligned", "guided", "both", "edge"],
         default="baseline",
         help="Optional texture refit after surface recovery",
     )

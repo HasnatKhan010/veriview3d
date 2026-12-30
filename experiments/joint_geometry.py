@@ -10,17 +10,28 @@ def bounded(vector, radius):
     return radius * vector / (1 + vector.square().sum(-1, keepdim=True)).sqrt()
 
 
-def transformed_views(views, parameters):
+def transformed_views(views, parameters, rotation_limit=0.055, pivot=0.0):
     # Zero-mean increments discourage global drift in the original world frame.
     delta = parameters - parameters.mean(0)
-    rotation = bounded(delta[:, :3], 0.055)
+    rotation = bounded(delta[:, :3], rotation_limit)
     translation = bounded(delta[:, 3:], 0.028)
     x, y, z = rotation.unbind(1)
     zero = torch.zeros_like(x)
     skew = torch.stack([zero, -z, y, z, zero, -x, -y, x, zero], 1).reshape(-1, 3, 3)
     r0 = views[:, :, :3]
     rot = r0 @ torch.matrix_exp(skew)
-    t = views[:, :, 3:] + r0 @ translation[:, :, None]
+    if pivot:
+        # Move the pivot along the line from object origin to optical center.
+        # At 1, turns preserve the center and only axial translation is allowed.
+        axis = r0[:, 2, :]
+        axial = (translation * axis).sum(1, keepdim=True) * axis
+        origin = r0.transpose(1, 2) @ views[:, :, 3:]
+        anchored = rot @ (origin + axial[:, :, None])
+        free = views[:, :, 3:] + r0 @ translation[:, :, None]
+        t = (1 - pivot) * free + pivot * anchored
+        translation = (1 - pivot) * translation + pivot * axial
+    else:
+        t = views[:, :, 3:] + r0 @ translation[:, :, None]
     return torch.cat([rot, t], 2), rotation, translation
 
 
@@ -81,6 +92,8 @@ def optimize(
     limit=0.04,
     photo=0.0,
     pose_scale=1.0,
+    rotation_limit=0.055,
+    pivot=0.0,
     warmup=0,
     device="cuda",
 ):
@@ -94,6 +107,10 @@ def optimize(
         raise ValueError("Invalid registration settings")
     if not 0 < pose_scale <= 1 or not 0 <= photo <= 2:
         raise ValueError("Invalid pose or color weight")
+    if not 0 <= pivot <= 1:
+        raise ValueError("Invalid camera pivot")
+    if not 0 <= rotation_limit <= 0.055:
+        raise ValueError("Invalid rotation limit in radians")
     if not 0 <= warmup < steps or (warmup and mode != "joint"):
         raise ValueError("Invalid camera warmup")
     if points.ndim != 2 or points.shape[1] != 3 or not len(points) or not np.isfinite(points).all():
@@ -137,7 +154,9 @@ def optimize(
     stats = []
     for step in range(steps + 1):
         solver.zero_grad(set_to_none=True)
-        views, angles, translations = transformed_views(initial, pose * pose_scale)
+        views, angles, translations = transformed_views(
+            initial, pose * pose_scale, rotation_limit, pivot
+        )
         lattice = field.detach() if step < warmup else field
         flow = bounded(lattice.movedim(1, -1), limit).movedim(-1, 1)
         offset = (
@@ -179,7 +198,12 @@ def optimize(
                 group["lr"] *= 0.25
     if not torch.isfinite(loss) or (z <= 0.1).any():
         raise ValueError("Invalid optimized geometry")
+    def camera_centers(rig):
+        return -(rig[:, :, :3].transpose(1, 2) @ rig[:, :, 3:]).squeeze(-1)
+
+    shift = camera_centers(views.detach()) - camera_centers(initial)
     info = {
+        "center_shift": shift.norm(dim=1).tolist(),
         "trace": stats,
         "mean_motion": float(offset.detach().norm(dim=1).mean()),
         "max_motion": float(offset.detach().norm(dim=1).max()),

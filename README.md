@@ -52,7 +52,7 @@ python experiments/reconstruct_da3.py capture.npz model.splat --mode original --
 
 ## How accurate is it?
 
-The latest comparison uses **eight reserved photographs per object**. It starts from three previously selected depth models and compares guided texture fitting with the staged camera and surface update. The notebook uses a single input mode for new objects. These development results are not a guarantee for a new capture.
+The staged comparison uses **eight reserved photographs per object**. It starts from three previously selected depth models and compares guided texture fitting with the staged camera and surface update. The notebook uses a single input mode for new objects. These development results are not a guarantee for a new capture.
 
 | Object | Input photos | Foreground PSNR ↑ | Silhouette IoU ↑ | Edge F1 ↑ |
 | --- | ---: | ---: | ---: | ---: |
@@ -60,7 +60,7 @@ The latest comparison uses **eight reserved photographs per object**. It starts 
 | Flower paperweight | 5 | 12.63 → **12.79 dB** | 0.895 → **0.897** | 0.780 → **0.784** |
 | Rhino | 4 | 11.70 → **11.75 dB** | 0.791 → **0.794** | 0.559 → **0.583** |
 
-Foreground PSNR measures color agreement, IoU measures silhouette overlap and edge F1 checks whether interior edges occur near the photographed edges. Camera rotation estimates worsened for the flower and rhino. [Read the limitations and all 11 configurations](JOINT_GEOMETRY.md) or [inspect the staged scores](evidence/staged_trial.json).
+Foreground PSNR measures color agreement, IoU measures silhouette overlap and edge F1 checks whether interior edges occur near the photographed edges. Camera rotation estimates worsened for the flower and rhino in this staged run. The [follow-up experiment](POSE_STABILITY.md) explains the two different causes and tests a fix. [Read the limitations and all 11 configurations](JOINT_GEOMETRY.md) or [inspect the staged scores](evidence/staged_trial.json).
 
 ### Earlier matching and depth experiments
 
@@ -81,7 +81,7 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Compare texture alignment and smoothing](TEXTURE_ALIGNMENT.md) on the same three objects. The optional `--texture guided` setting improved edge matching on 19 of 24 reserved views, with a slight drop in pixel accuracy. The default stays unchanged.
 
-[Try staged camera and surface refinement](JOINT_GEOMETRY.md) with `--refinement staged --texture guided`. Adjusting the cameras first and then allowing small surface changes improved average edge matching and silhouette overlap on all three development objects. Camera rotation estimates worsened on two, so the option remains experimental.
+[Compare camera stability and edge detail](POSE_STABILITY.md) with `--refinement stable --texture guided` or `--refinement stable --texture edge`. The new solver limits how far the camera center moves when the viewing direction changes. It improved the flower and rhino rotation estimates over staged fitting. The box lost a little angular accuracy. Use the [16-setting comparison](POSE_STABILITY.md#results) to weigh the trade-offs.
 
 ## More examples
 

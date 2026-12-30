@@ -51,6 +51,13 @@ def test_joint_moves_both_inputs_and_reduces_error():
         assert 0 < diagnostics["max_motion"] <= 0.04
         assert not np.array_equal(args[1], views)
         assert np.isfinite(points).all()
+        _, stable, stats = optimize(
+            *args, device="cpu", steps=6, warmup=3, pivot=0.65, rotation_limit=0.035
+        )
+        centers = -(stable[:, :, :3].transpose(0, 2, 1) @ stable[:, :, 3:]).squeeze(-1)
+        expected = np.linalg.norm(centers + args[1][:, :, 3], axis=1)
+        np.testing.assert_allclose(stats["center_shift"], expected, atol=1e-6)
+        assert stats["trace"][-1]["outline"] < stats["trace"][0]["outline"]
         fixed, _, _ = optimize(*args, mode="camera", device="cpu", steps=2)
         assert np.array_equal(fixed, args[0])
         _, same, _ = optimize(*args, mode="shape", device="cpu", steps=2)
@@ -64,3 +71,47 @@ def test_invalid_view_is_rejected():
     args[-1][2] = False
     with pytest.raises(ValueError, match="foreground"):
         optimize(*args, device="cpu")
+
+
+def test_rotation_budget_is_independent_of_translation():
+    initial = torch.tensor(setup_scene()[1])
+    p = torch.arange(24, dtype=torch.float32).reshape(4, 6)
+    fixed, _, _ = transformed_views(initial, p, rotation_limit=0.0)
+    tight, angles, _ = transformed_views(initial, p, rotation_limit=0.009)
+    assert torch.equal(fixed[:, :, :3], initial[:, :, :3])
+    assert 0 < angles.norm(dim=1).max() <= 0.009
+    assert torch.equal(fixed[:, :, 3], tight[:, :, 3])
+    assert not torch.equal(fixed[:, :, 3], initial[:, :, 3])
+    with pytest.raises(ValueError, match="pivot"):
+        optimize(*setup_scene(), device="cpu", pivot=1.1)
+    for invalid in (-0.01, 0.08, float("nan")):
+        with pytest.raises(ValueError, match="rotation limit"):
+            optimize(*setup_scene(), device="cpu", rotation_limit=invalid)
+
+
+def test_camera_pivot_preserves_center_except_for_axial_motion():
+    v = torch.tensor(setup_scene()[1])
+    v[:, 0, 3] = 0.3
+    params = torch.arange(24, dtype=torch.float32).reshape(4, 6)
+    updated, _, translation = transformed_views(v, params, pivot=1.0)
+
+    def centers(views):
+        return -(views[:, :, :3].transpose(1, 2) @ views[:, :, 3:]).squeeze(-1)
+
+    assert torch.allclose(centers(updated), centers(v) - translation, atol=1e-6)
+    assert torch.equal(translation[:, :2], torch.zeros(4, 2))
+    assert translation[:, 2].abs().max() > 0
+
+
+def test_color_affinity_preserves_edges_only_with_support():
+    from experiments.surface_trial import edge_affinity
+
+    colors = torch.tensor([[0.0] * 3, [0.1] * 3, [0.9] * 3])
+    neighbors = torch.tensor([[1, 2], [0, 2], [0, 1]])
+    weights = edge_affinity(colors, neighbors, torch.ones(3, 1), 0.055)
+    assert torch.allclose(weights.sum(1), torch.ones(3, 1))
+    assert weights[0, 0] > weights[0, 1]
+    fallback = edge_affinity(colors, neighbors, torch.zeros(3, 1), 0.055)
+    assert torch.all(fallback == 0.5)
+    with pytest.raises(ValueError):
+        edge_affinity(colors, neighbors, torch.ones(3, 1), 0.0)
