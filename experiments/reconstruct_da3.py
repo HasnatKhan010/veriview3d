@@ -12,7 +12,8 @@ from multiview_geometry import normalize
 
 
 def run(
-    capture, output, mode, strict=False, texture="baseline", refinement="none", gap_padding=None
+    capture, output, mode, strict=False, texture="baseline", refinement="none", gap_padding=None,
+    thin_parts=False,
 ):
     if gap_padding is not None and (strict or gap_padding not in (2, 4)):
         raise ValueError("Gap padding is only valid with tolerant surface recovery")
@@ -55,7 +56,19 @@ def run(
     if texture != "baseline":
         from texture_fit import refine_texture
 
-        records, registration = refine_texture(records, inputs, views, texture)
+        base_texture = "edge" if texture == "strokes" else texture
+        records, registration = refine_texture(records, inputs, views, base_texture)
+    if thin_parts:
+        from branch_fit import deform
+
+        records["xyz"], thin_stats = deform(
+            records["xyz"], inputs, views, limit=0.05, recall=2.5
+        )
+        diagnostics["thin_parts"] = thin_stats
+    if texture == "strokes":
+        from stroke_fit import restore_texture
+
+        records = restore_texture(records, inputs, views, aligned=False)
     if (
         not len(records)
         or not np.isfinite(records["xyz"]).all()
@@ -100,13 +113,17 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--texture",
-        choices=["baseline", "aligned", "guided", "both", "edge"],
+        choices=["baseline", "aligned", "guided", "both", "edge", "strokes"],
         default="baseline",
         help="Optional texture refit after surface recovery",
     )
     parser.add_argument(
         "--gap-padding", choices=(2, 4), type=int,
         help="Protect visible gaps while tolerating this many pixels of boundary uncertainty",
+    )
+    parser.add_argument(
+        "--thin-parts", action="store_true",
+        help="Experimental local shape fit near thin mask protrusions. Check all sides for stretching.",
     )
     args = parser.parse_args()
     if args.gap_padding is not None and args.strict:
@@ -115,5 +132,5 @@ if __name__ == "__main__":
         parser.error("Output must end in .splat")
     run(
         args.capture, args.output, args.mode, args.strict,
-        args.texture, args.refinement, args.gap_padding,
+        args.texture, args.refinement, args.gap_padding, args.thin_parts,
     )
