@@ -81,6 +81,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Compare texture alignment and smoothing](TEXTURE_ALIGNMENT.md) on the same three objects. The optional `--texture guided` setting improved edge matching on 19 of 24 reserved views, with a slight drop in pixel accuracy. The default stays unchanged.
 
+[Protect legs and sharpen dark lettering](PROTECTED_DETAIL.md) with `--refinement split --protect-legs --texture ridge`. In six reserved rhino crops, blocked gap pixels fell 20% and missing foreground fell 23% compared with the previous thin-part fit. Some feet still overlap. The lettering pass made strokes clearer but increased pixel error. Use `--texture strokes` if you prefer the previous texture.
+
 [Compare lettering and thin legs](THIN_DETAIL.md) with `--refinement split --texture strokes`. Add `--thin-parts` for a second export. The letters looked clearer in four reserved crops. The rhino had 11% fewer blocked gap pixels across six crops, but some feet still overlap and more real foreground was lost. Both options are experimental.
 
 [Check camera centers and gaps between parts](CENTER_AND_GAPS.md) with `--refinement split --texture edge`. This experimental preset estimates camera centers first and holds them fixed while refining orientations. Try `--gap-padding 4` on a second run to compare narrow openings. Inspect thin parts from several angles because an inaccurate mask can remove real geometry.
