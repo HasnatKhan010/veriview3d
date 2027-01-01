@@ -2,7 +2,8 @@ import {gunzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {mkdirSync,copyFileSync} from 'node:fs'
 mkdirSync('dist',{recursive:true})
-for (const file of ['index.html','style.css']) copyFileSync(file,'dist/'+file)
+for (const file of ['index.html','style.css','horizon.svg']) copyFileSync(file,'dist/'+file)
+copyFileSync('../docs/assets/cover.svg','dist/cover.svg')
 const font='node_modules/@fontsource-variable/public-sans/'
 copyFileSync(font+'files/public-sans-latin-wght-normal.woff2','dist/public.woff2')
 copyFileSync(font+'LICENSE','dist/OFL.txt')

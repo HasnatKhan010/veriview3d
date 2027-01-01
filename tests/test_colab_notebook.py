@@ -27,3 +27,9 @@ def test_colab_notebook_uses_the_documented_workflow():
     assert 'files.download(str(work / "result.zip"))' in download
     for file in ["README.md", "viewer/mask_review.html"]:
         assert "notebooks/reconstruct.ipynb" in (ROOT / file).read_text(encoding="utf-8")
+
+    assert "581f569fe8b1db91d4a96a8bbeb1a59b71f7ed95" in setup
+    assert "*options[preset]" in fit
+    for texture in ("ridge", "strokes"):
+        assert f'"--refinement", "split", "--protect-legs", "--texture", "{texture}"' in fit
+    assert 'summary["geometry_fit"]["protected_legs"]["accepted"]' in fit

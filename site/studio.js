@@ -6,6 +6,8 @@ import matched from '../evidence/bundle_trial.json'
 import focal from '../evidence/focal_trial.json'
 import report from '../evidence/sparse_surface_t4.json'
 import controls from '../evidence/joint_trial.json'
+import finalTrial from '../evidence/finish_trial.json'
+import {initStudy} from './results.js'
 import staged from '../evidence/staged_trial.json'
 
 const $=id=>document.getElementById(id), notice=t=>$('notice').textContent=t
@@ -37,9 +39,22 @@ function chooseLegacy(){
 function choose(){
   const key=$('trial').value, joint=key.startsWith('joint-')
   const edge=$('metric').querySelector('[value="edge_f1"]')
-  edge.disabled=edge.hidden=!joint
-  if(!joint && $('metric').value==='edge_f1')$('metric').value='silhouette_iou'
-  if(joint){
+  const latest=key.startsWith('final-')
+  edge.disabled=edge.hidden=!(joint||latest)
+  if(!joint && !latest && $('metric').value==='edge_f1')$('metric').value='silhouette_iou'
+  if(latest){
+    const id=key.slice(6)
+    const study=finalTrial[id]
+    stats=['previous','protected_legs','protected_ridge'].map(k=>study[k].metrics)
+    names=['Previous fit','Protected + strokes','Protected + ridge']
+    const note={
+      rhino:'Only one input clearly showed all four feet. The protected fit kept every sample and improved coverage in all four input masks. Some feet still overlap.',
+      flower:'Both protected presets kept the original shape. The ridge pass brings out dark lettering, but it can also emphasize misplaced strokes.',
+      box:'The solver found no separated legs and skipped the adjustment. More texture contrast reduced foreground color accuracy.'
+    }
+    $('scope').textContent=note[id]
+    $('paper').href='https://github.com/HasnatKhan010/veriview3d/blob/main/PROTECTED_DETAIL.md'
+  }else if(joint){
     const id=key.slice(6)
     const base=controls[id]
     const frames=[base.guided,base.camera,base.joint,staged[id].balanced]
@@ -69,6 +84,10 @@ function results(){
 }
 $('frame').onchange=$('metric').onchange=results
 $('trial').onchange=choose;choose()
+initStudy(id=>{
+  $('trial').value='final-'+id
+  choose()
+})
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}
   catch{getSelection().selectAllChildren($('cmd'));$('copy').textContent='Selected for copying'}
@@ -252,4 +271,12 @@ function studio(){
   }
   capture()
 }
-try{studio()}catch(e){console.error(e);notice('3D requires WebGL 2. Check hardware acceleration or explore Results.')}
+function showLiteLinks(){
+  $('studio').classList.add('no-webgl')
+  const stage=$('model').parentElement
+  stage.classList.remove('expanded')
+  notice('This studio needs WebGL 2. Explore a Lite scene without hardware acceleration.')
+  document.querySelector('.copy p').textContent='Orbit the train or bonsai in a software point preview. You can also compare the four- and five-photo experiments.'
+}
+$('model').addEventListener('webglcontextlost',showLiteLinks)
+try{studio()}catch(e){console.warn(e);showLiteLinks()}
