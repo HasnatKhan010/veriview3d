@@ -81,6 +81,8 @@ Compared with the [previous depth-carved model](FOCAL_TRIAL.md), the new method 
 
 [Compare texture alignment and smoothing](TEXTURE_ALIGNMENT.md) on the same three objects. The optional `--texture guided` setting improved edge matching on 19 of 24 reserved views, with a slight drop in pixel accuracy. The default stays unchanged.
 
+[Compare lettering and thin legs](THIN_DETAIL.md) with `--refinement split --texture strokes`. Add `--thin-parts` for a second export. The letters looked clearer in four reserved crops. The rhino had 11% fewer blocked gap pixels across six crops, but some feet still overlap and more real foreground was lost. Both options are experimental.
+
 [Check camera centers and gaps between parts](CENTER_AND_GAPS.md) with `--refinement split --texture edge`. This experimental preset estimates camera centers first and holds them fixed while refining orientations. Try `--gap-padding 4` on a second run to compare narrow openings. Inspect thin parts from several angles because an inaccurate mask can remove real geometry.
 
 [Compare camera stability and edge detail](POSE_STABILITY.md) with `--refinement stable --texture guided` or `--refinement stable --texture edge`. The new solver limits how far the camera center moves when the viewing direction changes. It improved the flower and rhino rotation estimates over staged fitting. The box lost a little angular accuracy. Use the [16-setting comparison](POSE_STABILITY.md#results) to weigh the trade-offs.
