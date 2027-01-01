@@ -20,10 +20,13 @@
 <h1>See every <br>angle<span>.</span></h1>
 <p>Turn four or five views into a 3D point cloud. Rotate the camera model to find the surfaces each view missed.</p>
 <div class="actions"><button id="build" class="primary" disabled>Build point cloud</button><button id="open">Open .splat</button></div>
+<div class="lite-links"><a href="./railway/?lite=1">Railway Lite</a><a href="./bonsai/?lite=1">Bonsai Lite</a></div>
 <input type="file" id="file" accept=".splat" hidden>
 <div role="status" id="notice">Starting the 3D viewer…</div>
+<a class="result-link" href="#results">Explore the final results <span aria-hidden="true">↗</span></a>
 </div>
 <div class="stage">
+<img class="fallback-cover" loading="lazy" alt="Illustrated camera above a moonlit railway" src="cover.svg">
 <canvas id="model" tabindex="0" aria-label="3D camera. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
 <div class="tools">
 <button id="play" title="Pause rotation" aria-label="Pause rotation"></button>
@@ -39,11 +42,39 @@
 </div>
 </section>
 <section id="results" hidden>
-<div class="intro"><h2>What holds up<br>in rotation<span>?</span></h2><p id="scope"></p><a id="paper" href="https://github.com/HasnatKhan010/veriview3d/blob/main/FOCAL_TRIAL.md">Read the experiment ↗</a></div>
+<div class="study">
+<div class="study-copy">
+<div class="switcher" role="group" aria-label="Detail study">
+<button data-study="rhino" aria-pressed="true">Rhino legs</button>
+<button data-study="flower" aria-pressed="false">Lettering</button>
+</div>
+<h2 id="story">Between the feet</h2>
+<p id="story-copy"></p>
+<a href="https://github.com/HasnatKhan010/veriview3d/blob/main/PROTECTED_DETAIL.md">Read the final report ↗</a>
+</div>
+<div class="comparison">
+<div class="filters">
+<label>Measure<select id="crop-metric"></select></label>
+<label>Reserved view<select id="crop-view"></select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div id="difference"></div>
+<div id="crop-bars"></div>
+<p id="explanation"></p>
+</div>
+</div>
+</div>
+<div class="context">
+<h3>Across the whole object</h3>
+<p>We compared 28 settings on three objects using a Colab Tesla T4. Each setting used the same 24 reserved views, giving 672 renders. These views also helped us choose the settings. Results on a new capture can differ.</p>
+</div>
+<div class="full-study">
+<div class="intro"><h3>View by view<span>.</span></h3><p id="scope"></p><a id="paper" href="https://github.com/HasnatKhan010/veriview3d/blob/main/FOCAL_TRIAL.md">Read the experiment ↗</a></div>
 <div class="chart">
-<label for="trial">Experiment</label><select id="trial"><option value="joint-box">Box · 4 photos · Joint fit</option><option value="joint-flower">Flower · 5 photos · Joint fit</option><option value="joint-rhino">Rhino · 4 photos · Joint fit</option><option value="match-box">Box · 4 photos · Matching</option><option value="match-flower">Flower · 5 photos · Matching</option><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
-<label for="metric">Measurement</label><select id="metric"><option value="edge_f1">Edge matching (F1)</option><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select>
+<label for="trial">Experiment</label><select id="trial"><option value="final-rhino">Rhino · 4 photos · Final</option><option value="final-flower">Flower · 5 photos · Final</option><option value="final-box">Box · 4 photos · Final</option><option value="joint-box">Box · 4 photos · Joint fit</option><option value="joint-flower">Flower · 5 photos · Joint fit</option><option value="joint-rhino">Rhino · 4 photos · Joint fit</option><option value="match-box">Box · 4 photos · Matching</option><option value="match-flower">Flower · 5 photos · Matching</option><option value="box">Box · 4 photos · Camera and depth</option><option value="flower">Flower · 5 photos · Camera and depth</option><option value="previous">Box · 4 photos · Surface methods</option></select><br>
+<label for="metric">Measurement</label><select id="metric"><option value="edge_f1">Edge matching (F1)</option><option value="silhouette_iou">Silhouette overlap</option><option value="foreground_psnr_db">Foreground PSNR</option><option value="gradient_mae">Edge error</option><option value="ssim">Structural similarity</option></select><br>
 <label for="frame">View</label><select id="frame"><option value="-1">Average of eight views</option></select><div id="bars" aria-live="polite"></div><p id="finding"></p></div>
+</div>
 </section>
 <section id="setup" hidden>
 <div class="intro"><h2>Try your<br>own photos<span>.</span></h2><p>Run VeriView3D locally to check photos and edit masks. Reconstruction uses a separate GPU workflow. The browser demo uses synthetic depth.</p><a href="https://github.com/HasnatKhan010/veriview3d/blob/main/README.md#reconstruct-on-colab">GPU setup guide ↗</a></div>
@@ -53,6 +84,7 @@ cd veriview3d
 python -m pip install -e ".[test,research]"
 python scripts/run_local_app.py</pre><button id="copy">Copy commands</button></details>
 <details><summary>Capture four or five photos</summary><p>Open the local app at 127.0.0.1:8000. Keep one rigid object still in even light. Move around it, keeping shared details in adjacent views. Check every foreground mask before reconstruction.</p></details>
+<details><summary>Fit the model in Colab</summary><p>Download capture.npz after approving your masks. Choose a T4 if available and upload your capture to the notebook. Use Protected + ridge to bring out dark lettering, Protected + strokes for gentler texture, or Staged for the original workflow. Save result.zip and release the GPU.</p><a href="https://colab.research.google.com/github/HasnatKhan010/veriview3d/blob/main/notebooks/reconstruct.ipynb">Open the Colab notebook ↗</a></details>
 <details><summary>Inspect your result</summary><p>Open a 32-byte-per-point .splat file in the studio to inspect its centers and colors locally. Use the project viewer for full Gaussian rendering. Look for doubled edges, filled gaps and stretched surfaces as you orbit.</p><a href="#studio">Return to studio ↗</a></details>
 </div></section>
 </main>
